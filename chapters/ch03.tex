@@ -1,0 +1,387 @@
+\chapter{Algebra and Equations}
+\label{ch:algebra-equations}
+
+\begin{prerequisites}
+Chapters~\ref{ch:mathematical-thinking} and~\ref{ch:arithmetic-fractions} (units, fractions, ratios, percentages, the distributive law).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Use letters for unknown numbers, and expand and factor simple expressions.
+    \item Solve a linear equation by the balance method, check the answer, and rearrange a formula for a different unknown.
+    \item Solve two linear equations in two unknowns by elimination, and explain the answer as the meeting point of two lines.
+    \item Derive and use the quadratic formula, and interpret the discriminant.
+    \item Use summation notation, and derive the sums of arithmetic and geometric series.
+    \item Apply these tools to a transfer time, a latency measurement, an $n$-bit counter and a chain of echoes.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Why Letters?}
+\label{sec:al-why}
+
+Arithmetic answers one question with one set of numbers: $1.2\times 10^{10}$ bits at $3\times 10^{8}$ bit/s take $40$ s. A designer needs the answer for \emph{every} file and \emph{every} link. Algebra does this by letting a letter stand for any number, so that
+one rule, $t=L/R$, covers them all. Algebra also runs the process backwards: given the time and the file size, what rate was used? The tool is the equation, and this chapter shows how to build, rearrange and solve equations safely.
+
+\section{Letters, Expressions and the Rules of Algebra}
+\label{sec:al-rules}
+
+\begin{definition}[Variable, expression, term, coefficient]
+A \emph{variable} is a letter standing for a number. An \emph{expression} is a combination of numbers and variables with arithmetic signs, such as $3x+7$. The pieces separated by $+$ or $-$ are \emph{terms} ($3x$ and $7$); the number multiplying a variable is its \emph{coefficient} ($3$).
+\end{definition}
+
+The rules of arithmetic hold for letters too, because a letter is just a number we have not chosen yet:
+\begin{align*}
+  a+b &= b+a, \quad ab=ba && \text{(commutative)}\\
+  (a+b)+c &= a+(b+c), \quad (ab)c=a(bc) && \text{(associative)}\\
+  a(b+c) &= ab+ac && \text{(distributive).}
+\end{align*}
+A test with numbers: $a=2,b=3,c=4$ gives $2(3+4)=14$ and $2\cdot3+2\cdot4=6+8=14$.
+
+\paragraph{Expanding and factoring.} Expanding removes brackets with the distributive law; factoring puts them back. Two products appear so often that they are worth knowing. Using the distributive law twice,
+\begin{align}
+  (a+b)^{2} &= (a+b)(a+b) \nonumber\\
+            &= a(a+b)+b(a+b) && \text{(distribute the first bracket)}\nonumber\\
+            &= a^{2}+ab+ba+b^{2} && \text{(distribute again)}\nonumber\\
+            &= a^{2}+2ab+b^{2} && \text{(since } ab=ba),
+  \label{eq:al-square}\\[4pt]
+  (a+b)(a-b) &= a^{2}-ab+ba-b^{2} = a^{2}-b^{2}. \label{eq:al-diffsq}
+\end{align}
+The notation $a^{2}$ means $a\times a$ (Chapter~5 treats powers fully).
+
+\begin{sanitycheck}
+Take $a=5$, $b=3$. Then $(a+b)^{2}=8^{2}=64$ and $a^{2}+2ab+b^{2}=25+30+9=64$. Also $(a+b)(a-b)=8\times 2=16$ and $a^{2}-b^{2}=25-9=16$. Both agree. (Picture: a square of side $a+b$ is cut into squares of area $a^{2}$ and $b^{2}$ and two rectangles of area $ab$.)
+\end{sanitycheck}
+
+\section{Linear Equations and the Balance Method}
+\label{sec:al-linear}
+
+\paragraph{The problem it solves.} We know a formula and some of its inputs, and we want the unknown input.
+
+\begin{definition}[Equation and solution]
+An \emph{equation} states that two expressions are equal, such as $3x+7=25$. A \emph{solution} is a value of the unknown that makes the statement true. An equation is \emph{linear} if the unknown appears only to the first power ($x$, not $x^{2}$).
+\end{definition}
+
+\paragraph{The balance principle.} An equation is like a pair of scales in balance. Whatever we do to one side, we must do to the other, and the scales stay in balance: add or subtract the same number, multiply or divide by the same non-zero number.
+
+\paragraph{Derivation of the general solution.} Solve $ax+b=c$ for $x$, with $a\ne 0$:
+\begin{align}
+  ax+b &= c \nonumber\\
+  ax+b-b &= c-b && \text{(subtract } b \text{ from both sides)}\nonumber\\
+  ax &= c-b && \text{(since } b-b=0)\nonumber\\
+  \frac{ax}{a} &= \frac{c-b}{a} && \text{(divide both sides by } a\ne 0)\nonumber\\
+  x &= \frac{c-b}{a} .
+  \label{eq:al-linear}
+\end{align}
+For $3x+7=25$: $x=(25-7)/3=6$.
+
+\begin{sanitycheck}
+Always substitute back. $3\times 6+7=18+7=25$. \emph{Agreed} (lab output: $x=6$, check $25$). Substitution is the surest check for any equation.
+\end{sanitycheck}
+
+\paragraph{Rearranging a formula.} The same steps solve for a different letter. From $t=L/R$:
+multiply both sides by $R$ to get $tR=L$, then divide by $t$ to get $R=L/t$. From $c=f\lambda$: dividing both sides by $f$ gives $\lambda=c/f$, and dividing by $\lambda$ gives $f=c/\lambda$.
+
+\begin{workedexample}[Which rate was used?]
+A file of $1.2\times 10^{10}\ \mathrm{bit}$ arrived in $40\ \mathrm{s}$. Then $R=L/t=1.2\times 10^{10}/40=3.0\times 10^{8}\ \mathrm{bit/s}$ (lab output). Unit check: $\mathrm{bit}/\mathrm{s}$. Limiting case: a shorter time $t$ means a larger rate $R$ (inverse proportion), as it should.
+\end{workedexample}
+
+\begin{chemlens}
+A material balance for steady flow is a linear equation: \emph{in} $=$ \emph{out}. If $F_{1}+F_{2}=F_{3}$ and two flows are known, the third follows by the balance method. A communication node obeys the same equation for its data flow, with bits per second instead of kilograms per second.
+Where the analogy fails: a router may \emph{drop} bits when its buffer is full, so, unlike a chemical balance without reaction or leakage, ``in $=$ out'' holds only if no packets are lost.
+\end{chemlens}
+
+\begin{commonmistake}
+Doing an operation to one side only. In $x+3=10$, writing $x=10$ because ``the $3$ goes away'' is wrong; both sides must lose $3$, giving $x=7$. A second common error is cancelling a term instead of a factor: $\frac{a+b}{a}\ne 1+b$ (it is $1+\frac ba$).
+\end{commonmistake}
+
+\section{Inequalities and Absolute Value}
+\label{sec:al-ineq}
+
+\paragraph{The problem it solves.} A receiver does not need the noise to be zero, only small enough. ``Small enough'' is an inequality, not an equation.
+
+\begin{definition}[Inequality and absolute value]
+The symbols $<$ and $>$ mean ``is less than'' and ``is greater than''; $\le$ and $\ge$ allow equality. The \emph{absolute value} $|x|$ is the distance of $x$ from $0$ on the number line: $|3|=3$ and $|-3|=3$.
+\end{definition}
+
+Inequalities follow the balance rules, with one change: \emph{multiplying or dividing by a negative number reverses the inequality}. Check: $2<3$, but multiplying by $-1$ gives $-2>-3$.
+The statement $|n|<m$ means $-m<n<m$.
+
+\begin{workedexample}[Noise margin]
+A receiver decides correctly if the noise voltage $n$ satisfies $|n|<2.5\ \mathrm{V}$ (the noise margin of Volume~1, Chapter~5). That is $-2.5<n<2.5$. A noise sample of $-1.9\ \mathrm{V}$ is harmless; a sample of $2.6\ \mathrm{V}$ is not.
+\end{workedexample}
+
+\section{Two Equations in Two Unknowns}
+\label{sec:al-simul}
+
+\paragraph{The problem it solves.} One equation fixes one unknown. Many problems have two unknowns and give two facts about them, such as a fixed delay and a rate that together explain two measured transfer times.
+
+\paragraph{Formula and derivation (elimination).} Solve
+\begin{align*}
+  a_{1}x+b_{1}y &= c_{1} \qquad (\mathrm{I})\\
+  a_{2}x+b_{2}y &= c_{2} \qquad (\mathrm{II})
+\end{align*}
+To remove $y$, multiply (I) by $b_{2}$ and (II) by $b_{1}$, so that the $y$ coefficients are equal, then subtract:
+\begin{align*}
+  a_{1}b_{2}\,x+b_{1}b_{2}\,y &= c_{1}b_{2} && (\mathrm{I}\times b_{2})\\
+  a_{2}b_{1}\,x+b_{1}b_{2}\,y &= c_{2}b_{1} && (\mathrm{II}\times b_{1})\\
+  (a_{1}b_{2}-a_{2}b_{1})\,x &= c_{1}b_{2}-c_{2}b_{1} && (\text{subtract: the } y \text{ terms cancel}).
+\end{align*}
+If $a_{1}b_{2}-a_{2}b_{1}\ne 0$ we divide, and the same steps with the roles reversed give $y$:
+\begin{equation}
+  x=\frac{c_{1}b_{2}-c_{2}b_{1}}{a_{1}b_{2}-a_{2}b_{1}},\qquad
+  y=\frac{a_{1}c_{2}-a_{2}c_{1}}{a_{1}b_{2}-a_{2}b_{1}} .
+  \label{eq:al-simul}
+\end{equation}
+The denominator $D=a_{1}b_{2}-a_{2}b_{1}$ is called the \emph{determinant} (Chapter~14). If $D=0$ the two equations describe parallel lines (no solution) or the same line (infinitely many solutions).
+
+\paragraph{Interpretation.} Each equation $ax+by=c$ is a straight line in the $(x,y)$ plane (Chapter~4). The solution is the point where the two lines cross (\cref{fig:al-lines}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth,height=6.2cm,xmin=-0.5,xmax=4.5,ymin=-0.5,ymax=7.5,
+  axis lines=middle,xlabel={$x$},ylabel={$y$},xlabel style={at={(ticklabel* cs:1)},anchor=north west},
+  ylabel style={at={(ticklabel* cs:1)},anchor=south west},grid=both,grid style={gray!20},
+  legend style={at={(0.97,0.97)},anchor=north east,font=\scriptsize}]
+\addplot[blue!70!black,thick,domain=-0.2:3.7] {7-2*x};
+\addplot[red!70!black,thick,domain=-0.5:4.4] {x+1};
+\addplot[only marks,mark=*,mark size=2.5pt,black] coordinates {(2,3)};
+\node[font=\scriptsize,anchor=west] at (axis cs:2.2,2.2) {$(2,3)$};
+\legend{$2x+y=7$,$x-y=-1$}
+\end{axis}
+\end{tikzpicture}
+\caption{The two equations $2x+y=7$ and $x-y=-1$ are lines. They cross at $(2,3)$, the only pair $(x,y)$ that satisfies both.}
+\label{fig:al-lines}
+\end{figure}
+
+\begin{workedexample}[Latency and rate from two measurements]
+A transfer takes time $t=t_{0}+L/R$: a fixed start-up delay $t_{0}$ plus the transmission time. Two measurements: $L_{1}=10^{7}$ bit took $0.15$ s and $L_{2}=5\times 10^{7}$ bit took $0.55$ s. Let $u=1/R$ (seconds per bit). Then
+\begin{align*}
+  t_{0}+10^{7}u &= 0.15,\\
+  t_{0}+5\times 10^{7}u &= 0.55 .
+\end{align*}
+Subtracting the first from the second: $4\times 10^{7}u=0.40$, so $u=10^{-8}\ \mathrm{s/bit}$ and $R=1/u=10^{8}\ \mathrm{bit/s}=100\ \mathrm{Mbit/s}$. Then $t_{0}=0.15-10^{7}\times 10^{-8}=0.05\ \mathrm{s}$.
+\end{workedexample}
+
+\begin{sanitycheck}
+Substitute into the second equation: $0.05+5\times 10^{7}\times 10^{-8}=0.05+0.50=0.55\ \mathrm{s}$. \emph{Agreed} (lab output: $R=1.000\times 10^{8}$, $t_{0}=0.050$, check $0.550$). The formula \cref{eq:al-simul} on the lab's first system $2x+y=7$, $x-y=-1$ gives $D=2(-1)-1\cdot 1=-3$, $x=\frac{7(-1)-(-1)(1)}{-3}=\frac{-6}{-3}=2$, $y=\frac{2(-1)-1\cdot 7}{-3}=\frac{-9}{-3}=3$, matching the picture.
+\end{sanitycheck}
+
+\begin{keyresult}
+\textbf{Linear equations.} $ax+b=c\Rightarrow x=(c-b)/a$ (\cref{eq:al-linear}). Two equations in two unknowns are solved by elimination (\cref{eq:al-simul}); the solution is where two lines cross, provided $D=a_{1}b_{2}-a_{2}b_{1}\ne 0$.
+\end{keyresult}
+
+\section{Quadratic Equations}
+\label{sec:al-quadratic}
+
+\paragraph{The problem it solves.} Some unknowns appear squared, for example in the natural behaviour of an RC or RLC circuit (Chapter~13). We need a rule that solves $ax^{2}+bx+c=0$ for any coefficients.
+
+\begin{definition}[Quadratic equation, root, discriminant]
+A \emph{quadratic equation} has the form $ax^{2}+bx+c=0$ with $a\ne 0$. A \emph{root} is a solution. The \emph{discriminant} is $\Delta_{q}=b^{2}-4ac$. (The symbol $\Delta_{q}$ is used to avoid confusion with the quantiser step $\Delta$ of Volume~1.)
+\end{definition}
+
+\paragraph{Derivation by completing the square.}
+\begin{align}
+  ax^{2}+bx+c &= 0 \nonumber\\
+  x^{2}+\frac ba x+\frac ca &= 0 && \text{(divide by } a\text{)}\nonumber\\
+  x^{2}+\frac ba x &= -\frac ca && \text{(subtract } c/a\text{)}\nonumber\\
+  x^{2}+\frac ba x+\left(\frac{b}{2a}\right)^{2} &= -\frac ca+\left(\frac{b}{2a}\right)^{2} && \text{(add } (b/2a)^{2}\text{)}\nonumber\\
+  \left(x+\frac{b}{2a}\right)^{2} &= \frac{b^{2}}{4a^{2}}-\frac{4ac}{4a^{2}} && \text{(\cref{eq:al-square}; common denominator)}\nonumber\\
+  \left(x+\frac{b}{2a}\right)^{2} &= \frac{b^{2}-4ac}{4a^{2}} && \text{(combine)}\nonumber\\
+  x+\frac{b}{2a} &= \pm\frac{\sqrt{b^{2}-4ac}}{2a} && \text{(take square roots; both signs work)}\nonumber\\
+  x &= \frac{-b\pm\sqrt{b^{2}-4ac}}{2a}. \label{eq:al-quad}
+\end{align}
+The ``$\pm$'' means two roots, one with $+$ and one with $-$.
+
+\paragraph{Reading the discriminant.} The square root needs $b^{2}-4ac\ge 0$ to be a real number. So: $\Delta_{q}>0$: two different real roots; $\Delta_{q}=0$: one repeated root, $x=-b/2a$; $\Delta_{q}<0$: no real roots (the roots are complex numbers, Chapter~8).
+
+\paragraph{Sum and product of roots.} Writing $x_{1},x_{2}$ for the roots in \cref{eq:al-quad}, adding them cancels the $\pm$ terms: $x_{1}+x_{2}=\frac{-2b}{2a}=-\frac ba$. Multiplying them uses \cref{eq:al-diffsq}: $x_{1}x_{2}=\frac{b^{2}-(b^{2}-4ac)}{4a^{2}}=\frac ca$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.7\textwidth,height=6.2cm,xmin=-3.5,xmax=5,ymin=-2,ymax=10,
+  axis lines=middle,xlabel={$x$},ylabel={$y$},xlabel style={at={(ticklabel* cs:1)},anchor=north west},
+  ylabel style={at={(ticklabel* cs:1)},anchor=south west},grid=both,grid style={gray!20},clip=true,
+  legend style={at={(0.5,-0.22)},anchor=north,font=\scriptsize,legend columns=1}]
+\addplot[blue!70!black,thick,domain=-1:4,samples=60] {x^2-5*x+6};
+\addplot[red!70!black,thick,domain=-3.2:1.2,samples=60] {x^2+2*x+1};
+\addplot[green!40!black,thick,domain=-3.2:1.2,samples=60] {x^2+2*x+5};
+\addplot[only marks,mark=*,mark size=2.2pt,blue!70!black] coordinates {(2,0) (3,0)};
+\addplot[only marks,mark=*,mark size=2.2pt,red!70!black] coordinates {(-1,0)};
+\legend{$x^2-5x+6$ ($\Delta_q=1$),$x^2+2x+1$ ($\Delta_q=0$),$x^2+2x+5$ ($\Delta_q=-16$)}
+\end{axis}
+\end{tikzpicture}
+\caption{The roots are where the curve $y=ax^{2}+bx+c$ meets the $x$-axis. Positive discriminant: two crossings; zero: the curve just touches the axis; negative: it never reaches the axis.}
+\label{fig:al-parabolas}
+\end{figure}
+
+\begin{workedexample}[Three quadratics]
+(i) $x^{2}-5x+6=0$: $\Delta_{q}=25-24=1$, $x=\frac{5\pm 1}{2}=3$ or $2$. (ii) $x^{2}+2x+1=0$: $\Delta_{q}=4-4=0$, $x=-1$ (repeated). (iii) $x^{2}+2x+5=0$: $\Delta_{q}=4-20=-16<0$, no real roots. The lab prints the same discriminants and roots.
+\end{workedexample}
+
+\begin{sanitycheck}
+For (i), substitute: $3^{2}-15+6=0$ and $2^{2}-10+6=0$. Sum of roots $=5=-b/a$ and product $=6=c/a$. \emph{Agreed.} Also, \cref{fig:al-parabolas} shows the curve crossing the axis at $2$ and $3$.
+\end{sanitycheck}
+
+\begin{intuition}
+A preview from Chapter~13: a circuit or a mechanical system without any driving force has a characteristic equation $s^{2}+2\zeta\omega_{0}s+\omega_{0}^{2}=0$. Its discriminant is $4\omega_{0}^{2}(\zeta^{2}-1)$: two real roots (a slow, smooth decay) when $\zeta>1$, one repeated root when $\zeta=1$, and no real roots (an oscillation) when $\zeta<1$.
+The sign of one number decides whether the system rings like a bell or settles like a heavy door.
+\end{intuition}
+
+\begin{keyresult}
+\textbf{Quadratic formula.} $ax^{2}+bx+c=0\ \Rightarrow\ x=\dfrac{-b\pm\sqrt{b^{2}-4ac}}{2a}$ (\cref{eq:al-quad}); the discriminant $b^{2}-4ac$ decides whether there are two, one or no real roots; $x_{1}+x_{2}=-b/a$ and $x_{1}x_{2}=c/a$.
+\end{keyresult}
+
+\section{Sums and Series}
+\label{sec:al-series}
+
+\paragraph{The problem it solves.} A computer word has $n$ bits with weights $1,2,4,\ldots,2^{n-1}$ (Volume~1). What is the largest value? A signal arrives directly and then as a chain of weaker and weaker echoes. What is the total? Both are sums of many terms that follow a pattern.
+
+\begin{definition}[Summation notation]
+The capital Greek letter sigma means ``add up'':
+$\displaystyle\sum_{k=1}^{n}a_{k}=a_{1}+a_{2}+\cdots+a_{n}$. The letter $k$ is the \emph{index}; it runs from the lower to the upper limit in steps of $1$.
+\end{definition}
+
+\subsection{Arithmetic series: equal steps}
+To add $1+2+\cdots+n$, write the sum forwards and backwards and add the two lines term by term:
+\begin{align*}
+  S &= 1+2+\cdots+(n-1)+n\\
+  S &= n+(n-1)+\cdots+2+1\\
+  2S &= (n+1)+(n+1)+\cdots+(n+1) = n(n+1) && (n\text{ equal terms}).
+\end{align*}
+Hence
+\begin{equation}
+  \sum_{k=1}^{n}k=\frac{n(n+1)}{2}.
+  \label{eq:al-arith}
+\end{equation}
+Check: for $n=100$ the lab sums $1,\ldots,100$ to $5050$, and $\frac{100\times 101}{2}=5050$. \emph{Agreed.}
+
+\subsection{Geometric series: equal ratios}
+\begin{definition}[Geometric series]
+A \emph{geometric series} has each term equal to the previous term times a fixed number $r$, the \emph{ratio}: $S_{n}=1+r+r^{2}+\cdots+r^{n-1}=\sum_{k=0}^{n-1}r^{k}$.
+\end{definition}
+
+\paragraph{Derivation.} Multiply the sum by $r$ and subtract:
+\begin{align}
+  S_{n} &= 1+r+r^{2}+\cdots+r^{n-1}\nonumber\\
+  rS_{n} &= \phantom{1+{}}r+r^{2}+\cdots+r^{n-1}+r^{n} && \text{(multiply every term by } r\text{)}\nonumber\\
+  S_{n}-rS_{n} &= 1-r^{n} && \text{(all middle terms cancel)}\nonumber\\
+  S_{n}(1-r) &= 1-r^{n} && \text{(factor the left side)}\nonumber\\
+  S_{n} &= \frac{1-r^{n}}{1-r}\qquad (r\ne 1). \label{eq:al-geom}
+\end{align}
+If $|r|<1$, then $r^{n}$ shrinks towards $0$ as $n$ grows (for $r=0.5$: $0.5,0.25,0.125,\ldots$). Letting $n$ grow without end, the \emph{infinite series} has the sum
+\begin{equation}
+  \sum_{k=0}^{\infty}r^{k}=\frac{1}{1-r}\qquad (|r|<1).
+  \label{eq:al-geominf}
+\end{equation}
+
+\begin{workedexample}[Largest $n$-bit number]
+For $r=2$, \cref{eq:al-geom} gives $1+2+4+\cdots+2^{n-1}=\dfrac{1-2^{n}}{1-2}=2^{n}-1$. With $n=8$ the lab gives $255$ and $2^{8}-1=255$. So an unsigned byte holds $0$ to $255$, the fact used throughout Volume~1.
+\end{workedexample}
+
+\begin{workedexample}[A chain of echoes]
+A radio signal reaches the receiver directly with amplitude $1$ and also through repeated reflections, each echo $10\%$ of the previous one (so $r=0.1$). The total amplitude if all echoes add is $1+0.1+0.01+\cdots=\dfrac{1}{1-0.1}=1.1111$ (lab output). The echoes add only $11\%$ because they die away quickly.
+\end{workedexample}
+
+\begin{sanitycheck}
+For $r=0.5$ the lab shows $S_{10}=1.998047$ from direct addition and from \cref{eq:al-geom}; $S_{40}=2.000000$, approaching $\frac{1}{1-0.5}=2$ (\cref{eq:al-geominf}). Limiting case $r\to 0$: only the first term $1$ survives and the formula gives $\frac{1-0}{1-0}=1$. \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{chemlens}
+A recycle loop is a geometric series. If a fraction $r$ of the reactor outlet is recycled to the inlet, then after the fresh feed of $1$ the reactor sees $1+r+r^{2}+\cdots=\frac{1}{1-r}$ in total. With $r=0.5$ the reactor handles twice the fresh feed; as $r\to 1$ the flow grows without limit.
+The echo example is the same mathematics. Where the analogy fails: in a chemical loop the quantities add in mass; for radio echoes, amplitudes with different phases may \emph{subtract} (Chapter~9 gives the tool).
+\end{chemlens}
+
+\begin{keyresult}
+\textbf{Series.} $\displaystyle\sum_{k=1}^{n}k=\frac{n(n+1)}{2}$; $\ \displaystyle\sum_{k=0}^{n-1}r^{k}=\frac{1-r^{n}}{1-r}$; and $\displaystyle\sum_{k=0}^{\infty}r^{k}=\frac1{1-r}$ for $|r|<1$. Special case: $1+2+\cdots+2^{n-1}=2^{n}-1$.
+\end{keyresult}
+
+\section{A Short Computer Lab}
+\label{sec:al-lab}
+
+\lstinputlisting[caption={Equations, quadratics and series.},label={lst:al-algebra}]{code/ch03_algebra.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+R = L / t = 3.000e+08 bit/s
+3x + 7 = 25  ->  x = 6;  check: 25
+2x + y = 7, x - y = -1 -> x = 2, y = 3;  check: 7, -1
+hop delays (ms): 4.5 7.5
+R = 1.000e+08 bit/s, t0 = 0.050 s;  check: 0.550 s
+a=1 b=-5 c=6: discriminant =   1, roots = (3.0, 2.0)
+a=1 b= 2 c=1: discriminant =   0, roots = (-1.0, -1.0)
+a=1 b= 2 c=5: discriminant = -16, roots = None
+a=1 b= 3 c=2: discriminant =   1, roots = (-1.0, -2.0)
+check x^2-5x+6 at the roots: 0.0, 0.0; sum = 5, product = 6
+1+2+...+2^(n-1) = 255   2^n - 1 = 255
+r = 0.5, n = 10: sum = 1.998047, formula = 1.998047
+r = 0.5, n = 40: sum = 2.000000, formula = 2.000000
+r = 2, n =  8: sum = 255.000000, formula = 255.000000
+infinite sum for r = 0.5 is 1/(1-r) = 2.0
+total gain with echoes: 1.1111 (1.1111 expected)
+sum of 1..100 = 5050  n(n+1)/2 = 5050
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A letter stands for a number, so the arithmetic rules (commutative, associative, distributive) hold; $(a+b)^{2}=a^{2}+2ab+b^{2}$ and $(a+b)(a-b)=a^{2}-b^{2}$.
+    \item Solve a linear equation by doing the same thing to both sides; always check by substituting back. $ax+b=c\Rightarrow x=(c-b)/a$.
+    \item Rearranging a formula uses the same steps: $t=L/R\Rightarrow R=L/t$; $c=f\lambda\Rightarrow\lambda=c/f$.
+    \item Multiplying an inequality by a negative number reverses it; $|n|<m$ means $-m<n<m$.
+    \item Two equations in two unknowns are two lines; the solution is their crossing point (\cref{eq:al-simul}). A fixed latency and a rate can be found from two transfer times.
+    \item The quadratic formula (\cref{eq:al-quad}) comes from completing the square; the discriminant $b^{2}-4ac$ gives two, one or no real roots.
+    \item $\sum k=\frac{n(n+1)}2$; $1+r+\cdots+r^{n-1}=\frac{1-r^{n}}{1-r}$; for $|r|<1$ the infinite sum is $\frac1{1-r}$; $1+2+\cdots+2^{n-1}=2^{n}-1$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Solve $5x-4=21$ and check your answer.
+
+\exercise[Warm-up] Expand $(x+4)(x-4)$ and $(x+3)^{2}$.
+
+\exercise[Calculation] A resistor dissipates power $P=V^{2}/R$. Solve for $R$, and for $V$ (positive). Find $V$ when $P=0.5\ \mathrm{W}$ and $R=50\ \Omega$.
+
+\exercise[Calculation] Solve $x+y=10$ and $2x-y=2$ by elimination. Check in both equations.
+
+\exercise[Calculation] A link takes $0.30\ \mathrm{s}$ for $2\times 10^{7}$ bit and $0.70\ \mathrm{s}$ for $6\times 10^{7}$ bit. Using $t=t_{0}+L/R$, find $R$ and $t_{0}$.
+
+\exercise[Calculation] Solve $x^{2}-7x+12=0$. Verify using the sum and product of the roots.
+
+\exercise[Calculation] Find the discriminant of $2x^{2}+4x+5$ and say how many real roots there are. Then solve $s^{2}+6s+8=0$.
+
+\exercise[Concept] A receiver errs when $|n|>2.5\ \mathrm{V}$. Write the condition for a correct decision without absolute value. Why does multiplying an inequality by $-1$ reverse it? Illustrate with $2<3$.
+
+\exercise[Calculation] Find $1+3+9+27+81$ with \cref{eq:al-geom} and $1+2+\cdots+50$ with \cref{eq:al-arith}.
+
+\exercise[Lab] Change the echo factor in the lab to $r=0.3$. What is the total? Using a loop, find how many terms $n$ (the direct path plus $n-1$ echoes) are needed before the sum is within $1\%$ of the infinite total.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{3.1:} $5x=25$, $x=5$; check $5\times 5-4=21$.
+
+\textbf{3.2:} $(x+4)(x-4)=x^{2}-16$ by \cref{eq:al-diffsq}; $(x+3)^{2}=x^{2}+6x+9$ by \cref{eq:al-square}.
+
+\textbf{3.3:} $R=V^{2}/P$ and $V=\sqrt{PR}$. With the numbers, $V=\sqrt{0.5\times 50}=\sqrt{25}=5\ \mathrm{V}$.
+
+\textbf{3.4:} Adding the equations: $3x=12$, $x=4$, so $y=6$. Check: $4+6=10$ and $8-6=2$.
+
+\textbf{3.5:} Subtract: $4\times 10^{7}u=0.40$, $u=10^{-8}$, $R=10^{8}\ \mathrm{bit/s}$; $t_{0}=0.30-2\times 10^{7}\times 10^{-8}=0.10\ \mathrm{s}$.
+
+\textbf{3.6:} $\Delta_{q}=49-48=1$, $x=\frac{7\pm 1}{2}=4$ or $3$. Sum $=7=-b/a$, product $=12=c/a$.
+
+\textbf{3.7:} $\Delta_{q}=16-40=-24<0$: no real roots. For $s^{2}+6s+8$: $\Delta_{q}=36-32=4$, $s=\frac{-6\pm 2}{2}=-2$ or $-4$.
+
+\textbf{3.8:} $-2.5\ \mathrm{V}<n<2.5\ \mathrm{V}$. Multiplying by $-1$ reflects the number line, so the order is swapped: $2<3$ but $-2>-3$.
+
+\textbf{3.9:} $\frac{3^{5}-1}{3-1}=\frac{242}{2}=121$ (direct: $1+3+9+27+81=121$). $\frac{50\times 51}{2}=1275$.
+
+\textbf{3.10:} Total $\frac1{1-0.3}=1.4286$. The first terms add to $1,\ 1.3,\ 1.39,\ 1.417$; the fraction of the total still missing after $n$ terms is $r^{n}$ ($0.027$ for $n=3$, $0.0081$ for $n=4$), so $n=4$ terms are needed ($0.81\%<1\%$).
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+The algebra in this chapter is covered at a similar level in the first chapters of \citet{stroud2013} and, in more depth, in \citet{kreyszig2011}. The elimination method generalises to many equations by matrices, which is the subject of Chapter~14.

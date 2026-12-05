@@ -1,0 +1,431 @@
+\chapter{Functions, Graphs and Coordinate Systems}
+\label{ch:functions-graphs}
+
+\begin{prerequisites}
+Chapters~\ref{ch:mathematical-thinking}--\ref{ch:algebra-equations} (units, fractions, solving equations, expanding $(a+b)^{2}$).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Define a function, its domain and range, and evaluate a function given by a formula, a table or a graph.
+    \item Plot points on the Cartesian plane and compute the distance between two points.
+    \item Find the equation of a straight line and interpret its slope and intercept as a rate and a start-up value.
+    \item Recognise the graphs of $x^{2}$ and $1/x$, and of piecewise functions such as a limiter and a threshold detector.
+    \item Shift and scale a graph, and say what the operations mean for a delayed, amplified or time-compressed signal.
+    \item Compose functions, find inverse functions, and test whether a function is even or odd.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Relationships, Not Just Numbers}
+\label{sec:fn-why}
+
+So far we have computed single numbers: one time, one rate, one yield. A communication engineer needs \emph{relationships}: how the transfer time depends on the file size, how an amplifier's output depends on its input, how a voltage changes with time. A relationship in which each input
+fixes one output is a \emph{function}, and its picture is a \emph{graph}. Almost every later chapter, from decibels to waves, is a statement about a function and a graph.
+
+\section{What a Function Is}
+\label{sec:fn-def}
+
+\begin{definition}[Function, domain, range]
+A \emph{function} $f$ is a rule that assigns to each allowed input $x$ exactly one output $f(x)$, read ``$f$ of $x$''. The set of allowed inputs is the \emph{domain}; the set of outputs that actually occur is the \emph{range}. We write $y=f(x)$ and call $x$ the \emph{independent variable} and $y$ the \emph{dependent variable}.
+\end{definition}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth]
+\node[draw,thick,rounded corners=3pt,fill=blue!6,minimum width=2.6cm,minimum height=1.3cm,align=center] (f) at (0,0) {rule $f$\\$y=2x+3$};
+\draw[->,thick] (-4.4,0) -- node[above,font=\small]{input $x=4$} (f.west);
+\draw[->,thick] (f.east) -- node[above,font=\small]{output $y=11$} (4.6,0);
+\end{tikzpicture}
+\caption{A function is a machine: each input produces exactly one output. Here $f(4)=2\times 4+3=11$.}
+\label{fig:fn-machine}
+\end{figure}
+
+\paragraph{Ways to give a function.} By a \emph{formula} ($f(x)=2x+3$), by a \emph{table}, by a \emph{graph}, or by a \emph{verbal rule} (``the number of labels that $n$ bits can give'' is $f(n)=2^{n}$). The lab prints the last as a table:
+$n=1,\ldots,8$ gives $2,4,8,16,32,64,128,256$.
+
+\paragraph{Why ``exactly one output'' matters.} A rule that gives two different outputs for the same input, such as ``the number whose square is $x$'' (for $x=4$ both $2$ and $-2$ qualify), is not a function until we choose, for example, the positive root.
+
+\begin{chemlens}
+A process unit at steady state is a function: the same feed conditions always give the same product conditions, $y=f(x)$. A function is therefore the mathematical form of a steady-state input--output relation. Where the analogy fails: a real unit also has memory (a half-filled tank
+remembers past inflow), so its output depends on the \emph{history} of the input, not only the present value. Such systems need the differential equations of Chapter~13.
+\end{chemlens}
+
+\section{Coordinates, Graphs and Distance}
+\label{sec:fn-graph}
+
+\paragraph{The problem it solves.} A table of numbers hides the shape of a relationship. A picture shows at once where it rises, falls or bends.
+
+\begin{definition}[Cartesian coordinates]
+Draw two perpendicular number lines meeting at the \emph{origin} $O$: the horizontal \emph{$x$-axis} and the vertical \emph{$y$-axis}. A point is described by an \emph{ordered pair} $(x,y)$: move $x$ units along the $x$-axis, then $y$ units parallel to the $y$-axis. The \emph{graph} of a function $f$ is the set of all points $(x,f(x))$.
+\end{definition}
+
+Other coordinate systems exist. Chapter~6 and Chapter~7 add \emph{polar} coordinates (a distance and an angle) and the three-dimensional \emph{Cartesian}, \emph{cylindrical} and \emph{spherical} systems; the antenna chapters use the last. The two-dimensional Cartesian plane is the foundation for all of them.
+
+\subsection{Distance between two points}
+\paragraph{The problem it solves.} Given two stations at known positions, how far apart are they? Path loss (Chapter~25) depends on that distance.
+
+\paragraph{Pythagoras' theorem.} In a right-angled triangle with the two shorter sides (legs) $a$ and $b$ and the longest side (hypotenuse) $c$, we have $c^{2}=a^{2}+b^{2}$. Proof, using \cref{eq:al-square}: place four copies of the triangle inside a square of side $a+b$, as in \cref{fig:fn-pyth}. The big square has area $(a+b)^{2}$. It is made of the four triangles, each of area $\tfrac12ab$, and the tilted inner square of side $c$:
+\begin{align*}
+  (a+b)^{2} &= 4\cdot\tfrac12 ab + c^{2} \\
+  a^{2}+2ab+b^{2} &= 2ab + c^{2} && \text{(by \cref{eq:al-square})}\\
+  a^{2}+b^{2} &= c^{2} && \text{(subtract } 2ab\text{ from both sides)}.
+\end{align*}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.8cm]
+\fill[blue!8] (0,0) rectangle (5,5);
+\fill[orange!25] (3,0) -- (5,3) -- (2,5) -- (0,2) -- cycle;
+\draw (0,0) rectangle (5,5);
+\draw[thick] (3,0) -- (5,3) -- (2,5) -- (0,2) -- cycle;
+\node[font=\small] at (1.5,-0.35) {$a$};  \node[font=\small] at (4,-0.35) {$b$};
+\node[font=\small] at (5.35,1.5) {$a$};  \node[font=\small] at (5.35,4) {$b$};
+\node[font=\small,rotate=56] at (4.1,4.2) {$c$};
+\node[font=\small] at (2.5,2.5) {$c^{2}$};
+\end{tikzpicture}
+\caption{Four copies of a right triangle (legs $a=3$ and $b=2$) in a square of side $a+b$. The remaining tilted square has side $c$, so $(a+b)^{2}=4\cdot\frac12ab+c^{2}$.}
+\label{fig:fn-pyth}
+\end{figure}
+
+\paragraph{Distance formula.} For points $P_{1}=(x_{1},y_{1})$ and $P_{2}=(x_{2},y_{2})$, draw a right triangle whose hypotenuse joins them: the legs have lengths $|x_{2}-x_{1}|$ and $|y_{2}-y_{1}|$. Pythagoras gives
+\begin{equation}
+  d=\sqrt{(x_{2}-x_{1})^{2}+(y_{2}-y_{1})^{2}} .
+  \label{eq:fn-dist}
+\end{equation}
+Squaring removes the absolute value signs, so the order of the points does not matter.
+
+\begin{workedexample}[A radio hop]
+A transmitter at $(0,0)\ \mathrm{m}$ and a receiver at $(30,40)\ \mathrm{m}$: $d=\sqrt{30^{2}+40^{2}}=\sqrt{900+1600}=\sqrt{2500}=50\ \mathrm{m}$. For $(1,2)$ and $(4,6)$: $d=\sqrt{9+16}=5$ (lab output: $50.0$ and $5.0$).
+\end{workedexample}
+
+\begin{sanitycheck}
+Limiting cases: if $P_{1}=P_{2}$ then $d=0$; if the points lie on a horizontal line ($y_{1}=y_{2}$) then $d=|x_{2}-x_{1}|$, the ordinary distance on a number line. Both agree with \cref{eq:fn-dist}. The $3$--$4$--$5$ triangle scaled by $10$ confirms the first example.
+\end{sanitycheck}
+
+\section{Straight Lines}
+\label{sec:fn-line}
+
+\paragraph{The problem it solves.} The simplest relationship is a constant rate: each extra unit of input adds the same amount to the output. The transfer time $t=t_{0}+L/R$ of Chapter~\ref{ch:algebra-equations} is such a relationship.
+
+\begin{definition}[Slope and intercept]
+For a line, the \emph{slope} $m$ is the ratio of rise to run between any two points: $m=\dfrac{y_{2}-y_{1}}{x_{2}-x_{1}}$. The \emph{intercept} $c$ is the value of $y$ where the line crosses the $y$-axis ($x=0$).
+\end{definition}
+
+\paragraph{Derivation of the line equation.} On a straight line the slope between the fixed point $(x_{1},y_{1})$ and any other point $(x,y)$ is the same number $m$:
+\begin{align}
+  \frac{y-y_{1}}{x-x_{1}} &= m && \text{(definition of slope)}\nonumber\\
+  y-y_{1} &= m(x-x_{1}) && \text{(multiply both sides by } x-x_{1}\text{)}\nonumber\\
+  y &= mx+(y_{1}-mx_{1}) && \text{(expand and move } y_{1}\text{)}\nonumber\\
+  y &= mx+c, \qquad c=y_{1}-mx_{1}. \label{eq:fn-line}
+\end{align}
+
+\paragraph{Interpretation and example.} The slope is the \emph{rate of change}, in units of $y$ per unit of $x$; the intercept is the value at the start. With $L$ in $\mathrm{Mbit}$ and $t$ in $\mathrm{s}$, two measurements $(10,0.15)$ and $(50,0.55)$ give
+\[
+  m=\frac{0.55-0.15}{50-10}=0.0100\ \mathrm{s/Mbit},\qquad c=0.15-0.0100\times 10=0.050\ \mathrm{s}.
+\]
+The slope $0.01\ \mathrm{s/Mbit}$ means $R=1/m=100\ \mathrm{Mbit/s}$, and $c=t_{0}=0.05\ \mathrm{s}$ (lab output), the same values found algebraically in Chapter~\ref{ch:algebra-equations}. \Cref{fig:fn-line} shows the graph.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.7\textwidth,height=6.2cm,xmin=0,xmax=110,ymin=0,ymax=1.3,
+  xlabel={file size $L$ (Mbit)},ylabel={time $t$ (s)},grid=both,grid style={gray!20},
+  legend style={at={(0.03,0.97)},anchor=north west,font=\scriptsize}]
+\addplot[blue!70!black,thick,domain=0:100] {0.05+0.01*x};
+\addplot[only marks,mark=*,mark size=2.2pt,red!70!black] coordinates {(10,0.15) (50,0.55)};
+\draw[dashed,gray] (axis cs:10,0.15) -- (axis cs:50,0.15) -- (axis cs:50,0.55);
+\node[font=\scriptsize,anchor=north] at (axis cs:30,0.15) {run $=40$};
+\node[font=\scriptsize,anchor=west] at (axis cs:51,0.35) {rise $=0.40$};
+\node[font=\scriptsize,anchor=west] at (axis cs:4,0.30) {intercept $0.05$};
+\draw[->,gray] (axis cs:8,0.27) -- (axis cs:1,0.06);
+\legend{$t=0.05+0.01\,L$}
+\end{axis}
+\end{tikzpicture}
+\caption{Transfer time against file size is a straight line. The slope $0.01$ s/Mbit is $1/R$ and the intercept $0.05$ s is the start-up delay.}
+\label{fig:fn-line}
+\end{figure}
+
+\begin{sanitycheck}
+Prediction test: for $L=60\ \mathrm{Mbit}$ the line gives $t=0.01\times 60+0.05=0.65\ \mathrm{s}$; for $L=0$, $t=0.05\ \mathrm{s}$; for $L=100$, $t=1.05\ \mathrm{s}$ (lab output). Direct check at $L=60$: $0.05+60/100=0.65\ \mathrm{s}$. \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{keyresult}
+\textbf{Straight line.} $y=mx+c$ with slope $m=\dfrac{y_{2}-y_{1}}{x_{2}-x_{1}}$ (a rate) and intercept $c$ (the starting value) (\cref{eq:fn-line}). The distance between two points is $\sqrt{(x_{2}-x_{1})^{2}+(y_{2}-y_{1})^{2}}$ (\cref{eq:fn-dist}).
+\end{keyresult}
+
+\section{Powers, Reciprocals and the Shape of a Graph}
+\label{sec:fn-shapes}
+
+\paragraph{The problem it solves.} Not every relationship is a straight line. Two shapes occur constantly: ``something squared'' (power grows with the square of voltage) and ``one over something'' (time falls as rate rises).
+
+\paragraph{The square.} $y=x^{2}$ has the U-shaped graph called a \emph{parabola}. It is never negative, it is symmetric about the $y$-axis (because $(-x)^{2}=x^{2}$), and it grows faster and faster: doubling $x$ quadruples $y$.
+
+\paragraph{The reciprocal.} $y=1/x$ (defined for $x\ne 0$) is inverse proportion. Its graph is a \emph{hyperbola}: $y$ falls as $x$ grows, and becomes huge as $x$ approaches $0$. For the transfer time of $800\ \mathrm{Mbit}$ at rate $R$, $t=800/R$ (lab output): $R=50,100,200,400\ \mathrm{Mbit/s}$ give $t=16,8,4,2\ \mathrm{s}$. Doubling the rate halves the time, but there are diminishing returns: the second doubling saves $4\ \mathrm{s}$ and the third only $2\ \mathrm{s}$.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\textwidth,height=5.2cm,xmin=-3,xmax=3,ymin=0,ymax=9.5,axis lines=middle,xlabel={$x$},ylabel={$y$},
+  xlabel style={at={(ticklabel* cs:1)},anchor=north west},ylabel style={at={(ticklabel* cs:1)},anchor=south west},grid=both,grid style={gray!20}]
+\addplot[blue!70!black,thick,domain=-3:3,samples=60] {x^2};
+\end{axis}
+\end{tikzpicture}
+\caption{$y=x^{2}$}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\textwidth,height=5.2cm,xmin=0,xmax=4.2,ymin=0,ymax=4.5,axis lines=middle,xlabel={$x$},ylabel={$y$},
+  xlabel style={at={(ticklabel* cs:1)},anchor=north west},ylabel style={at={(ticklabel* cs:1)},anchor=south west},grid=both,grid style={gray!20}]
+\addplot[red!70!black,thick,domain=0.22:4.2,samples=80] {1/x};
+\end{axis}
+\end{tikzpicture}
+\caption{$y=1/x$ for $x>0$}
+\end{subfigure}
+\caption{The parabola and the hyperbola.}
+\label{fig:fn-shapes}
+\end{figure}
+
+\section{Piecewise Functions: Detectors and Limiters}
+\label{sec:fn-piece}
+
+\paragraph{The problem it solves.} Real devices behave differently in different ranges: an amplifier is linear for small signals and saturates for large ones; a detector outputs only $0$ or $1$. A \emph{piecewise function} uses different formulas on different parts of its domain.
+
+\begin{definition}[Piecewise function]
+A \emph{piecewise function} is defined by a list of rules, each valid on its own interval of inputs. The \emph{absolute value} $|x|$ is one example: $|x|=x$ for $x\ge 0$ and $|x|=-x$ for $x<0$.
+\end{definition}
+
+\paragraph{The threshold detector.} With threshold $V_{\mathrm{th}}$ the detector of Volume~1, Chapter~5 is
+\[
+  d(v)=\begin{cases}1 & v>V_{\mathrm{th}},\\ 0 & v\le V_{\mathrm{th}}.\end{cases}
+\]
+With $V_{\mathrm{th}}=2.5\ \mathrm{V}$ the inputs $0.4,\,2.4,\,2.5,\,2.6,\,4.6$ give $0,0,0,1,1$ (lab output). Note that $v=2.5$ gives $0$: the rule must say what happens exactly at the boundary.
+
+\paragraph{The limiter.} An amplifier with gain $G$ whose output cannot exceed $\pm V_{\mathrm{sat}}$:
+\[
+  y(v)=\begin{cases}-V_{\mathrm{sat}} & Gv<-V_{\mathrm{sat}},\\ Gv & |Gv|\le V_{\mathrm{sat}},\\ +V_{\mathrm{sat}} & Gv>V_{\mathrm{sat}}.\end{cases}
+\]
+With $G=10$ and $V_{\mathrm{sat}}=5\ \mathrm{V}$, the inputs $-1,-0.3,0,0.2,0.5,1$ give $-5,-3,0,2,5,5$ (lab output). Small inputs are amplified faithfully; large ones are clipped and the waveform is distorted (Volume~1, Chapter~23).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\textwidth,height=5cm,xmin=0,xmax=5.8,ymin=-0.3,ymax=1.4,axis lines=middle,xlabel={$v$ (V)},ylabel={$d(v)$},
+  xlabel style={at={(ticklabel* cs:1)},anchor=north west},ylabel style={at={(ticklabel* cs:1)},anchor=south west},ytick={0,1},xtick={0,2.5,5},grid=both,grid style={gray!20}]
+\addplot[blue!70!black,thick] coordinates {(0,0) (2.5,0)};
+\addplot[blue!70!black,thick] coordinates {(2.5,1) (5,1)};
+\addplot[only marks,mark=*,mark size=2pt,blue!70!black] coordinates {(2.5,0)};
+\addplot[only marks,mark=o,mark size=2pt,blue!70!black] coordinates {(2.5,1)};
+\end{axis}
+\end{tikzpicture}
+\caption{threshold detector}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\textwidth,height=5cm,xmin=-1.2,xmax=1.2,ymin=-6.5,ymax=6.5,axis lines=middle,xlabel={$v$ (V)},ylabel={$y$ (V)},
+  xlabel style={at={(ticklabel* cs:1)},anchor=north west},ylabel style={at={(ticklabel* cs:1)},anchor=south west},ytick={-5,0,5},xtick={-1,0,1},grid=both,grid style={gray!20}]
+\addplot[red!70!black,thick] coordinates {(-1.2,-5) (-0.5,-5) (0.5,5) (1.2,5)};
+\end{axis}
+\end{tikzpicture}
+\caption{limiter, $G=10$, $V_{\mathrm{sat}}=5$ V}
+\end{subfigure}
+\caption{Two piecewise functions: a detector (a step) and a saturating amplifier (a straight line with flat ends).}
+\label{fig:fn-piecewise}
+\end{figure}
+
+\section{Shifting and Scaling a Graph}
+\label{sec:fn-shift}
+
+\paragraph{The problem it solves.} A signal is delayed by the channel, amplified by a receiver and sped up or slowed down by a recorder. Each is a simple change to the graph of a function; every later chapter on signals uses them.
+
+\paragraph{The four operations.} Starting from $y=f(x)$, with $a,b,A,k$ constants and $k>0$:
+\begin{itemize}
+    \item $y=f(x-a)$: the graph moves $a$ units to the \emph{right} (a delay if $x$ is time).
+    \item $y=f(x)+b$: the graph moves $b$ units up.
+    \item $y=A\,f(x)$: heights are multiplied by $A$ (a gain, or a loss if $A<1$).
+    \item $y=f(kx)$: the graph is squeezed horizontally by the factor $k$ (the signal is played $k$ times faster).
+\end{itemize}
+
+\paragraph{Why $x-a$ means a shift to the right.} The new function takes at $x$ the value that $f$ had at $x-a$. So the value that $f$ had at $x_{0}$ now appears at the $x$ for which $x-a=x_{0}$, that is $x=x_{0}+a$, which is $a$ to the right of $x_{0}$.
+Similarly for $f(kx)$: the value $f$ had at $x_{0}$ now appears where $kx=x_{0}$, i.e.\ at $x=x_{0}/k$, closer to the origin if $k>1$.
+
+\begin{workedexample}[A delayed, weaker, faster pulse]
+Let $\mathrm{tri}(x)=\max(0,\,1-|x|)$ be a triangular pulse of height $1$ centred at $0$ (it is zero for $|x|\ge 1$). The lab tabulates $\mathrm{tri}(x)$, $\mathrm{tri}(x-2)$, $0.5\,\mathrm{tri}(x-2)$ and $\mathrm{tri}(2x)$. At $x=2$: $\mathrm{tri}(0)=1$ for the delayed pulse, so its peak has moved from $x=0$ to $x=2$;
+for the weakened one the peak is $0.5$; and $\mathrm{tri}(2x)$ is already $0$ at $x=0.5$, where $\mathrm{tri}(x)=0.5$ (the pulse is half as wide).
+\end{workedexample}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.6cm,xmin=-1.6,xmax=3.6,ymin=-0.1,ymax=1.25,axis lines=middle,xlabel={$x$},
+  xlabel style={at={(ticklabel* cs:1)},anchor=north west},grid=both,grid style={gray!20},xtick={-1,0,1,2,3},ytick={0,0.5,1},
+  legend style={at={(0.99,0.97)},anchor=north east,font=\scriptsize}]
+\addplot[blue!70!black,thick] coordinates {(-1,0) (0,1) (1,0)};
+\addplot[red!70!black,thick,dashed] coordinates {(1,0) (2,1) (3,0)};
+\addplot[green!40!black,thick] coordinates {(1,0) (2,0.5) (3,0)};
+\addplot[orange!80!black,thick,dotted] coordinates {(-0.5,0) (0,1) (0.5,0)};
+\legend{$\mathrm{tri}(x)$,$\mathrm{tri}(x-2)$,$0.5\,\mathrm{tri}(x-2)$,$\mathrm{tri}(2x)$}
+\end{axis}
+\end{tikzpicture}
+\caption{Shifting, scaling and squeezing a triangular pulse. Delay moves it right, a gain below $1$ lowers it, and $f(2x)$ halves its width.}
+\label{fig:fn-shift}
+\end{figure}
+
+\begin{sanitycheck}
+Limiting cases: $a=0$ or $k=1$ or $A=1$ give back the original graph. $a<0$ would shift the pulse left (a pulse that arrives \emph{early}, which a causal channel cannot do). Numerical check from the lab table: $\mathrm{tri}(1.5-2)=\mathrm{tri}(-0.5)=1-0.5=0.5$, matching the entry $0.50$.
+\end{sanitycheck}
+
+\subsection{Even and odd functions}
+\begin{definition}[Even and odd]
+A function is \emph{even} if $f(-x)=f(x)$ for every $x$ (its graph is a mirror image about the $y$-axis), and \emph{odd} if $f(-x)=-f(x)$ (its graph looks the same after a half-turn about the origin). Example: $x^{2}$ is even, $x^{3}$ is odd; at $x=2$ the lab gives $4,4$ and $8,-8$.
+\end{definition}
+Many functions are neither: $f(x)=x+1$ gives $f(-x)=-x+1$, which is neither $f(x)$ nor $-f(x)$. Cosine and sine (Chapter~6) are the standard even and odd pair, and Volume~3 uses the distinction heavily.
+
+\section{Composition and Inverse Functions}
+\label{sec:fn-inverse}
+
+\paragraph{The problem it solves.} A transmitter is a chain of stages, each acting on the output of the previous one. And a receiver must \emph{undo} what the transmitter did. Composition and inverses describe these two ideas.
+
+\begin{definition}[Composition]
+The \emph{composition} $g\circ f$ means ``first $f$, then $g$'': $(g\circ f)(x)=g(f(x))$.
+\end{definition}
+
+The order matters. With $f(x)=2x+3$ and $g(x)=x^{2}$: $g(f(1))=g(5)=25$ but $f(g(1))=f(1)=5$ (lab output). A chain of amplifier then filter is not the same as filter then amplifier when a stage is non-linear.
+
+\begin{definition}[Inverse function]
+The function $f^{-1}$ is the \emph{inverse} of $f$ if it undoes $f$: $f^{-1}(f(x))=x$ and $f(f^{-1}(y))=y$. (The $-1$ is a label, not a power: $f^{-1}(y)\ne 1/f(y)$.) An inverse exists if different inputs always give different outputs.
+\end{definition}
+
+\paragraph{How to find an inverse.} Write $y=f(x)$ and solve for $x$. For $f(x)=2x+3$:
+\begin{align*}
+  y &= 2x+3 && \text{(the function)}\\
+  y-3 &= 2x && \text{(subtract } 3\text{)}\\
+  x &= \frac{y-3}{2} && \text{(divide by } 2\text{)}\quad\Rightarrow\quad f^{-1}(y)=\frac{y-3}{2}.
+\end{align*}
+Graphically, the graph of $f^{-1}$ is the mirror image of the graph of $f$ in the line $y=x$ (\cref{fig:fn-inverse}), because swapping $x$ and $y$ swaps the two axes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.52\textwidth,height=7cm,xmin=-4,xmax=6,ymin=-4,ymax=6,axis lines=middle,xlabel={$x$},ylabel={$y$},
+  xlabel style={at={(ticklabel* cs:1)},anchor=north west},ylabel style={at={(ticklabel* cs:1)},anchor=south west},grid=both,grid style={gray!20},
+  legend style={at={(0.03,0.97)},anchor=north west,font=\scriptsize}]
+\addplot[blue!70!black,thick,domain=-3.5:1.5] {2*x+3};
+\addplot[red!70!black,thick,domain=-3.5:5.9] {(x-3)/2};
+\addplot[gray,dashed,domain=-4:6] {x};
+\legend{$f(x)=2x+3$,$f^{-1}(x)=(x-3)/2$,$y=x$}
+\end{axis}
+\end{tikzpicture}
+\caption{A function and its inverse are mirror images in the line $y=x$.}
+\label{fig:fn-inverse}
+\end{figure}
+
+\begin{sanitycheck}
+$f(f^{-1}(7))=f(2)=7$ and $f^{-1}(f(4))=f^{-1}(11)=4$ (lab output $7.0$ and $4.0$). Another familiar pair: $F=1.8C+32$ has the inverse $C=(F-32)/1.8$. The lab confirms $100\,^{\circ}\mathrm{C}\to 212\,^{\circ}\mathrm{F}$ and $98.6\,^{\circ}\mathrm{F}\to 37.0\,^{\circ}\mathrm{C}$.
+\end{sanitycheck}
+
+\begin{intuition}
+Two functions of this series are inverses of each other. The function ``number of labels with $n$ bits'', $M=2^{n}$, is undone by ``bits needed for $M$ labels'', $n=\log_{2}M$ (Chapter~5). The lab shows $\log_{2}(2^{10})=10$ and $2^{\log_{2}26}=26$. Logarithms are \emph{defined} as this inverse, which is why they appear whenever we ask ``how many bits?'' or ``how many decibels?''.
+\end{intuition}
+
+\begin{keyresult}
+\textbf{Functions.} A function gives exactly one output per input. Graph shifts and scales: $f(x-a)$ delays by $a$, $A\,f(x)$ is a gain, $f(kx)$ squeezes by $k$. Composition $g(f(x))$ applies $f$ first. The inverse undoes $f$ and is found by solving $y=f(x)$ for $x$.
+\end{keyresult}
+
+\section{A Short Computer Lab}
+\label{sec:fn-lab}
+
+\lstinputlisting[caption={Functions, lines, piecewise functions, shifts and inverses.},label={lst:fn-functions}]{code/ch04_functions.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+n bits -> 2^n labels: [(1, 2), (2, 4), (3, 8), (4, 16), (5, 32), (6, 64), (7, 128), (8, 256)]
+distance (0,0)-(30,40) = 50.0 m;  (1,2)-(4,6) = 5.0
+slope m = 0.0100 s/Mbit -> R = 100 Mbit/s, intercept t0 = 0.050 s
+  L =   0 Mbit -> t = 0.050 s
+  L =  60 Mbit -> t = 0.650 s
+  L = 100 Mbit -> t = 1.050 s
+t = 800 Mbit / R: [(50, 16.0), (100, 8.0), (200, 4.0), (400, 2.0)]
+limiter outputs: [-5.0, -3.0, 0.0, 2.0, 5.0, 5.0]
+detector outputs: [0, 0, 0, 1, 1]
+   x   tri(x)  tri(x-2)  0.5*tri(x-2)  tri(2x)
+ 0.00    1.00      0.00          0.00     1.00
+ 0.25    0.75      0.00          0.00     0.50
+ 0.50    0.50      0.00          0.00     0.00
+ 1.50    0.00      0.50          0.25     0.00
+ 2.00    0.00      1.00          0.50     0.00
+ 2.50    0.00      0.50          0.25     0.00
+even/odd at x = 2: x^2 -> 4 4 ; x^3 -> 8 -8
+g(f(1)) = 25   f(g(1)) = 5   (order matters)
+f(finv(7)) = 7.0   finv(f(4)) = 4.0
+100 C -> 212.0 F;  98.6 F -> 37.0 C
+log2(2^10) = 10.0   2^log2(26) = 26.0
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A function assigns exactly one output to each input; its graph is the set of points $(x,f(x))$.
+    \item The distance between two points is $\sqrt{(\Delta x)^{2}+(\Delta y)^{2}}$, a consequence of Pythagoras' theorem.
+    \item A straight line $y=mx+c$ has slope $m$ (a rate) and intercept $c$ (a start-up value); $t=t_{0}+L/R$ has slope $1/R$.
+    \item $x^{2}$ is a parabola; $1/x$ is a hyperbola (inverse proportion with diminishing returns).
+    \item Detectors and limiters are piecewise functions: different rules on different intervals.
+    \item $f(x-a)$ shifts right (delay), $A\,f(x)$ scales height (gain), $f(kx)$ squeezes (speed-up); even functions mirror, odd functions turn.
+    \item Composition applies functions in order; an inverse undoes a function and mirrors its graph in $y=x$. The pair $2^{n}$ and $\log_{2}M$ is the key example (Chapter~5).
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] For $f(x)=3x-2$ find $f(0)$, $f(4)$ and $f(-1)$.
+
+\exercise[Warm-up] Find the distance between $(2,1)$ and $(8,9)$.
+
+\exercise[Calculation] A link takes $0.25\ \mathrm{s}$ for $20\ \mathrm{Mbit}$ and $0.65\ \mathrm{s}$ for $60\ \mathrm{Mbit}$. Find the line $t=mL+c$, the rate $R$ and the start-up delay.
+
+\exercise[Concept] Give the domain and range of $f(x)=1/x$. Evaluate $f(0.1)$ and $f(10)$. What happens as $x$ approaches $0$ from above?
+
+\exercise[Concept] Classify $x^{4}$, $x^{5}$, $|x|$ and $x+1$ as even, odd or neither, justifying each with $f(-x)$.
+
+\exercise[Calculation] A limiter has gain $4$ and $V_{\mathrm{sat}}=3\ \mathrm{V}$. Give the outputs for the inputs $-2,-0.5,0.5,1\ \mathrm{V}$.
+
+\exercise[Calculation] For $f(x)=2x+3$ and $g(x)=x-1$ find $g(f(x))$ and $f(g(x))$. Are they equal?
+
+\exercise[Calculation] Find the inverse of $f(x)=(x-4)/5$ and check it.
+
+\exercise[Concept] A pulse $s(t)$ starts at $t=0$ and lasts $1\ \mathrm{ms}$. Describe $s(t-3\ \mathrm{ms})$ and $s(2t)$ (start time and duration).
+
+\exercise[Lab] In the lab's line model with $R=100\ \mathrm{Mbit/s}$ and $t_{0}=0.05\ \mathrm{s}$, find the time for $250\ \mathrm{Mbit}$ and the largest file that can be sent in at most one second.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{4.1:} $f(0)=-2$, $f(4)=10$, $f(-1)=-5$.
+
+\textbf{4.2:} $d=\sqrt{6^{2}+8^{2}}=\sqrt{100}=10$.
+
+\textbf{4.3:} $m=\frac{0.65-0.25}{60-20}=0.01\ \mathrm{s/Mbit}$, so $R=100\ \mathrm{Mbit/s}$; $c=0.25-0.01\times 20=0.05\ \mathrm{s}$.
+
+\textbf{4.4:} Domain: all $x\ne 0$. Range: all $y\ne 0$. $f(0.1)=10$, $f(10)=0.1$. As $x\to 0^{+}$, $f(x)$ grows without bound.
+
+\textbf{4.5:} $x^{4}$: $(-x)^{4}=x^{4}$, even. $x^{5}$: $(-x)^{5}=-x^{5}$, odd. $|x|$: $|-x|=|x|$, even. $x+1$: $f(-x)=1-x$, which is neither $x+1$ nor $-x-1$, so neither.
+
+\textbf{4.6:} Gain $4$ gives $-8,-2,2,4$; clipping at $\pm 3$ gives $-3,-2,2,3$ V.
+
+\textbf{4.7:} $g(f(x))=(2x+3)-1=2x+2$; $f(g(x))=2(x-1)+3=2x+1$. They differ.
+
+\textbf{4.8:} From $y=(x-4)/5$: $x=5y+4$, so $f^{-1}(y)=5y+4$. Check: $f(f^{-1}(y))=(5y+4-4)/5=y$.
+
+\textbf{4.9:} $s(t-3\ \mathrm{ms})$ starts at $3\ \mathrm{ms}$ and lasts $1\ \mathrm{ms}$ (a delay). $s(2t)$ starts at $0$ and lasts $0.5\ \mathrm{ms}$ (squeezed).
+
+\textbf{4.10:} $t=0.05+250/100=2.55\ \mathrm{s}$. For $t\le 1$: $0.05+L/100\le 1\Rightarrow L\le 95\ \mathrm{Mbit}$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Functions, graphs and coordinate geometry are covered step by step in \citet{stroud2013} and \citet{kreyszig2011}. The effect of shifting and scaling on signals returns in Volume~3, and the inverse pair $2^{n}$ and $\log_{2}$ in Chapter~5.

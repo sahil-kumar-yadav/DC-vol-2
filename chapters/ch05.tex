@@ -1,0 +1,486 @@
+\chapter{Exponents, Logarithms and Decibels}
+\label{ch:logarithms-decibels}
+
+\begin{prerequisites}
+Chapters~\ref{ch:mathematical-thinking}--\ref{ch:functions-graphs} (units, scientific notation, solving equations, functions and inverse functions). This chapter pays the debt left by Volume~1, which used $\log_{2}$ and decibels without proof.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item State and derive the laws of exponents, including zero, negative and fractional exponents.
+    \item Explain the number $e$ and the natural exponential function as the limit of compound growth.
+    \item Define the logarithm as the inverse of the exponential, and derive the product, quotient, power and change-of-base laws.
+    \item Explain why $\log_{2}$ counts bits and why independent pieces of information add.
+    \item Convert between ratios and decibels (power and amplitude), and between watts and dBm.
+    \item Add decibels along a chain to compute path loss, received power, a noise floor and a signal-to-noise ratio.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Ranges, Products and Bits}
+\label{sec:lg-why}
+
+Three facts of communication motivate this chapter.
+\emph{First}, the numbers span enormous ranges. A transmitter may send $0.1\ \mathrm{W}$ and the receiver may collect $10^{-9}\ \mathrm{W}$, a ratio of one hundred million; writing and comparing such ratios is clumsy.
+\emph{Second}, a signal passes through many stages, and each stage multiplies the power by its own factor. Multiplying a dozen factors is slow and error-prone; adding a dozen numbers is easy.
+\emph{Third}, to label one of $M$ equally likely items we need $n$ bits with $2^{n}=M$. How do we get $n$ from $M$? The tool that answers all three is the \emph{logarithm}, invented by John Napier to simplify multiplication \citep{napier1614}.
+
+\section{Exponents}
+\label{sec:lg-exp}
+
+\paragraph{The problem it solves.} Repeated multiplication ($2\times 2\times 2\times\cdots$) appears everywhere (bits double the number of labels). We need a compact notation and rules for combining such products.
+
+\begin{definition}[Power]
+For a positive whole number $n$, $a^{n}$ (read ``$a$ to the power $n$'') means $a$ multiplied by itself $n$ times: $a^{n}=a\times a\times\cdots\times a$. Here $a$ is the \emph{base} and $n$ the \emph{exponent}.
+\end{definition}
+
+\subsection{The laws of exponents, with proofs}
+\paragraph{Law 1 (product).} Writing out the factors,
+\[
+  a^{m}\cdot a^{n}=\underbrace{(a\cdots a)}_{m}\cdot\underbrace{(a\cdots a)}_{n}=\underbrace{a\cdots a}_{m+n}=a^{m+n}.
+  \tag{L1}
+\]
+\paragraph{Law 2 (power of a power).} $(a^{m})^{n}$ is $n$ copies of $a^{m}$ multiplied together, i.e.\ $m$ factors of $a$ taken $n$ times:
+\[
+  (a^{m})^{n}=a^{mn}.
+  \tag{L2}
+\]
+\paragraph{Law 3 (quotient).} For $m>n$, cancel $n$ factors of $a$ from top and bottom of $\dfrac{a^{m}}{a^{n}}$ to get
+\[
+  \frac{a^{m}}{a^{n}}=a^{m-n}.
+  \tag{L3}
+\]
+
+\paragraph{Extending to zero, negative and fractional exponents.} We want L1--L3 to keep working. Apply L3 with $m=n$: $\dfrac{a^{n}}{a^{n}}=a^{n-n}=a^{0}$, but the left side is $1$ (anything over itself), so
+\begin{equation}
+  a^{0}=1\qquad(a\ne 0).
+  \label{eq:lg-zero}
+\end{equation}
+Apply L3 with $m=0$: $\dfrac{a^{0}}{a^{n}}=a^{0-n}=a^{-n}$, and the left side is $\dfrac{1}{a^{n}}$, so
+\begin{equation}
+  a^{-n}=\frac{1}{a^{n}} .
+  \label{eq:lg-neg}
+\end{equation}
+For $a^{1/n}$ use L2: $\bigl(a^{1/n}\bigr)^{n}=a^{(1/n)\cdot n}=a^{1}=a$. So $a^{1/n}$ is the number which, multiplied by itself $n$ times, gives $a$: the \emph{$n$-th root}, $a^{1/n}=\sqrt[n]{a}$. For example $8^{1/3}=2$ because $2\times 2\times 2=8$.
+Finally $a^{m/n}=\bigl(a^{1/n}\bigr)^{m}$.
+
+\begin{workedexample}[Using the laws]
+$2^{3}\cdot 2^{4}=2^{7}=128$; $\ (2^{3})^{2}=2^{6}=64$; $\ 2^{5}/2^{5}=2^{0}=1$; $\ 2^{-3}=1/8=0.125$; $\ 8^{1/3}=2$ (all confirmed by the lab). Powers of $10$ obey the same laws, which justifies the notation of Chapter~\ref{ch:mathematical-thinking}: $10^{-3}=1/10^{3}=0.001$ and $10^{6}\cdot 10^{-9}=10^{-3}$.
+\end{workedexample}
+
+\begin{sanitycheck}
+Limiting case: $a^{1}=a$ and $a^{0}=1$ continue the pattern $2^{3}=8,\,2^{2}=4,\,2^{1}=2,\,2^{0}=1,\,2^{-1}=\tfrac12$, where each step down halves the value. The pattern agrees with \cref{eq:lg-zero,eq:lg-neg}. Numerically, $2^{10}=1024$ is close to $10^{3}=1000$ (a $2.4\%$ difference), the reason ``kilo'' can mean both in computing (Volume~1, Chapter~5).
+\end{sanitycheck}
+
+\begin{commonmistake}
+$(a+b)^{n}\ne a^{n}+b^{n}$. For example $(2+3)^{2}=25$ but $2^{2}+3^{2}=13$ (see \cref{eq:al-square}: the cross term $2ab$ is missing). Also $a^{m}\cdot b^{n}$ cannot be combined unless the bases match.
+\end{commonmistake}
+
+\section{Exponential Growth, Decay and the Number \texorpdfstring{$e$}{e}}
+\label{sec:lg-growth}
+
+\paragraph{The problem it solves.} A quantity that is multiplied by the same factor in every equal step (bits adding labels, a signal fading in each kilometre of fibre) follows an \emph{exponential} law. We need the function for any step, not only whole numbers of steps, and a ``natural'' base for it.
+
+\begin{definition}[Exponential function]
+For a base $a>0$, the \emph{exponential function} is $f(x)=a^{x}$, defined for every real $x$ by the extended laws above.
+\end{definition}
+
+With $a=2$ each unit step in $x$ doubles the output; with $a=\tfrac12$ each step halves it (decay). \Cref{fig:lg-explog} (left curve) shows $2^{x}$.
+
+\subsection{Compound growth and \texorpdfstring{$e$}{e}}
+Suppose a quantity grows by $100\%$ per year. Compounded once a year it doubles: $(1+1)^{1}=2$. Compounded twice, with $50\%$ each half-year, it becomes $(1+\tfrac12)^{2}=2.25$. Compounded $n$ times a year with $\tfrac1n$ each time,
+\begin{equation}
+  \left(1+\frac1n\right)^{n}.
+  \label{eq:lg-compound}
+\end{equation}
+The values (lab output) are $2.000000,\ 2.593742,\ 2.704814,\ 2.716924,\ 2.718280$ for $n=1,10,100,1000,10^{6}$. The sequence does not grow without limit; it settles towards a number that we call $e$:
+\[
+  e=2.718281828\ldots
+\]
+The function $e^{x}$ is called the \emph{natural exponential} and is also written $\exp(x)$. The base $e$ is natural because $e^{x}$ is the only exponential whose rate of change equals its own value (shown in Chapter~11), which makes it the base for every differential equation (Chapter~13).
+
+\begin{chemlens}
+First-order processes (radioactive decay, a well-mixed tank washing out, a first-order reaction) follow $c(t)=c_{0}e^{-t/\tau}$ with a time constant $\tau$. The same shape appears when an RC circuit discharges (Chapter~13). Where the analogy fails: a second-order or autocatalytic process is not a single exponential, and a real tank is never perfectly mixed.
+\end{chemlens}
+
+\section{Logarithms}
+\label{sec:lg-log}
+
+\paragraph{The problem it solves.} Given $2^{n}=1000$, what is $n$? An exponential function takes the exponent and gives the number. We need the opposite: given the number, find the exponent. That is the inverse function of Chapter~\ref{ch:functions-graphs}.
+
+\begin{definition}[Logarithm]
+For a base $b>0$ with $b\ne 1$, and a number $x>0$, the \emph{logarithm} $\log_{b}x$ is the exponent to which $b$ must be raised to give $x$:
+\begin{equation}
+  y=\log_{b}x \quad\Longleftrightarrow\quad b^{y}=x .
+  \label{eq:lg-def}
+\end{equation}
+\end{definition}
+
+Examples: $\log_{2}8=3$ since $2^{3}=8$; $\log_{10}1000=3$; $\log_{10}0.001=-3$ since $10^{-3}=0.001$; $\log_{b}1=0$ since $b^{0}=1$; $\log_{b}b=1$.
+Three bases have their own symbols:
+\[
+  \log_{2}\ \text{(bits)},\qquad \log_{10}\ \text{(common logarithm, decibels)},\qquad \ln=\log_{e}\ \text{(natural logarithm)}.
+\]
+A logarithm is defined only for positive numbers, because no power of a positive base gives a negative number or zero.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[axis equal image,width=0.66\textwidth,xmin=-3,xmax=9,ymin=-3,ymax=9,axis lines=middle,xlabel={$x$},ylabel={$y$},
+  xlabel style={at={(ticklabel* cs:1)},anchor=north west},ylabel style={at={(ticklabel* cs:1)},anchor=south west},grid=both,grid style={gray!20},
+  xtick={-2,0,2,4,6,8},ytick={-2,0,2,4,6,8},
+  legend style={at={(0.97,0.03)},anchor=south east,font=\scriptsize}]
+\addplot[blue!70!black,thick,domain=-3:3.1,samples=50] {2^x};
+\addplot[red!70!black,thick] coordinates {(0.125,-3) (0.25,-2) (0.5,-1) (0.75,-0.415) (1,0) (1.5,0.585) (2,1) (3,1.585) (4,2) (5,2.322) (6,2.585) (7,2.807) (8,3) (9,3.17)};
+\addplot[gray,dashed,domain=-3:9] {x};
+\addplot[only marks,mark=*,mark size=1.8pt,red!70!black] coordinates {(0.125,-3) (0.25,-2) (0.5,-1) (1,0) (2,1) (4,2) (8,3)};
+\legend{$y=2^{x}$,$y=\log_{2}x$,$y=x$}
+\end{axis}
+\end{tikzpicture}
+\caption{The exponential $2^{x}$ and its inverse $\log_{2}x$ are mirror images in the line $y=x$. The logarithm rises slowly: to gain $1$ in $y$, $x$ must double.}
+\label{fig:lg-explog}
+\end{figure}
+
+\subsection{The laws of logarithms, with proofs}
+Let $x=b^{p}$ and $y=b^{q}$. By \cref{eq:lg-def}, $p=\log_{b}x$ and $q=\log_{b}y$.
+
+\paragraph{Product law.}
+\begin{align}
+  xy &= b^{p}\cdot b^{q} = b^{p+q} && \text{(law L1)}\nonumber\\
+  \log_{b}(xy) &= p+q && \text{(by \cref{eq:lg-def}: the exponent of } b \text{ that gives } xy)\nonumber\\
+  \log_{b}(xy) &= \log_{b}x+\log_{b}y. \label{eq:lg-prod}
+\end{align}
+\paragraph{Quotient law.} In the same way $\dfrac xy=\dfrac{b^{p}}{b^{q}}=b^{p-q}$ (law L3), hence
+\begin{equation}
+  \log_{b}\frac xy=\log_{b}x-\log_{b}y .
+  \label{eq:lg-quot}
+\end{equation}
+In particular $\log_{b}(1/y)=-\log_{b}y$, since $\log_{b}1=0$.
+\paragraph{Power law.} For any real $r$, $x^{r}=(b^{p})^{r}=b^{pr}$ (law L2), so
+\begin{equation}
+  \log_{b}(x^{r})=r\log_{b}x .
+  \label{eq:lg-pow}
+\end{equation}
+\paragraph{Change of base.} Let $y=\log_{b}x$, so $b^{y}=x$. Take $\log_{c}$ of both sides (any base $c$) and use the power law:
+\begin{align}
+  \log_{c}(b^{y}) &= \log_{c}x \nonumber\\
+  y\,\log_{c}b &= \log_{c}x && \text{(power law)}\nonumber\\
+  \log_{b}x &= \frac{\log_{c}x}{\log_{c}b}. \label{eq:lg-base}
+\end{align}
+So all logarithms are constant multiples of each other: switching base only changes the unit. A calculator with $\log_{10}$ and $\ln$ keys gives $\log_{2}x=\ln x/\ln 2$.
+
+\begin{workedexample}[Checking the laws]
+With $\log_{10}2=0.30103$, $\log_{10}3=0.47712$ and $\log_{10}6=0.77815$ (lab output), the product law says $\log_{10}6=\log_{10}2+\log_{10}3=0.77815$. \emph{Agreed.} The power law gives $\log_{10}1024=\log_{10}2^{10}=10\times 0.30103=3.01030$, and the lab computes $\log_{10}1024$ directly as $3.01030$.
+The quotient law: $\log_{2}(1000/8)=6.966$ and $\log_{2}1000-\log_{2}8=9.966-3=6.966$. Change of base: $\log_{2}26=\ln 26/\ln 2=3.258/0.6931=4.700$, the value used in Volume~1.
+\end{workedexample}
+
+\begin{sanitycheck}
+A second method for $\log_{10}5$: $5=10/2$, so by the quotient law $\log_{10}5=1-\log_{10}2=1-0.30103=0.69897$, which is what a direct calculation gives. Limiting cases: $\log_{b}1=0$ (nothing raised to nothing), and as $x\to 0^{+}$, $\log_{b}x\to-\infty$ (see \cref{fig:lg-explog}), so $\log_{b}0$ does not exist.
+\end{sanitycheck}
+
+\begin{commonmistake}
+$\log(x+y)\ne\log x+\log y$. The product law is for $\log(xy)$. Also $\log(x)\cdot\log(y)\ne\log(x+y)$ and $\dfrac{\log x}{\log y}\ne\log\dfrac xy$ (the left side is a change of base).
+\end{commonmistake}
+
+\begin{keyresult}
+\textbf{Logarithm laws} ($b>0$, $b\ne 1$, $x,y>0$):
+$\log_{b}(xy)=\log_{b}x+\log_{b}y$,\quad
+$\log_{b}(x/y)=\log_{b}x-\log_{b}y$,\quad
+$\log_{b}(x^{r})=r\log_{b}x$,\quad
+$\log_{b}x=\dfrac{\log_{c}x}{\log_{c}b}$.
+\end{keyresult}
+
+\section{Why \texorpdfstring{$\log_{2}$}{log2} Counts Bits}
+\label{sec:lg-bits}
+
+\paragraph{The problem it solves.} Volume~1 defined the information in one of $M$ equally likely outcomes as $\log_{2}M$ bits and, for an outcome of probability $p$, as $-\log_{2}p$ bits. Why that formula?
+
+\paragraph{Derivation.} (i)~$n$ bits give $2^{n}$ different labels (Volume~1, Chapter~5). To label $M$ items we need $2^{n}\ge M$, so with $2^{n}=M$ we get, by \cref{eq:lg-def}, $n=\log_{2}M$. (ii)~Doubling the number of possibilities should add exactly one bit (one more yes/no question). Check: by \cref{eq:lg-prod}, $\log_{2}(2M)=\log_{2}2+\log_{2}M=1+\log_{2}M$. Only a logarithm has this property: it turns multiplication of possibilities into addition of bits.
+(iii)~If two independent events have probabilities $p_{A}$ and $p_{B}$, both happen with probability $p_{A}p_{B}$ (Chapter~16). We want the information of the pair to be the sum of the two informations; with $I(p)=-\log_{2}p$, \cref{eq:lg-prod} gives
+\begin{equation}
+  I(p_{A}p_{B})=-\log_{2}(p_{A}p_{B})=-\log_{2}p_{A}-\log_{2}p_{B}=I(p_{A})+I(p_{B}).
+  \label{eq:lg-info}
+\end{equation}
+The minus sign makes the information positive, because $p\le 1$ has $\log_{2}p\le 0$.
+
+\begin{workedexample}[Adding bits]
+Events with $p_{A}=\frac14$ and $p_{B}=\frac18$ carry $2$ and $3$ bits; together they have probability $\frac1{32}$, which carries $\log_{2}32=5$ bits (lab output: $2$, $3$, $5$). For counting: $M=1000$ items need $\log_{2}1000=9.966$ bits, and $M=2000$ items need $10.966$, one more bit.
+\end{workedexample}
+
+\paragraph{Other bases.} By \cref{eq:lg-base}, $\log_{2}M=\ln M/\ln 2$, so information measured with natural logarithms (units \emph{nats}) differs from bits by the constant factor $1/\ln 2=1.4427$ bits per nat (lab output). For $M=26$: $4.700$ bits $=3.258$ nats $=1.415$ hartleys ($\log_{10}$). Later volumes use nats where they are more convenient.
+
+\section{Decibels}
+\label{sec:lg-db}
+
+\paragraph{The problem it solves.} A radio signal might arrive with $10^{-9}$ of its transmitted power; a good amplifier might multiply power by $10^{4}$. Ratios like these cover many powers of ten and combine by multiplication across a chain. The decibel scale turns them into ordinary numbers that \emph{add}.
+
+\begin{definition}[Decibel]
+The \emph{decibel} (dB) expresses a power ratio on a logarithmic scale:
+\begin{equation}
+  G_{\mathrm{dB}}=10\log_{10}\frac{P_{2}}{P_{1}} .
+  \label{eq:lg-db}
+\end{equation}
+Here $P_{2}$ and $P_{1}$ are two powers in the same unit (watts) and $P_{2}/P_{1}$ is a plain number. A positive value is a gain, a negative value a loss (attenuation). The inverse is $P_{2}/P_{1}=10^{G_{\mathrm{dB}}/10}$.
+\end{definition}
+
+The unit was developed at the Bell Telephone Laboratories to measure the loss of telephone cable and named the \emph{decibel} in 1929 \citep{martin1929}: the \emph{bel} ($\log_{10}$ of the ratio) is named after Alexander Graham Bell, and the decibel is one tenth of a bel, which is the more convenient size.
+
+\subsection{Key values}
+Three results explain nearly every decibel number you will meet.
+\begin{enumerate}
+    \item \textbf{Factor $10$ is $10$ dB.} $10\log_{10}10=10\times 1=10$. Factor $100$: $10\log_{10}10^{2}=20$ dB (power law). Factor $1000$: $30$ dB. Factor $0.1$: $-10$ dB.
+    \item \textbf{Factor $2$ is about $3$ dB.} $10\log_{10}2=10\times 0.30103=3.0103$ dB, so a doubling is $3.01$ dB and a halving is $-3.01$ dB. Conversely $3\ \mathrm{dB}\to10^{0.3}=1.9953$, within $0.3\%$ of $2$.
+    \item \textbf{A factor $1$ is $0$ dB.} No gain, no loss.
+\end{enumerate}
+Combinations follow from \cref{eq:lg-prod}: a factor $4=2\times 2$ is $3.01+3.01=6.02$ dB; a factor $5=10/2$ is $10-3.01=6.99$ dB (quotient law). The lab prints this table:
+
+\begin{table}[H]
+\centering
+\caption{Power ratios and decibels (lab output).}
+\label{tab:lg-db}
+\begin{tabular}{@{}r r@{\qquad}r r@{}}
+\toprule
+ratio & dB & ratio & dB \\
+\midrule
+0.1 & $-10.00$ & 5 & 6.99 \\
+0.5 & $-3.01$ & 10 & 10.00 \\
+1 & 0.00 & 100 & 20.00 \\
+2 & 3.01 & 1000 & 30.00 \\
+4 & 6.02 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why decibels add along a chain}
+Let the powers at the input, after the first stage and after the second stage be $P_{1},P_{2},P_{3}$. The stage gains are $g_{1}=P_{2}/P_{1}$ and $g_{2}=P_{3}/P_{2}$, and the overall gain is
+\[
+  \frac{P_{3}}{P_{1}}=\frac{P_{2}}{P_{1}}\cdot\frac{P_{3}}{P_{2}}=g_{1}g_{2}.
+\]
+Taking $10\log_{10}$ of both sides and using the product law,
+\begin{equation}
+  10\log_{10}(g_{1}g_{2})=10\log_{10}g_{1}+10\log_{10}g_{2},
+  \qquad\text{i.e.}\qquad G_{\mathrm{dB,total}}=G_{1,\mathrm{dB}}+G_{2,\mathrm{dB}}.
+  \label{eq:lg-chain}
+\end{equation}
+Gains and losses are simply added and subtracted.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.72\textwidth,height=6cm,xmin=0.07,xmax=1500,ymin=-14,ymax=34,xlabel={power ratio $P_2/P_1$ (logarithmic axis)},ylabel={gain in dB},
+  grid=both,grid style={gray!20},ytick={-10,0,10,20,30}]
+\addplot[blue!70!black,thick,mark=*,mark size=1.8pt] coordinates {(0.1,-10) (0.5,-3.01) (1,0) (2,3.01) (4,6.02) (10,10) (100,20) (1000,30)};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Decibels against power ratio. On a logarithmic horizontal axis the relation is a straight line: every factor of $10$ adds $10$ dB.}
+\label{fig:lg-dbline}
+\end{figure}
+
+\subsection{Voltage and amplitude ratios: 20, not 10}
+Power in a resistor $R$ is $P=V^{2}/R$. For the same resistance at input and output, $P_{2}/P_{1}=V_{2}^{2}/V_{1}^{2}=(V_{2}/V_{1})^{2}$. Using the power law \cref{eq:lg-pow},
+\begin{equation}
+  G_{\mathrm{dB}}=10\log_{10}\left(\frac{V_{2}}{V_{1}}\right)^{2}=20\log_{10}\frac{V_{2}}{V_{1}} .
+  \label{eq:lg-db20}
+\end{equation}
+So for amplitudes (voltages, currents, field strengths) the factor is $20$. The lab shows that a voltage ratio of $10$ is $20$ dB, while a power ratio of $10$ is $10$ dB.
+
+\begin{commonmistake}
+Using $10\log_{10}$ for a voltage ratio (error by a factor of $2$ in dB) or $20\log_{10}$ for a power ratio. Decide first whether the ratio is a power ratio or an amplitude ratio.
+\end{commonmistake}
+
+\subsection{Absolute levels: dBW and dBm}
+A decibel is a \emph{ratio}. To express an absolute power, divide by a reference power:
+\begin{equation}
+  P_{\mathrm{dBm}}=10\log_{10}\frac{P}{1\ \mathrm{mW}},\qquad
+  P_{\mathrm{dBW}}=10\log_{10}\frac{P}{1\ \mathrm{W}} .
+  \label{eq:lg-dbm}
+\end{equation}
+Thus $0\ \mathrm{dBm}=1\ \mathrm{mW}$, $20\ \mathrm{dBm}=100\ \mathrm{mW}$, $30\ \mathrm{dBm}=1\ \mathrm{W}$ and $-30\ \mathrm{dBm}=1\ \mu\mathrm{W}$ (lab output), and $P_{\mathrm{dBm}}=P_{\mathrm{dBW}}+30$.
+Rules: (i)~dBm $+$ dB $=$ dBm (a gain applied to a level); (ii)~dBm $-$ dBm $=$ dB (the ratio of two levels); (iii)~\emph{never add two dBm values}: this has no physical meaning. To combine two powers, convert to watts, add, and convert back.
+
+\begin{workedexample}[Adding two equal powers]
+Two $0.1\ \mathrm{W}$ ($20\ \mathrm{dBm}$) signals that do not interfere add to $0.2\ \mathrm{W}$, which is $23.01\ \mathrm{dBm}$: a doubling adds $3.01$ dB (lab output). Adding the dBm values would give $40\ \mathrm{dBm}=10\ \mathrm{W}$, which is wrong by a factor of fifty.
+\end{workedexample}
+
+\begin{workedexample}[Loss along a fibre]
+A fibre with a loss of $0.2\ \mathrm{dB/km}$ (an illustrative figure) over $50\ \mathrm{km}$ loses $0.2\times 50=10\ \mathrm{dB}$, so $10^{-10/10}=0.10$ of the power survives. A $0\ \mathrm{dBm}$ ($1\ \mathrm{mW}$) input becomes $-10\ \mathrm{dBm}=0.10\ \mathrm{mW}$ (lab output).
+Losses in dB per kilometre add linearly with distance, because the fraction surviving each kilometre multiplies.
+\end{workedexample}
+
+\begin{chemlens}
+Many process quantities are also reported on log scales: pH is $-\log_{10}$ of the hydrogen-ion concentration, so a change of one pH unit is a factor of ten in concentration, just as $10$ dB is a factor of ten in power. Where the analogy fails: pH uses concentration (an amount per volume, treated like an amplitude-squared quantity in no standard way), whereas dB must be told whether it is a power or an amplitude ratio.
+\end{chemlens}
+
+\begin{keyresult}
+\textbf{Decibels.} $G_{\mathrm{dB}}=10\log_{10}(P_{2}/P_{1})=20\log_{10}(V_{2}/V_{1})$; $P_{\mathrm{dBm}}=10\log_{10}(P/1\ \mathrm{mW})$. $\times10\leftrightarrow 10$ dB, $\times 2\leftrightarrow 3.01$ dB. Gains and losses \emph{add} along a chain (\cref{eq:lg-chain}); dBm $\pm$ dB $=$ dBm; dBm $-$ dBm $=$ dB; never add two dBm values.
+\end{keyresult}
+
+\section{A Communication Use: Noise Floor and Link Budget}
+\label{sec:lg-budget}
+
+\paragraph{The problem it solves.} Will a radio link work? Compare the power that arrives with the noise power. All the quantities are in dB or dBm, so the budget is a column of additions.
+
+\paragraph{Noise floor.} Thermal noise power in a bandwidth $B$ at absolute temperature $T$ is $N=k_{\mathrm{B}}TB$, where $k_{\mathrm{B}}=1.380649\times 10^{-23}\ \mathrm{J/K}$ is Boltzmann's constant (written $k$ in Volume~1, where that letter is free; here $k$ is reserved for bits per symbol) (exact in the SI \citep{bipm2019si}); the effect was measured and explained by \citet{johnson1928} and \citet{nyquist1928thermal}, and Volume~1 used the formula $N=kTB$. At $T=290\ \mathrm{K}$, a conventional reference temperature,
+\[
+  k_{\mathrm{B}}T=1.380649\times 10^{-23}\times 290=4.0039\times 10^{-21}\ \mathrm{W/Hz}.
+\]
+In dBm per hertz, by the power law and product law, $10\log_{10}(k_{\mathrm{B}}T/1\ \mathrm{mW})=-173.975\ \mathrm{dBm/Hz}$ (lab output). For a bandwidth $B$, $N_{\mathrm{dBm}}=-173.975+10\log_{10}B$ since $10\log_{10}(k_{\mathrm{B}}TB)=10\log_{10}(k_{\mathrm{B}}T)+10\log_{10}B$. For $B=20\ \mathrm{MHz}$: $10\log_{10}(2\times 10^{7})=73.010$, so $N=-173.975+73.010=-100.965\ \mathrm{dBm}$ (the lab gets $8.008\times 10^{-14}\ \mathrm{W}=-100.965\ \mathrm{dBm}$ directly).
+
+\paragraph{Path loss.} Volume~1, Chapter~17 gave the free-space power ratio $P_{\mathrm{rx}}/P_{\mathrm{tx}}=\bigl(\lambda/4\pi d\bigr)^{2}$ (between ideal isotropic antennas). In decibels the loss is
+\begin{equation}
+  L_{\mathrm{dB}}=10\log_{10}\left(\frac{4\pi d f}{c}\right)^{2}=20\log_{10}\frac{4\pi d f}{c} ,
+  \label{eq:lg-fspl}
+\end{equation}
+using $\lambda=c/f$ and the power law. Chapter~25 derives this formula from the physics of antennas. For $f=2.4\ \mathrm{GHz}$ and $d=100\ \mathrm{m}$: $4\pi df/c=10\,061$ and $L=80.05$ dB (lab output).
+
+\begin{workedexample}[A Wi-Fi link budget]
+Transmit power $20\ \mathrm{dBm}$ ($100\ \mathrm{mW}$), path loss $80.05$ dB, ideal antennas of unit gain, bandwidth $20\ \mathrm{MHz}$:
+\begin{align*}
+  P_{\mathrm{rx}} &= 20-80.05 = -60.05\ \mathrm{dBm},\\
+  \mathrm{SNR}_{\mathrm{dB}} &= P_{\mathrm{rx}}-N = -60.05-(-100.965)=40.91\ \mathrm{dB}.
+\end{align*}
+Linear check (lab): $P_{\mathrm{rx}}=0.1/(10\,061)^{2}=9.881\times 10^{-10}\ \mathrm{W}$, and $\mathrm{SNR}=9.881\times 10^{-10}/8.008\times 10^{-14}=12\,339$, which is $10\log_{10}12\,339=40.91$ dB.
+\end{workedexample}
+
+\begin{sanitycheck}
+The decibel and linear calculations agree to the printed accuracy ($40.91$ dB both ways), and $12\,339$ is between $10^{4}$ ($40$ dB) and $10^{5}$ ($50$ dB), as $40.91$ should be. If the path loss were $10$ dB larger, the received power and SNR would fall by a factor of ten: SNR $=30.91$ dB.
+\end{sanitycheck}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+% y coordinate = (level in dBm + 110) * 0.045
+\draw[thick,->] (0,0) -- (0,6.6) node[above,font=\small]{level (dBm)};
+\foreach \d in {-100,-60,-20,20}{
+  \draw (-0.1,{(\d+110)*0.045}) -- (0.1,{(\d+110)*0.045}) node[left=4pt,font=\scriptsize]{\d};}
+\draw[very thick,blue!70!black] (1.0,5.85) -- (3.0,5.85) node[right,font=\small]{transmit power $20$ dBm};
+\draw[very thick,green!40!black] (1.0,2.248) -- (3.0,2.248) node[right,font=\small]{received power $-60.05$ dBm};
+\draw[very thick,red!70!black] (1.0,0.407) -- (3.0,0.407) node[right,font=\small]{noise floor $-100.97$ dBm};
+\draw[<->,thick] (1.6,5.85) -- node[right,font=\scriptsize,fill=white,inner sep=1pt]{path loss $80.05$ dB} (1.6,2.248);
+\draw[<->,thick] (1.6,2.248) -- node[right,font=\scriptsize,fill=white,inner sep=1pt]{SNR $40.91$ dB} (1.6,0.407);
+\end{tikzpicture}
+\caption{The link budget of the worked example as levels in dBm. Path loss is a subtraction, and the signal-to-noise ratio is the gap between the received power and the noise floor. The noise floor is $-100.965$ dBm in the lab, shown rounded.}
+\label{fig:lg-budget}
+\end{figure}
+
+\begin{techstatus}
+The formulas of this section (decibels, $k_{\mathrm{B}}TB$, free-space loss) are established physics and engineering practice, not technology claims, so no maturity label applies. The figure of $-174$ dBm/Hz is the standard rounded value of $k_{\mathrm{B}}T$ at $290$ K used in link budgets of every wireless standard.
+\end{techstatus}
+
+\section{A Short Computer Lab}
+\label{sec:lg-lab}
+
+\lstinputlisting[caption={Exponents, logarithms, bits, decibels and a link budget.},label={lst:lg-logsdb}]{code/ch05_logs_db.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+2^3 * 2^4 = 128 = 2^7 = 128 |  2^5 / 2^5 = 1.0 |  2^-3 = 0.125
+(2^3)^2 = 64 = 2^6 = 64 |  8^(1/3) = 2.0 |  2^10 = 1024 vs 10^3 = 1000
+(1 + 1/1)^1 = 2.000000
+(1 + 1/10)^10 = 2.593742
+(1 + 1/100)^100 = 2.704814
+(1 + 1/1000)^1000 = 2.716924
+(1 + 1/1000000)^1000000 = 2.718280
+e = 2.718282
+log10 2 = 0.30103, log10 3 = 0.47712, log10 6 = 0.77815, log10 2 + log10 3 = 0.77815
+log10 1024 = 3.01030, 10*log10 2 = 3.01030
+log2(1000/8) = 6.966, log2 1000 - log2 8 = 6.966
+log2 26 = 4.700, ln 26 / ln 2 = 4.700, ln 26 = 3.258, log10 26 = 1.415
+1 nat = 1.4427 bit
+info(1/4) = 2 bit, info(1/8) = 3 bit, info(1/32) = 5 bit
+bits for M = 1000, 2000: 9.966 10.966
+power ratio -> dB:
+      0.1 ->  -10.00 dB
+      0.5 ->   -3.01 dB
+        1 ->    0.00 dB
+        2 ->    3.01 dB
+        4 ->    6.02 dB
+        5 ->    6.99 dB
+       10 ->   10.00 dB
+      100 ->   20.00 dB
+     1000 ->   30.00 dB
+3 dB -> x1.9953;  6 dB -> x3.9811;  20 dB -> x100.0
+voltage ratio 10 -> 20 dB;  power ratio 10 -> 10 dB
+   0.001 W =    0.0 dBm
+     0.1 W =   20.0 dBm
+       1 W =   30.0 dBm
+   1e-06 W =  -30.0 dBm
+0.1 W + 0.1 W = 0.2 W = 23.01 dBm  (not 40 dBm)
+fibre, 0.2 dB/km over 50 km: 10 dB -> fraction 0.10; 0 dBm in -> -10 dBm = 0.10 mW
+kT = 4.0039e-21 W/Hz = -173.975 dBm/Hz
+noise in 20 MHz = 8.008e-14 W = -100.965 dBm
+free-space path loss at 2.4 GHz, 100 m = 80.05 dB
+Ptx = 20 dBm, Prx = -60.05 dBm, SNR = 40.91 dB
+linear check: Prx = 9.881e-10 W, SNR = 12339 = 40.91 dB
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Exponent laws: $a^{m}a^{n}=a^{m+n}$, $(a^{m})^{n}=a^{mn}$, $a^{m}/a^{n}=a^{m-n}$; these force $a^{0}=1$, $a^{-n}=1/a^{n}$ and $a^{1/n}=\sqrt[n]{a}$.
+    \item $e=\lim(1+1/n)^{n}=2.71828\ldots$ is the natural base of growth and decay.
+    \item $\log_{b}x$ is the exponent that gives $x$; it is the inverse of $b^{x}$. Laws: product $\to$ sum, quotient $\to$ difference, power $\to$ multiplier, and $\log_{b}x=\log_{c}x/\log_{c}b$.
+    \item $\log_{2}$ counts bits: $n=\log_{2}M$; doubling $M$ adds one bit; independent informations add because probabilities multiply (\cref{eq:lg-info}).
+    \item $G_{\mathrm{dB}}=10\log_{10}(P_{2}/P_{1})=20\log_{10}(V_{2}/V_{1})$: $\times 10=10$ dB, $\times 2=3.01$ dB. Gains and losses add along a chain.
+    \item dBm is power relative to $1$ mW. dBm $\pm$ dB $=$ dBm, dBm $-$ dBm $=$ dB, and two dBm values are never added.
+    \item Noise floor $=-173.975+10\log_{10}B$ dBm at $290$ K; a link budget is received power (transmit power minus path loss) minus the noise floor. Our Wi-Fi example has $\mathrm{SNR}=40.91$ dB.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Simplify $2^{5}\cdot 2^{3}/2^{4}$, and write $10^{-3}$ as a decimal.
+
+\exercise[Warm-up] Evaluate $\log_{2}64$, $\log_{10}0.001$ and $\log_{3}81$.
+
+\exercise[Calculation] Using only $\log_{10}2=0.30103$ and the log laws, find $\log_{10}5$ and $\log_{10}0.5$.
+
+\exercise[Calculation] Use the change-of-base formula to compute $\log_{2}100$ from base-$10$ logarithms.
+
+\exercise[Calculation] How many bits are needed to label $5000$ items, and how much information is in one of $5000$ equally likely items?
+
+\exercise[Calculation] Convert the power ratios $8$, $0.25$ and $50$ to decibels.
+
+\exercise[Calculation] An amplifier has voltage gain $40$ with the same input and output resistance. Give its gain in dB, and its power gain as a ratio. Verify with the 10-versus-20 rule.
+
+\exercise[Calculation] Convert $250\ \mathrm{mW}$ to dBm and $-17\ \mathrm{dBm}$ to milliwatts.
+
+\exercise[Calculation] Two incoherent signals of $-70\ \mathrm{dBm}$ each arrive at a receiver. What is the total power in dBm?
+
+\exercise[Calculation] A link has transmit power $30\ \mathrm{dBm}$, path loss $95\ \mathrm{dB}$ and a noise floor of $-100\ \mathrm{dBm}$. Find the received power, the SNR in dB and as a ratio.
+
+\exercise[Concept] Why do we add decibels but multiply ratios? Why is the factor $20$ for voltage but $10$ for power? Why can two dBm values not be added?
+
+\exercise[Lab] Extend the lab to compute the noise floor for $B=1\ \mathrm{MHz}$ and $B=100\ \mathrm{MHz}$, and the free-space loss at $5\ \mathrm{GHz}$ and $100\ \mathrm{m}$. By how many dB does the loss differ from $2.4\ \mathrm{GHz}$, and does this agree with $20\log_{10}(5/2.4)$?
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{5.1:} $2^{5+3-4}=2^{4}=16$; $10^{-3}=0.001$.
+
+\textbf{5.2:} $\log_{2}64=6$ ($2^{6}=64$); $\log_{10}0.001=-3$; $\log_{3}81=4$ ($3^{4}=81$).
+
+\textbf{5.3:} $\log_{10}5=\log_{10}(10/2)=1-0.30103=0.69897$; $\log_{10}0.5=\log_{10}(1/2)=-0.30103$.
+
+\textbf{5.4:} $\log_{2}100=\dfrac{\log_{10}100}{\log_{10}2}=\dfrac{2}{0.30103}=6.644$.
+
+\textbf{5.5:} $\log_{2}5000=12.288$, so $\lceil 12.288\rceil=13$ bits are needed for labels, while the information is $12.288$ bits.
+
+\textbf{5.6:} $10\log_{10}8=9.03$ dB; $10\log_{10}0.25=-6.02$ dB; $10\log_{10}50=16.99$ dB.
+
+\textbf{5.7:} $20\log_{10}40=32.04$ dB. Power gain $=40^{2}=1600$, and $10\log_{10}1600=32.04$ dB. Agreed.
+
+\textbf{5.8:} $10\log_{10}250=23.98$ dBm. $10^{-1.7}\ \mathrm{mW}=0.0200\ \mathrm{mW}=20\ \mu\mathrm{W}$.
+
+\textbf{5.9:} Two equal powers double: $-70+3.01=-66.99$ dBm.
+
+\textbf{5.10:} $P_{\mathrm{rx}}=30-95=-65$ dBm; $\mathrm{SNR}=-65-(-100)=35$ dB, i.e.\ $10^{3.5}=3162$.
+
+\textbf{5.11:} Because the logarithm turns a product of ratios into a sum (\cref{eq:lg-chain}). Because power is proportional to voltage squared and $\log(V^{2})=2\log V$ (\cref{eq:lg-db20}). Because dBm is a logarithm of a power: adding the logarithms multiplies the powers, which has no physical meaning; add watts instead.
+
+\textbf{5.12:} $N=-113.975$ dBm for $1$ MHz and $-93.975$ dBm for $100$ MHz (each factor of $100$ in bandwidth is $20$ dB). The loss at $5$ GHz is $86.43$ dB, which is $6.375$ dB more than at $2.4$ GHz, and $20\log_{10}(5/2.4)=6.375$ dB. Agreed.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Napier's original description of logarithms is \citet{napier1614}. The decibel is named in \citet{martin1929}. The source papers for thermal noise are \citet{johnson1928} and \citet{nyquist1928thermal}. A standard engineering text with extensive worked decibel and link-budget examples is \citet{proakis2007};
+the derivation of free-space loss from antenna theory comes in Chapter~25 of this volume.

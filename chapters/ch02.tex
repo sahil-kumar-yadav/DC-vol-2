@@ -1,0 +1,411 @@
+\chapter{Arithmetic, Fractions, Ratios and Percentages}
+\label{ch:arithmetic-fractions}
+
+\begin{prerequisites}
+Chapter~\ref{ch:mathematical-thinking} (units, scientific notation, significant figures). Nothing else: this chapter teaches fractions, ratios and percentages from the start.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Evaluate expressions using the correct order of operations, including negative numbers.
+    \item Add, subtract, multiply and divide fractions, and move between fractions and decimals.
+    \item Solve problems with ratios and with direct and inverse proportion.
+    \item Compute percentages, percentage changes, and combined (successive) percentage changes without the common mistakes.
+    \item Compute the efficiency and overhead of a data frame, and the overall yield of a cascade.
+    \item Use remainders and arithmetic modulo $2$ to compute and check a parity bit (a preview of error control).
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Why Start with Ordinary Arithmetic?}
+\label{sec:ar-why}
+
+Almost every quantity in communication is a ratio: bits per second, signal power divided by noise power, useful bits divided by total bits, errors divided by bits sent. A reader who is not fully at ease with fractions, ratios and
+percentages will meet all of these as mysteries. This chapter makes them routine, and it ends with a first taste of a strange but very useful arithmetic, where $1+1=0$, that error-detecting codes depend on.
+
+\section{Whole Numbers, Negative Numbers and the Order of Operations}
+\label{sec:ar-order}
+
+\paragraph{The problem it solves.} The expression $2+3\times 4$ can be read as $(2+3)\times 4=20$ or as $2+(3\times 4)=14$. Everyone must read it the same way, or formulas would not be a shared language.
+
+\begin{definition}[Place value]
+In the decimal system each digit is worth $10^{k}$ times its face value, where $k$ is its position counted from the right starting at $0$. So $473 = 4\times 100 + 7\times 10 + 3\times 1$.
+(Volume~1, Chapter~6 used the same idea with powers of $2$.)
+\end{definition}
+
+\paragraph{The agreed order.} Evaluate (1)~brackets first, (2)~powers (such as $3^{2}$) next, (3)~multiplication and division, from left to right, (4)~addition and subtraction, from left to right.
+Multiplication and division have equal rank, as have addition and subtraction.
+
+\begin{workedexample}[Order of operations]
+$2+3\times 4 = 2+12=14$, whereas $(2+3)\times 4=5\times 4=20$ (lab output: $14$ and $20$). Another: $8-2\times(3+1)\div 4$: brackets give $3+1=4$; then $2\times 4=8$; then $8\div 4=2$; finally $8-2=6$.
+\end{workedexample}
+
+\subsection{Negative numbers}
+\paragraph{The problem it solves.} Gains and losses, temperatures below zero, and signals that swing above and below zero volts all need numbers on both sides of zero.
+
+\begin{definition}[Integer and number line]
+The \emph{integers} are the whole numbers
+\[
+  \ldots,\,-2,\,-1,\,0,\,1,\,2,\,\ldots
+\]
+The \emph{number line} is a straight line on which each number has a position, with positive numbers to the right of $0$ and negative numbers to the left.
+\end{definition}
+
+\paragraph{Rules.} Adding a negative number moves left: $5+(-3)=2$. Subtracting a number is the same as adding its negative: $5-(-3)=5+3=8$. A positive times a negative is negative: $3\times(-2)=-6$ (three copies of a loss of $2$). The surprising rule is
+\[
+  (-1)\times(-1)=+1 .
+\]
+\paragraph{Derivation.} We use only the \emph{distributive law} $a(b+c)=ab+ac$ and the fact that anything times $0$ is $0$.
+\begin{align*}
+  0 &= (-1)\times 0 && \text{(anything times zero is zero)}\\
+    &= (-1)\times\bigl(1+(-1)\bigr) && \text{(because } 1+(-1)=0)\\
+    &= (-1)\times 1 + (-1)\times(-1) && \text{(distributive law)}\\
+    &= -1 + (-1)\times(-1) && \text{(since }(-1)\times 1=-1).
+\end{align*}
+Adding $1$ to both sides gives $(-1)\times(-1)=1$. This is not an arbitrary convention: any other value would break the distributive law.
+
+\begin{sanitycheck}
+A pattern check: $3\times(-1)=-3$, $2\times(-1)=-2$, $1\times(-1)=-1$, $0\times(-1)=0$. Each step down in the first factor adds $1$ to the answer, so the next lines must be $(-1)\times(-1)=+1$, $(-2)\times(-1)=+2$. The pattern agrees with the derivation.
+\end{sanitycheck}
+
+\section{Fractions}
+\label{sec:ar-fractions}
+
+\paragraph{The problem it solves.} Whole numbers cannot say ``half of the frame'' or ``one third of the capacity''. Fractions describe parts of a whole and the result of dividing one quantity by another.
+
+\begin{definition}[Fraction]
+A \emph{fraction} $\dfrac{a}{b}$ (with $b\ne 0$) means $a$ parts, each of size $\tfrac1b$ of a whole. The top number $a$ is the \emph{numerator}, the bottom number $b$ the \emph{denominator}. Equivalently $\frac ab$ is the result of dividing $a$ by $b$.
+Division by zero is not defined.
+\end{definition}
+
+\paragraph{Equivalent fractions and simplifying.} Multiplying numerator and denominator by the same non-zero number multiplies the fraction by $\frac kk=1$, so it does not change the value: $\frac{3}{4}=\frac{6}{8}=\frac{9}{12}$. Dividing both by a
+common factor simplifies: $\frac{18}{24}=\frac{18/6}{24/6}=\frac34$, and this is in \emph{lowest terms} when no whole number larger than $1$ divides both.
+
+\subsection{Adding and subtracting fractions}
+Fractions can be added directly only when their pieces have the same size, i.e.\ the same denominator. To add $\frac ab+\frac cd$, rewrite both with the common denominator $bd$:
+\begin{align}
+  \frac ab + \frac cd
+  &= \frac{a d}{b d} + \frac{b c}{b d} && \text{(equivalent fractions, common denominator } bd)\nonumber\\
+  &= \frac{ad+bc}{bd} && \text{(same denominator: add the numerators)}.
+  \label{eq:ar-add}
+\end{align}
+For $\frac12+\frac13$: $\frac{1\cdot 3+2\cdot 1}{2\cdot 3}=\frac56$. \Cref{fig:ar-fractions} shows why.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.9cm]
+\foreach \y/\n/\lab in {2.2/3/{$\frac12=\frac36$},1.1/2/{$\frac13=\frac26$},0/5/{$\frac12+\frac13=\frac56$}}{
+  \foreach \i in {0,...,5}{
+    \ifnum\i<\n \fill[blue!25] (\i,\y) rectangle (\i+1,\y+0.8);\fi
+    \draw (\i,\y) rectangle (\i+1,\y+0.8);
+  }
+  \node[anchor=west,font=\small] at (6.3,\y+0.4) {\lab};
+}
+\end{tikzpicture}
+\caption{Adding $\frac12+\frac13$. Cut the whole into $6$ equal pieces: a half is $3$ of them and a third is $2$ of them, so together they are $5$ of the $6$ pieces.}
+\label{fig:ar-fractions}
+\end{figure}
+
+\subsection{Multiplying and dividing fractions}
+\paragraph{Multiplication.} Picture a unit square cut into $b$ columns and $d$ rows, so it has $bd$ equal cells. A rectangle covering $a$ columns and $c$ rows has $ac$ cells and covers the fraction $\frac{ac}{bd}$ of the square. That rectangle is
+$\frac ab$ of the width times $\frac cd$ of the height, so
+\begin{equation}
+  \frac ab\times\frac cd = \frac{ac}{bd}.
+  \label{eq:ar-mul}
+\end{equation}
+
+\paragraph{Division.} Define $x=\dfrac{a}{b}\div\dfrac{c}{d}$ to mean the number with $x\times\frac cd=\frac ab$. Multiply both sides by $\frac dc$:
+\begin{align}
+  x\times\frac cd\times\frac dc &= \frac ab\times\frac dc && \text{(multiply both sides by } \tfrac dc)\nonumber\\
+  x\times 1 &= \frac{a\,d}{b\,c} && \text{(since } \tfrac cd\times\tfrac dc=1\text{; \cref{eq:ar-mul})}\nonumber\\
+  \frac ab\div\frac cd &= \frac ab\times\frac dc .
+  \label{eq:ar-div}
+\end{align}
+So dividing by a fraction means multiplying by its \emph{reciprocal} (the fraction turned upside down).
+
+\begin{workedexample}[Fractions in a frame]
+Half of a frame is header and padding, and a quarter of the remaining half is the useful address field. What fraction of the frame is the address? $\frac14$ of $\frac12=\frac14\times\frac12=\frac18$.
+Next, $\frac34\div\frac25=\frac34\times\frac52=\frac{15}{8}$ and $\frac34\times\frac25=\frac{6}{20}=\frac{3}{10}$ (lab output). Check the first with decimals: $0.75/0.4=1.875=\frac{15}{8}$.
+\end{workedexample}
+
+\subsection{Decimals and repeating decimals}
+A decimal is a fraction whose denominator is a power of $10$: $0.125=\frac{125}{1000}=\frac18$. Some fractions need endless digits. To convert $0.333\ldots$ back to a fraction, let $x=0.333\ldots$ Then
+\begin{align*}
+  10x &= 3.333\ldots && \text{(multiply by 10 shifts every digit one place)}\\
+  10x-x &= 3.333\ldots-0.333\ldots = 3 && \text{(the endless tails cancel)}\\
+  9x &= 3 \quad\Rightarrow\quad x=\tfrac{3}{9}=\tfrac13 .
+\end{align*}
+\begin{sanitycheck}
+The lab sums $0.3+0.03+\cdots+0.0000003$ exactly as the fraction $\frac{3\,333\,333}{10\,000\,000}$. Its distance from $\frac13$ is $3.3\times 10^{-8}$, which shrinks to zero as more digits are added. The same lab shows that the computer's decimal arithmetic
+$0.1+0.2=0.30000000000000004$ is not exact (a decimal fraction like $0.1$ has an endless binary expansion), while the exact fractions give $\frac1{10}+\frac2{10}=\frac3{10}$.
+\end{sanitycheck}
+
+\begin{keyresult}
+\textbf{Fraction rules.}
+$\dfrac ab+\dfrac cd=\dfrac{ad+bc}{bd}$,\quad
+$\dfrac ab\times\dfrac cd=\dfrac{ac}{bd}$,\quad
+$\dfrac ab\div\dfrac cd=\dfrac{ad}{bc}$\quad (denominators and $c$ non-zero).
+\end{keyresult}
+
+\begin{commonmistake}
+Adding numerators \emph{and} denominators: $\frac12+\frac13\ne\frac25$. The pieces must be of the same size first (\cref{eq:ar-add}). Check by size: $\frac25=0.4$ is smaller than $\frac12=0.5$, so it cannot be the sum of $\frac12$ and something positive.
+\end{commonmistake}
+
+\section{Ratios, Rates and Proportion}
+\label{sec:ar-ratio}
+
+\paragraph{The problem it solves.} We often compare two quantities by division: how much of one for each unit of the other. Doing this carefully lets us scale a result up or down.
+
+\begin{definition}[Ratio and rate]
+A \emph{ratio} $a:b$ compares two quantities of the same kind and is written as the fraction $\frac ab$. A \emph{rate} compares quantities of different units, for example $\mathrm{bit/s}$ or $\mathrm{km/h}$; the word ``per'' means ``divided by''.
+Two quantities are in \emph{direct proportion} if one is a fixed multiple of the other: $y=kx$, so that $y/x=k$ stays constant. They are in \emph{inverse proportion} if $y=k/x$, i.e.\ $xy=k$ stays constant.
+\end{definition}
+
+\paragraph{Cross-multiplication.} If two ratios are equal, $\frac AB=\frac CD$, multiply both sides by $BD$:
+\[
+  \frac AB\cdot BD=\frac CD\cdot BD \quad\Rightarrow\quad AD=CB .
+\]
+This turns an unknown in a proportion into a simple equation.
+
+\begin{workedexample}[Scaling by proportion]
+A link sends $100\ \mathrm{Mbit}$ in $8\ \mathrm{s}$, so its rate is $100/8=12.5\ \mathrm{Mbit/s}$. How much in $20\ \mathrm{s}$? Direct proportion: $\frac{x}{20}=\frac{100}{8}$, so $x=20\times 12.5=250\ \mathrm{Mbit}$ (lab output).
+For inverse proportion: the same $100\ \mathrm{Mbit}$ must be sent in half the time, $4\ \mathrm{s}$. The product $\text{rate}\times\text{time}=100$ stays fixed, so the rate must double, to $25\ \mathrm{Mbit/s}$.
+\end{workedexample}
+
+\begin{sanitycheck}
+Limiting case: if the time is $0$, direct proportion gives $0$ bits sent (correct), while inverse proportion would require an infinite rate (also correct: no finite rate sends a file in zero time). The units agree: $(\mathrm{Mbit/s})\times\mathrm{s}=\mathrm{Mbit}$.
+\end{sanitycheck}
+
+\begin{chemlens}
+Feed ratios in a reactor ($2$ mol of hydrogen for each mole of nitrogen is $2:1$), split fractions at a splitter, and ``litres per hour'' for a pump are all ratios and rates. Scaling a laboratory recipe to a plant is direct proportion;
+the time for a fixed volume to pass a pump at a higher flow is inverse proportion. Where the analogy fails: scaling a plant is rarely exactly proportional (heat transfer area grows slower than volume), but
+scaling a data transfer by a fixed rate really is.
+\end{chemlens}
+
+\section{Percentages}
+\label{sec:ar-percent}
+
+\paragraph{The problem it solves.} Fractions with different denominators are hard to compare. Percentages put everything over the same denominator, $100$.
+
+\begin{definition}[Percent]
+\emph{Percent} means ``per hundred'': $p\% = \dfrac{p}{100}$. So $5\%=0.05$ and $97.5\%=0.975$. The \emph{percentage change} from an old value to a new value is
+\begin{equation}
+  \text{percentage change}=\frac{\text{new}-\text{old}}{\text{old}}\times 100\%.
+  \label{eq:ar-pchange}
+\end{equation}
+\end{definition}
+
+\paragraph{Percentage of a quantity.} $p\%$ of $x$ is $\frac p{100}\times x$. For example, $5\%$ of $300\ \mathrm{Mbit/s}$ is $0.05\times 300=15\ \mathrm{Mbit/s}$.
+
+\subsection{Successive changes multiply}
+\paragraph{Problem.} A value rises by $20\%$ and later falls by $20\%$. Is it back where it started?
+
+\paragraph{Derivation.} A rise of $20\%$ multiplies the value by $1+0.20=1.20$; a fall of $20\%$ multiplies by $1-0.20=0.80$. For general changes $a$ and $b$ (as decimals, so $20\%\to a=0.20$) the combined factor is
+\begin{align}
+  (1+a)(1+b) &= 1 + a + b + ab && \text{(multiply out, as in Chapter~\ref{ch:mathematical-thinking})}.
+  \label{eq:ar-succ}
+\end{align}
+For $a=+0.20$ and $b=-0.20$: $1+0.20-0.20-0.04=0.96$. The result is a net change of $-4\%$, not $0$. The term $ab$ is the reason.
+
+\paragraph{Undoing a change.} To undo a rise of $a$ the value must be multiplied by $\frac1{1+a}$. For $a=0.20$: $\frac1{1.20}=0.8333$, a fall of $16.67\%$ (not $20\%$), as in the lab output.
+
+\begin{sanitycheck}
+Test with numbers: start with $100$. After $+20\%$: $120$. After $-20\%$ of $120$ (which is $24$): $96$. The net change $\frac{96-100}{100}=-4\%$ agrees with $0.96$. And $120\times 0.8333=100.0$, so the undo factor works.
+\end{sanitycheck}
+
+\subsection{Percentage points versus percent}
+If a bit error rate falls from $4\%$ to $2\%$, it fell by $2$ \emph{percentage points}, and by $50\%$ in relative terms. Always say which you mean.
+
+\subsection{Yield and efficiency}
+\begin{chemlens}
+Overall yield of a multi-step process is the \emph{product} of the step yields, as in \cref{eq:ar-succ}. Three steps with yields $90\%$, $95\%$ and $85\%$ give $0.90\times 0.95\times 0.85=0.72675=72.675\%$, about $72.7\%$ (lab output $72.67$ after floating-point rounding),
+not the average $90\%$. Losses compound. The same arithmetic applies to the efficiency of a chain of devices, and later to a chain of stages in a transmitter. Where the analogy fails: unlike material, a lost bit in a link can often be recovered by a retransmission.
+\end{chemlens}
+
+\begin{workedexample}[Frame efficiency and goodput]
+A frame has a $40$-byte header and a $1460$-byte payload. \emph{Efficiency} (the useful fraction) is
+\[
+  \eta=\frac{\text{payload}}{\text{payload}+\text{header}}=\frac{1460}{1500}=0.97333,
+\]
+so the \emph{overhead} is $1-\eta=2.67\%$. On a $100\ \mathrm{Mbit/s}$ link the \emph{goodput} (useful bit rate) is $\eta\times 100=97.33\ \mathrm{Mbit/s}$. Returning to the $1.5\ \mathrm{GB}$ download over $300\ \mathrm{Mbit/s}$ of Chapter~\ref{ch:mathematical-thinking}: with $5\%$ overhead
+only $95\%$ of the capacity carries data, so $t=\frac{1.2\times 10^{10}}{300\times 10^{6}\times 0.95}=42.105\ \mathrm{s}$ (lab output).
+\end{workedexample}
+
+\paragraph{Parts per million.} For tiny fractions, \emph{parts per million} (ppm) means $\times 10^{-6}$. A radio oscillator accurate to $20\ \mathrm{ppm}$ at $2.4\ \mathrm{GHz}$ may be off by $20\times 10^{-6}\times 2.4\times 10^{9}=48\,000\ \mathrm{Hz}=48\ \mathrm{kHz}$ (lab output).
+
+\begin{keyresult}
+\textbf{Percentages.} $p\%=p/100$. Successive changes \emph{multiply}: combined factor $(1+a)(1+b)$ (\cref{eq:ar-succ}); they do not add. Efficiency is $\eta=\text{useful}/\text{total}$ and the efficiency of a cascade is the product of the stage efficiencies.
+\end{keyresult}
+
+\section{Remainders and Arithmetic Modulo 2 (a Preview)}
+\label{sec:ar-mod2}
+
+\paragraph{The problem it solves.} A receiver wants a very cheap way to notice that a bit has been flipped by noise. A tiny piece of arithmetic that only cares about ``even or odd'' does the job. This section is a \emph{preview}: Volume~6 develops error-control coding fully.
+
+\begin{definition}[Remainder and modulo]
+For whole numbers $a\ge 0$ and $n\ge 1$, dividing $a$ by $n$ gives a \emph{quotient} $q$ and a \emph{remainder} $r$ with $a=qn+r$ and $0\le r<n$. We write $r=a \bmod n$ (``$a$ modulo $n$'').
+\end{definition}
+
+\paragraph{Examples.} $17=3\times 5+2$, so $17\bmod 5=2$. On a $12$-hour clock, $15$ o'clock is $15\bmod 12=3$ o'clock. Arithmetic modulo $n$ ``wraps around'' like a clock face.
+
+\paragraph{Modulo 2.} With $n=2$ the only remainders are $0$ (even numbers) and $1$ (odd numbers). Adding two bits and keeping only the remainder gives the table
+\begin{center}
+\begin{tabular}{@{}c|cc@{\qquad}c|cc@{}}
+$+$ & 0 & 1 & $\times$ & 0 & 1 \\ \cline{1-3}\cline{4-6}
+0 & 0 & 1 & 0 & 0 & 0 \\
+1 & 1 & 0 & 1 & 0 & 1 \\
+\end{tabular}
+\end{center}
+The only surprise is $1+1=2\equiv 0\pmod 2$, since $2=1\times 2+0$. Addition modulo $2$ is the \emph{exclusive OR} (XOR, written $\oplus$) of Volume~1, Chapter~8; multiplication modulo $2$ is AND. In this arithmetic every number is its own negative: $x\oplus x=0$.
+
+\subsection{The parity bit}
+\begin{definition}[Even parity]
+A \emph{parity bit} is a bit added to a block of data bits so that the total number of ones is even. If the data bits are $d_1,\ldots,d_k$, the even-parity bit is
+\begin{equation}
+  p = (d_1+d_2+\cdots+d_k)\bmod 2 = d_1\oplus d_2\oplus\cdots\oplus d_k .
+  \label{eq:ar-parity}
+\end{equation}
+\end{definition}
+
+\paragraph{Why the formula works.} If the data contain $s$ ones, the codeword has $s+p$ ones. We need $s+p$ even, so $p$ must be $s\bmod 2$: $p=1$ when $s$ is odd (adding a one makes it even) and $p=0$ when $s$ is even.
+
+\paragraph{Why it detects one error.} Flipping one bit changes the number of ones by exactly $+1$ or $-1$, so the count changes from even to odd, and the receiver's check ``is the number of ones even?'' fails. Flipping two bits changes the count by $+2$, $0$ or $-2$, and an even number stays even, so
+the check passes although the data are wrong. In modulo-$2$ language: each flip adds $1$ to the sum modulo $2$, and two flips add $1+1=0$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.78cm,y=0.9cm]
+% transmitted
+\node[anchor=east,font=\small] at (-0.3,1.6) {sent};
+\foreach \b [count=\i from 0] in {1,0,1,1,0,0,1}{
+  \node[draw,minimum size=0.7cm,fill=blue!6,font=\ttfamily] at (\i,1.6) {\b};}
+\node[draw,minimum size=0.7cm,fill=orange!20,font=\ttfamily] at (7.2,1.6) {0};
+\node[font=\scriptsize,above] at (3,2.05) {data bits (four ones)};
+\node[font=\scriptsize,above] at (7.2,2.05) {parity};
+% received with one error at position 2
+\node[anchor=east,font=\small] at (-0.3,0) {received};
+\foreach \b [count=\i from 0] in {1,0,0,1,0,0,1}{
+  \node[draw,minimum size=0.7cm,fill=blue!6,font=\ttfamily] at (\i,0) {\b};}
+\node[draw,minimum size=0.7cm,fill=orange!20,font=\ttfamily] at (7.2,0) {0};
+\node[draw=red!70!black,very thick,minimum size=0.7cm,font=\ttfamily] at (2,0) {0};
+\node[font=\scriptsize,red!70!black,below] at (2,-0.5) {flipped};
+\node[font=\small,anchor=west] at (8.0,0) {3 ones: odd $\Rightarrow$ error detected};
+\end{tikzpicture}
+\caption{An even-parity check. Seven data bits with four ones get the parity bit $0$. One flipped bit leaves three ones, an odd number, so the receiver detects the error. (Two flips would leave an even count and go unnoticed.)}
+\label{fig:ar-parity}
+\end{figure}
+
+\begin{workedexample}[Computing a parity bit]
+Data $1\,0\,1\,1\,0\,0\,1$ contain four ones, so $p=4\bmod 2=0$ and the codeword is $1\,0\,1\,1\,0\,0\,1\,0$ (lab output: ones $=4$, parity bit $0$). If the third data bit flips, the received word has three ones, which is odd, so the error is detected.
+\end{workedexample}
+
+\begin{sanitycheck}
+Second method and exhaustive test (lab). The lab tests every one of the $2^{7}=128$ data words. For each, it flips each of the $8$ codeword bits once: all $128\times 8=1024$ single flips are detected. It then flips each of the $\binom82=28$ pairs: $0$ of $128\times 28=3584$
+double flips is detected. Both agree with the argument above: parity detects any odd number of flips and misses any even number.
+\end{sanitycheck}
+
+\paragraph{One more property.} Because $x\oplus x=0$, XOR-ing a message $m$ with a key $k$ and then again with $k$ restores $m$: $m\oplus k\oplus k=m\oplus 0=m$. The lab confirms it for $m=\texttt{1011001}$, $k=\texttt{0110101}$. This is the basis of simple scrambling and, in Volume~6, of linear codes.
+
+\begin{commonmistake}
+A parity bit does not tell \emph{which} bit is wrong, and it cannot catch two errors. It detects; it does not correct. Detecting and correcting several errors needs the longer codes of Volume~6.
+\end{commonmistake}
+
+\begin{keyresult}
+\textbf{Modulo 2.} $0+0=0$, $0+1=1+0=1$, $1+1=0$. This addition is XOR. The even-parity bit of $d_1,\ldots,d_k$ is $p=d_1\oplus\cdots\oplus d_k$ (\cref{eq:ar-parity}); it detects every odd number of bit flips and no even number of them.
+\end{keyresult}
+
+\section{A Short Computer Lab}
+\label{sec:ar-lab}
+
+The program uses exact fractions from the standard library, checks the percentage formulas, and tests the parity argument exhaustively.
+
+\lstinputlisting[caption={Fractions, percentages and parity.},label={lst:ar-arithmetic}]{code/ch02_arithmetic.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+2 + 3 * 4 = 14    (2 + 3) * 4 = 20
+1/2 + 1/3 = 5/6    3/4 * 2/5 = 3/10    (3/4) / (2/5) = 15/8
+18/24 simplifies to 3/4
+float 0.1 + 0.2 = 0.30000000000000004   exact 1/10 + 2/10 = 3/10
+0.3333333 as a fraction: 3333333/10000000  distance from 1/3: 3.3333333333333334e-08
+rate = 12.5000 Mbit/s, bits in 20 s = 250 Mbit
+cross multiplication: 3/4 == 6/8 -> True
++20 % then -20 % gives factor 0.96 (-4 %)
+undo +20 % needs -16.67 %
+three-step yield 90 %, 95 %, 85 % -> 0.72675 = 72.67 %
+frame efficiency = 0.97333, overhead = 2.67 %, goodput at 100 Mbit/s = 97.33 Mbit/s
+1.5 GB at 300 Mbit/s with 5 % overhead: 42.105 s
+20 ppm of 2.4 GHz = 48,000 Hz
+17 = 5 * 3 + 2 -> 17 mod 5 = 2   -3 mod 5 = 2
+mod-2 addition table (x XOR y):
+  0 + 0 = 0   0 * 0 = 0
+  0 + 1 = 1   0 * 1 = 0
+  1 + 0 = 1   1 * 0 = 0
+  1 + 1 = 0   1 * 1 = 1
+data [1, 0, 1, 1, 0, 0, 1] ones = 4 -> even-parity bit 0
+codeword has 4 ones (even)
+m XOR k XOR k = 1011001  (m = 1011001)
+128 words: single flips detected 1024 of 1024; double flips detected 0 of 3584
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item The order of operations is: brackets, powers, multiplication and division, addition and subtraction. $(-1)\times(-1)=+1$ follows from the distributive law.
+    \item Fractions add only over a common denominator, multiply straight across, and divide by multiplying by the reciprocal (\cref{eq:ar-add,eq:ar-mul,eq:ar-div}).
+    \item A rate is a ratio of different units. Direct proportion keeps $y/x$ fixed; inverse proportion keeps $xy$ fixed.
+    \item Percentage changes combine by multiplication, not addition: $+20\%$ then $-20\%$ is $-4\%$. Say ``percentage points'' for differences of percentages.
+    \item Efficiency $=$ useful/total; the efficiency or yield of a cascade is the product of the stages.
+    \item Arithmetic modulo $2$ is XOR. An even-parity bit is the XOR of the data bits; it detects every odd number of flips and misses every even number. Volume~6 builds correcting codes from the same arithmetic.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Compute $\dfrac38+\dfrac5{12}$ as one fraction in lowest terms.
+
+\exercise[Warm-up] Evaluate $8-2\times(3+1)\div 4$, showing each step.
+
+\exercise[Calculation] A three-step synthesis has step yields of $80\%$, $90\%$ and $75\%$. What is the overall yield?
+
+\exercise[Calculation] A signal amplitude falls by $30\%$ in each of three identical hops. What fraction of the original amplitude remains? Why is it not $10\%$?
+
+\exercise[Calculation] A frame has a $1200$-byte payload and a $48$-byte header. Find the efficiency and the overhead as percentages.
+
+\exercise[Calculation] The link in the previous exercise runs at $50\ \mathrm{Mbit/s}$. Find the goodput, and the time to send a $600\ \mathrm{MB}$ file (decimal megabytes) at that goodput.
+
+\exercise[Calculation] An oscillator at $3.5\ \mathrm{GHz}$ is accurate to $10\ \mathrm{ppm}$. What is the largest frequency error in kHz?
+
+\exercise[Concept] A price rises by $50\%$ and then falls by $50\%$. What is the net change? Explain with \cref{eq:ar-succ}.
+
+\exercise[Calculation] Find the even-parity bit for the data bits $1010111$. If the receiver sees $10001111$ (data plus parity), does the parity check pass? What if it sees $10001110$? What does this show?
+
+\exercise[Lab] Modify the lab to check that $(m\oplus k)\oplus k=m$ for \emph{every} $7$-bit message $m$ with $k=\texttt{0110101}$. How many of the $128$ messages pass?
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{2.1:} $\frac38=\frac9{24}$ and $\frac5{12}=\frac{10}{24}$, so the sum is $\frac{19}{24}$ (already in lowest terms).
+
+\textbf{2.2:} $3+1=4$; $2\times 4=8$; $8\div 4=2$; $8-2=6$.
+
+\textbf{2.3:} $0.80\times 0.90\times 0.75=0.54$, i.e.\ $54\%$.
+
+\textbf{2.4:} Each hop multiplies by $0.7$, so $0.7^{3}=0.343$, i.e.\ $34.3\%$ remains. Losses compound: a $30\%$ loss is applied to the \emph{remaining} amount each time, not to the original.
+
+\textbf{2.5:} $\eta=1200/1248=0.9615$ ($96.15\%$); overhead $=3.85\%$.
+
+\textbf{2.6:} Goodput $=0.96154\times 50=48.08\ \mathrm{Mbit/s}$. File $=600\times 10^{6}\times 8=4.8\times 10^{9}$ bit; $t=4.8\times 10^{9}/(48.077\times 10^{6})=99.84\ \mathrm{s}$.
+
+\textbf{2.7:} $10\times 10^{-6}\times 3.5\times 10^{9}=35\,000\ \mathrm{Hz}=35\ \mathrm{kHz}$.
+
+\textbf{2.8:} Factor $1.5\times 0.5=0.75$, a net change of $-25\%$. In \cref{eq:ar-succ}: $1+0.5-0.5-0.25=0.75$.
+
+\textbf{2.9:} Five ones, so $p=1$ and the codeword is $10101111$. The word $10001111$ has five ones (odd): the check fails, an error is detected. The word $10001110$ has four ones (even): the check passes although two bits differ from the codeword $10101111$ (positions $3$ and $8$), so the double error is not detected.
+
+\textbf{2.10:} All $128$ of $128$ pass, since $k\oplus k=0$ for every bit.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Fractions, ratios and percentages are treated at length in school texts and in the early chapters of \citet{stroud2013}. The parity bit and its generalisation to correcting codes originate with \citet{hamming1950}; Volume~6 of this series
+develops error control from first principles.

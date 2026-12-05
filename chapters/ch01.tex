@@ -1,0 +1,481 @@
+\chapter{Introduction to Mathematical Thinking}
+\label{ch:mathematical-thinking}
+
+\begin{prerequisites}
+None beyond Volume~1 (Chapters~1--24 of that volume describe the communication system in words and in simple numbers).
+You need to be able to add, subtract, multiply and divide whole numbers and decimals. Everything else is built from there.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Explain what a mathematical model is and why communication engineers need one.
+    \item Write a physical quantity as a number times a unit, and convert between units by multiplying by $1$.
+    \item Use dimensional analysis to catch a wrong formula before any number is computed.
+    \item Write numbers in scientific notation, and use SI prefixes such as kilo, mega, giga, milli and micro.
+    \item Choose a sensible number of significant figures, and estimate how an input error spreads into a result.
+    \item Read and write the symbols, definitions and ``if\ldots then'' statements used in the rest of the volume.
+    \item Check an answer by a limiting case, by units and by order of magnitude.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Why Mathematics for Communication?}
+\label{sec:mt-why}
+
+Volume~1 described how a message becomes bits, how bits become a signal, and how the signal crosses a channel. It often asked
+you to accept a formula: a logarithm for the number of bits, a decibel for a gain, a Gaussian curve for noise, a wave equation for the
+speed of light. Mathematics is the language in which those statements are exact. Without it, a designer can only say ``more power
+helps''; with it, a designer can say \emph{how much} power is needed for a given error rate at a given distance, and can check that the
+answer is sensible before building anything.
+
+This volume teaches that language from the very start. It does \emph{not} try to teach all of mathematics. Each tool is taught to
+the depth the series needs, we say where a later volume goes further, and every tool is shown at work in a communication problem.
+\Cref{fig:mt-map} shows the plan.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  tool/.style={draw=blue!50!black,rounded corners=2pt,fill=blue!6,minimum width=3.7cm,text width=3.5cm,minimum height=0.9cm,align=center,font=\scriptsize},
+  use/.style={draw=green!40!black,rounded corners=2pt,fill=green!8,minimum width=4.3cm,text width=4.1cm,minimum height=0.9cm,align=center,font=\scriptsize}]
+\node[font=\small\bfseries] at (0,6.2) {Mathematical tool};
+\node[font=\small\bfseries] at (7.2,6.2) {Communication use};
+\node[tool] (a) at (0,5.0) {Numbers, ratios, algebra,\\functions (Ch.\ 1--4)};
+\node[tool] (b) at (0,3.9) {Logarithms and decibels\\(Ch.\ 5)};
+\node[tool] (c) at (0,2.8) {Angles, vectors, complex\\numbers (Ch.\ 6--9)};
+\node[tool] (d) at (0,1.7) {Calculus (Ch.\ 10--13)};
+\node[tool] (e) at (0,0.6) {Matrices (Ch.\ 14--15)};
+\node[tool] (f) at (0,-0.5) {Probability and the Gaussian\\(Ch.\ 16--19)};
+\node[tool] (g) at (0,-1.6) {Fields and waves (Ch.\ 20--26)};
+\node[use] (a2) at (7.2,5.0) {Data rates, packet overhead,\\transfer times};
+\node[use] (b2) at (7.2,3.9) {Bits needed, gains, link budget\\in dB};
+\node[use] (c2) at (7.2,2.8) {Carrier phase, phasors, I/Q\\signals};
+\node[use] (d2) at (7.2,1.7) {Energy, power, RC circuit};
+\node[use] (e2) at (7.2,0.6) {Multi-antenna channels (MIMO)};
+\node[use] (f2) at (7.2,-0.5) {Noise, bit error rate $Q(x)$};
+\node[use] (g2) at (7.2,-1.6) {Path loss, antennas, RF chain};
+\foreach \n in {a,b,c,d,e,f,g}{\draw[-{Stealth[length=2.2mm]},thick] (\n.east) -- (\n2.west);}
+\end{tikzpicture}
+\caption{The plan of Volume~2. Each mathematical tool on the left is taught only as far as the communication use on the right needs it.}
+\label{fig:mt-map}
+\end{figure}
+
+\section{Quantities, Numbers and Units}
+\label{sec:mt-units}
+
+\paragraph{The problem it solves.} A bare number such as ``$40$'' is useless in engineering: $40$ seconds, $40$ metres and $40$ megabits are
+different things, and mixing them gives nonsense. Writing every measurement with its unit prevents such mistakes.
+
+\begin{definition}[Physical quantity]
+A \emph{physical quantity} is something we can measure. It is written as a \emph{number} times a \emph{unit}:
+\[
+  \text{quantity} = \text{number} \times \text{unit}.
+\]
+\end{definition}
+
+For example $t = 40\ \mathrm{s}$ means ``the number $40$ times the unit second''. Here $t$ is a \emph{symbol} (a letter standing for a
+quantity). The units used in this series come from the International System of Units, called SI \citep{bipm2019si}.
+The units we use most are listed in \cref{tab:mt-si}. A \emph{derived unit} is built from base units, for example hertz (Hz) is
+``per second'': $1\ \mathrm{Hz} = 1\ \mathrm{s}^{-1}$. The bit is not an SI unit, but it is used throughout this series for amount of information
+\citep{iec80000}.
+
+\begin{table}[H]
+\centering
+\caption{Units used most often in this series.}
+\label{tab:mt-si}
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+Quantity & Unit (symbol) & Meaning \\
+\midrule
+length & metre (m) & SI base unit \\
+time & second (s) & SI base unit \\
+mass & kilogram (kg) & SI base unit \\
+electric current & ampere (A) & SI base unit \\
+temperature & kelvin (K) & SI base unit; $0\ \mathrm{K}$ is absolute zero \\
+frequency & hertz (Hz) & derived: $1\ \mathrm{Hz}=1/\mathrm{s}$, cycles per second \\
+power & watt (W) & derived: energy per second \\
+information & bit & not SI; the amount of information in one fair yes/no answer \\
+bit rate & bit per second (bit/s) & information per second \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{keyidea}
+Always carry the unit with the number, through every step of a calculation. The unit is part of the answer, and it is the cheapest error
+check you have.
+\end{keyidea}
+
+\section{Converting Units: Multiply by One}
+\label{sec:mt-convert}
+
+\paragraph{The problem it solves.} Data sheets give frequencies in GHz, file sizes in megabytes and speeds in km/h. A formula needs them in one
+consistent system, so we must convert without changing the physical value.
+
+\paragraph{Key fact.} Two quantities that name the same amount are equal, so their ratio is exactly $1$. For example
+$1\ \mathrm{km} = 1000\ \mathrm{m}$, hence
+\begin{equation}
+  \frac{1000\ \mathrm{m}}{1\ \mathrm{km}} = 1 .
+  \label{eq:mt-one}
+\end{equation}
+Multiplying any quantity by the right-hand side of a fraction equal to $1$ does not change its value, but it does change the unit.
+
+\paragraph{Derivation of the method.} Convert $72\ \mathrm{km/h}$ to $\mathrm{m/s}$. We need to replace km by m and h by s. Write two
+fractions that equal $1$, chosen so that the unwanted units cancel:
+\[
+  72\ \frac{\mathrm{km}}{\mathrm{h}}
+  \times \underbrace{\frac{1000\ \mathrm{m}}{1\ \mathrm{km}}}_{=\,1}
+  \times \underbrace{\frac{1\ \mathrm{h}}{3600\ \mathrm{s}}}_{=\,1}
+  = \frac{72 \times 1000}{3600}\ \frac{\mathrm{km}\cdot\mathrm{m}\cdot\mathrm{h}}{\mathrm{h}\cdot\mathrm{km}\cdot\mathrm{s}}
+  = 20\ \frac{\mathrm{m}}{\mathrm{s}} .
+\]
+Step by step: the $\mathrm{km}$ in the denominator of the first fraction cancels the $\mathrm{km}$ in the numerator of the speed; the $\mathrm{h}$ in the numerator of the second fraction cancels the
+$\mathrm{h}$ in the denominator of the speed; what remains is $\mathrm{m}/\mathrm{s}$, and the numbers give $72\times 1000/3600 = 20$.
+
+\begin{sanitycheck}
+Second method: $72\ \mathrm{km/h}$ is $72$ thousand metres in $3600$ seconds. In one second the vehicle covers
+$72\,000/3600 = 20$ metres. The two methods agree. A quick rule that follows: divide km/h by $3.6$ to get m/s ($72/3.6=20$).
+\end{sanitycheck}
+
+\begin{workedexample}[A file over a link]
+A file of $1.5\ \mathrm{GB}$ (decimal gigabytes, $1.5\times 10^{9}$ bytes) is sent over a $300\ \mathrm{Mbit/s}$ link. How long does the ideal transfer take?
+\[
+  L = 1.5\times 10^{9}\ \mathrm{byte}\times\frac{8\ \mathrm{bit}}{1\ \mathrm{byte}} = 1.2\times 10^{10}\ \mathrm{bit},
+  \qquad
+  t=\frac{L}{R}=\frac{1.2\times 10^{10}\ \mathrm{bit}}{3.0\times 10^{8}\ \mathrm{bit/s}} = 40\ \mathrm{s}.
+\]
+The unit check: $\mathrm{bit}\,/\,(\mathrm{bit/s}) = \mathrm{bit}\times\mathrm{s}/\mathrm{bit}=\mathrm{s}$, so the answer is indeed a time.
+\end{workedexample}
+
+\begin{chemlens}
+A chemical engineer already does this every day: converting $\mathrm{kmol/h}$ to $\mathrm{mol/s}$, or a mass flow to a volume flow with the density as a ``conversion factor equal to one''.
+The habit is identical. Where the analogy stops: chemical conversion factors depend on conditions (density changes with temperature), whereas
+$1\ \mathrm{km} = 1000\ \mathrm{m}$ is exact and never changes.
+\end{chemlens}
+
+\begin{keyresult}
+\textbf{Unit conversion.} To change units, multiply by fractions equal to $1$ (such as $1000\ \mathrm{m}/1\ \mathrm{km}$), arranged so that the old units cancel and the new
+units remain. The value is unchanged; only its description changes.
+\end{keyresult}
+
+\section{Dimensional Analysis: Checking a Formula Without Numbers}
+\label{sec:mt-dim}
+
+\paragraph{The problem it solves.} A formula copied wrongly looks just as plausible as a correct one. There is a test that needs no numbers at all.
+
+\begin{definition}[Dimension]
+The \emph{dimension} of a quantity says what kind of thing it is (a length, a time, an information amount), independent of the unit chosen. Metres and kilometres
+are both lengths. We write the unit combination in terms of base units, for example speed has the unit $\mathrm{m}\cdot\mathrm{s}^{-1}$.
+\end{definition}
+
+\paragraph{The rules.} (i) Two quantities can be \emph{added or subtracted}, or set \emph{equal}, only if they have the same dimension. ($3\ \mathrm{m}+2\ \mathrm{s}$ is meaningless.)
+(ii) When quantities are \emph{multiplied or divided}, their units are multiplied or divided too. (iii) Functions such as $\log$, $\sin$ and $\exp$ need a plain number as
+input, so the argument must be dimensionless (a ratio such as $\mathrm{W}/\mathrm{W}$ qualifies).
+
+\paragraph{Derivation of the check.} Take the relation from Volume~1 between the speed of light $c$, the frequency $f$ and the wavelength $\lambda$: $c = f\lambda$.
+The left side has unit $\mathrm{m/s}$. The right side has unit $(\mathrm{s}^{-1})\times\mathrm{m} = \mathrm{m/s}$. The units on both sides agree, so the formula passes the test. Now test
+a wrong version, $c = f/\lambda$: the right side has unit $\mathrm{s}^{-1}/\mathrm{m} = 1/(\mathrm{m}\,\mathrm{s})$, which is not $\mathrm{m/s}$. The formula is rejected without ever
+using a number.
+
+\begin{workedexample}[Which transfer-time formula is right?]
+A file has $L$ bits and the link rate is $R$ bit/s. Three candidates for the time: (a) $L/R$, (b) $R/L$, (c) $LR$.
+\begin{itemize}
+    \item (a) $\mathrm{bit}/(\mathrm{bit}\,\mathrm{s}^{-1}) = \mathrm{s}$. Correct dimension.
+    \item (b) $(\mathrm{bit}\,\mathrm{s}^{-1})/\mathrm{bit} = \mathrm{s}^{-1}$. A rate, not a time.
+    \item (c) $\mathrm{bit}\times\mathrm{bit}\,\mathrm{s}^{-1} = \mathrm{bit}^2\,\mathrm{s}^{-1}$. Not a time.
+\end{itemize}
+Only (a) can be right. (The lab prints the unit of (c) as \texttt{s\^{}-1 bit\^{}2}.)
+\end{workedexample}
+
+\begin{commonmistake}
+A formula that passes the dimension test is \emph{not} thereby proved correct: $t = 2L/R$ also has the unit of time but is wrong for a one-way transfer. Dimensional analysis can only
+\emph{reject} formulas, never confirm them. Pure numbers (such as the factor $2$) are invisible to it.
+\end{commonmistake}
+
+\section{Scientific Notation and SI Prefixes}
+\label{sec:mt-sci}
+
+\paragraph{The problem it solves.} Communication spans enormous ranges: a wavelength of $0.125\ \mathrm{m}$, a noise power spectral density of $0.000\,000\,000\,000\,000\,000\,004\ \mathrm{W/Hz}$, a
+data volume of $12\,000\,000\,000\ \mathrm{bit}$. Writing all the zeros is slow and error-prone.
+
+\begin{definition}[Scientific notation]
+A number is in \emph{scientific notation} when it is written as $a\times 10^{n}$, where $1\le a<10$ and $n$ is a whole number (positive or negative).
+\end{definition}
+
+Here $10^{n}$ means $10$ multiplied by itself $n$ times when $n>0$ (so $10^{3}=1000$), and $10^{-n}=1/10^{n}$ (so $10^{-3}=1/1000=0.001$). Chapter~5 proves these rules.
+To convert, move the decimal point: $12\,000\,000\,000 = 1.2\times 10^{10}$ (ten places to the left), and $0.125 = 1.25\times 10^{-1}$ (one place to the right).
+
+Because engineers prefer numbers between $1$ and $1000$, powers of ten in steps of three have names, called \emph{SI prefixes}.
+
+\begin{table}[H]
+\centering
+\caption{SI prefixes most used in communication. The symbol \textmu{} (mu) is written u in programs.}
+\label{tab:mt-prefixes}
+\begin{tabular}{@{}llr@{\qquad}llr@{}}
+\toprule
+Prefix & Symbol & Factor & Prefix & Symbol & Factor \\
+\midrule
+kilo  & k & $10^{3}$  & milli & m & $10^{-3}$ \\
+mega  & M & $10^{6}$  & micro & \textmu & $10^{-6}$ \\
+giga  & G & $10^{9}$  & nano  & n & $10^{-9}$ \\
+tera  & T & $10^{12}$ & pico  & p & $10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{workedexample}[Writing numbers with prefixes]
+Using the lab output: $1.2\times 10^{10}\ \mathrm{bit}=12\ \mathrm{Gbit}$; a wavelength of $0.12491\ \mathrm{m}=124.9\ \mathrm{mm}$; a frequency of $2.4\times 10^{9}\ \mathrm{Hz}=2.4\ \mathrm{GHz}$;
+and $4.0\times 10^{-21}\ \mathrm{W/Hz}=4\ \mathrm{zW/Hz}$ (zepto, $10^{-21}$, is rarely seen outside noise calculations).
+\end{workedexample}
+
+\paragraph{A scale of frequencies.} \Cref{fig:mt-scale} places familiar radio and light frequencies on a line where each tick is a factor of ten. The position of each marker is the exponent $n$ in $f=10^{n}$ hertz
+(for example, $2.4\ \mathrm{GHz}=10^{9.380}\ \mathrm{Hz}$ because $\log_{10}(2.4\times 10^{9})=9.380$). The logarithm is the subject of Chapter~5; for now read the horizontal axis as ``how many zeros''.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.82cm,y=1cm]
+\draw[thick,-{Stealth[length=2.4mm]}] (5.5,0) -- (15.5,0);
+\foreach \n in {6,7,8,9,10,11,12,13,14,15}{
+  \draw (\n,0.08) -- (\n,-0.08);
+  \node[font=\scriptsize,below=2pt] at (\n,-0.05) {$10^{\n}$};
+}
+\node[font=\small] at (10.5,-1.0) {frequency $f$ in hertz (each tick is a factor of $10$)};
+\fill[blue!70!black] (6,0) circle (2.5pt);   \node[font=\scriptsize,above=4pt,align=center] at (6,0.1) {AM radio\\$\approx 1$ MHz};
+\fill[blue!70!black] (8,0) circle (2.5pt);   \node[font=\scriptsize,above=4pt,align=center] at (8,0.1) {FM radio\\$\approx 100$ MHz};
+\fill[blue!70!black] (9.38,0) circle (2.5pt);\node[font=\scriptsize,above=4pt,align=center] at (10.5,0.1) {Wi-Fi\\$2.4$ GHz};
+\fill[blue!70!black] (14.699,0) circle (2.5pt); \node[font=\scriptsize,above=4pt,align=center] at (14.699,0.1) {visible light\\$\approx 5\times10^{14}$ Hz};
+\end{tikzpicture}
+\caption{Frequencies from AM radio to visible light span nine factors of ten. Marker positions are $\log_{10} f$: $6.000$, $8.000$, $9.380$ and $14.699$ (lab output).}
+\label{fig:mt-scale}
+\end{figure}
+
+\begin{keyresult}
+\textbf{Scientific notation and prefixes.} Write $x = a\times 10^{n}$ with $1\le a<10$. A prefix replaces $10^{3k}$: kilo $=10^{3}$, mega $=10^{6}$, giga $=10^{9}$, milli $=10^{-3}$, micro $=10^{-6}$.
+Convert to the base unit \emph{before} using a formula.
+\end{keyresult}
+
+\section{Significant Figures, Rounding and Error}
+\label{sec:mt-sf}
+
+\paragraph{The problem it solves.} A calculator gives eight digits, but a measurement is only known to two or three. Writing all the digits claims a precision that does not exist, and rounding too early destroys real precision.
+
+\begin{definition}[Significant figures]
+The \emph{significant figures} of a number are its meaningful digits, counted from the first non-zero digit. So $0.0012$ has $2$, $3.00\times 10^{8}$ has $3$, and $299\,792\,458$ has $9$.
+\end{definition}
+
+\paragraph{Rules of thumb.} (i) In a product or quotient, the result has about as many significant figures as the \emph{least} precise input. (ii) Keep extra digits in the middle of a calculation, and round only the final answer.
+(iii) Rounding $299\,792\,458$ to three significant figures gives $3.00\times 10^{8}$, the value of $c$ used in most calculations.
+
+\begin{commonmistake}
+Rounding too early. The lab shows that $\tfrac13$ rounded to two significant figures ($0.33$) and then multiplied by $3$ gives $0.99$, not $1$. Rounding each step to two digits can add up to a visible error. Keep three or four extra digits and round once at the end.
+\end{commonmistake}
+
+\subsection{How an input error spreads into the result}
+\paragraph{The problem it solves.} If the file size and the link rate are each uncertain by a few percent, how uncertain is the transfer time?
+
+\begin{definition}[Relative error]
+If a quantity has nominal value $x$ and may be off by $\delta x$, the \emph{relative error} is $\delta x/x$, often quoted as a percentage.
+\end{definition}
+
+\paragraph{Formula and derivation.} Let a result be a product $q = x\,y$, with $x$ off by relative error $a$ and $y$ by relative error $b$. The values are $x(1+a)$ and $y(1+b)$, so
+\begin{align}
+  q_{\text{actual}} &= x(1+a)\,y(1+b) && \text{(substitute the actual values)}\nonumber\\
+                    &= xy\,(1+a)(1+b) && \text{(regroup the factors)}\nonumber\\
+                    &= xy\,(1 + a + b + ab) && \text{(multiply out the brackets)}.
+\end{align}
+If $a$ and $b$ are small, such as $0.01$ each, then $ab = 0.0001$ is far smaller than $a+b=0.02$ and can be dropped:
+\begin{equation}
+  \frac{q_{\text{actual}}-q}{q} \approx a + b .
+  \label{eq:mt-relerr}
+\end{equation}
+For a quotient $q=x/y$ we need $1/(1+b)\approx 1-b$ for small $b$ (check: $1/1.01=0.990$). Then $q_{\text{actual}} = q(1+a)/(1+b)\approx q(1+a)(1-b)\approx q(1+a-b)$ after dropping $ab$ again.
+The worst case is when $a$ and $b$ have opposite signs, so the magnitudes add. In short: \emph{relative errors add in the worst case for products and quotients.}
+
+\paragraph{Interpretation and numerical example.} Take
+\[
+  L=800\ \mathrm{Mbit}\ (\pm 1\%),\qquad R=100\ \mathrm{Mbit/s}\ (\pm 2\%).
+\]
+ The nominal time is $t=800/100=8\ \mathrm{s}$. The rule predicts about $\pm(1+2)\% = \pm 3\%$.
+
+\begin{sanitycheck}
+Exact worst cases (from the lab): $t_{\max}=800\times 1.01/(100\times 0.98) = 8.245\ \mathrm{s}$, which is $+3.06\%$; $t_{\min}=800\times 0.99/(100\times 1.02)=7.765\ \mathrm{s}$, which is $-2.94\%$.
+The rule of thumb ($\pm 3\%$) agrees to within $0.1$ percentage point. The small difference comes from the dropped $ab$ term.
+\end{sanitycheck}
+
+\begin{keyresult}
+\textbf{Error propagation (products and quotients).} For small errors, the worst-case relative error of $xy$ or $x/y$ is the \emph{sum} of the relative errors of $x$ and $y$: $\approx |a|+|b|$ (\cref{eq:mt-relerr}).
+\end{keyresult}
+
+\section{Symbols, Statements and Reasoning}
+\label{sec:mt-symbols}
+
+\paragraph{The problem it solves.} Formulas use letters, Greek letters and short phrases such as ``if\ldots then''. A reader who does not know the conventions cannot follow a derivation.
+
+\paragraph{Letters as placeholders.} A letter such as $x$ or $t$ is a \emph{variable}: a name for a number that can change or is not yet known. A \emph{constant} has a fixed value ($c$, or $\pi=3.14159\ldots$).
+A \emph{subscript} labels related quantities, such as $T_{\mathrm{b}}$ (bit period) and $T_{\mathrm{s}}$ (sampling interval). Greek letters are used because the Latin alphabet runs out. Those used in this series are listed in \cref{tab:mt-greek}.
+
+\begin{table}[H]
+\centering
+\caption{Greek letters used in this series and their usual meaning.}
+\label{tab:mt-greek}
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+Letter & Name & Usual meaning here \\
+\midrule
+$\alpha,\ \beta$ & alpha, beta & general constants, angles, roll-off factors \\
+$\Delta$ & capital delta & a step or a change (quantiser step $\Delta$) \\
+$\epsilon$ & epsilon & a very small quantity \\
+$\theta,\ \varphi$ & theta, phi & angles; phase \\
+$\lambda$ & lambda & wavelength \\
+$\mu$ & mu & mean (average value); also the prefix micro \\
+$\pi$ & pi & ratio of circumference to diameter, $3.14159\ldots$ \\
+$\sigma$ & sigma & standard deviation of noise \\
+$\Sigma$ & capital sigma & a sum (Chapter~3) \\
+$\tau$ & tau & a time delay or time constant \\
+$\omega$ & omega & angular frequency, $\omega=2\pi f$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Kinds of statements.} A \emph{definition} fixes the meaning of a word. A \emph{result} (a theorem, a formula) is a statement that has been shown to follow from definitions and earlier results.
+An \emph{assumption} is something we agree to treat as true for now. An \emph{example} illustrates a result but does not prove it. A statement ``if $A$ then $B$'' means that whenever $A$ is true, $B$ is true as well.
+It is \emph{refuted} by a single \emph{counterexample}: one case where $A$ holds and $B$ fails.
+
+\begin{workedexample}[A counterexample]
+Claim: ``Multiplying two numbers always gives a bigger number.'' Counterexample: $0.5\times 4 = 2$, which is smaller than $4$. The claim is false. In communication terms: a channel that multiplies the signal
+voltage by $0.01$ makes it smaller; this multiplier is called a \emph{gain} below $1$, or a \emph{loss}.
+\end{workedexample}
+
+\paragraph{How a derivation is written.} A derivation is a chain of steps $\text{start}\Rightarrow\text{step 1}\Rightarrow\text{step 2}\Rightarrow\cdots\Rightarrow\text{result}$, where each step uses a stated rule
+(an earlier result, an assumption, or a basic rule of arithmetic). The symbol $\Rightarrow$ reads ``therefore''. The symbol $\approx$ reads ``is approximately''. When a step needs a justification we write it to the right of the line, as in the error derivation above.
+
+\section{Mathematical Models and Sanity Checks}
+\label{sec:mt-models}
+
+\paragraph{The problem it solves.} The real world is too complicated to calculate exactly. We replace it by a simplified description whose answers we can compute, and then we ask whether the answer is trustworthy.
+
+\begin{definition}[Mathematical model]
+A \emph{mathematical model} is a simplified description of a real system using symbols and equations, together with a statement of its \emph{assumptions}.
+\end{definition}
+
+The transfer-time model $t=L/R$ assumes that the link runs at constant rate $R$, with no delay at the start, no errors and no overhead. Real transfers are slower. A good model states what it ignores.
+
+\begin{intuition}
+A model is like a map. A map of a city leaves out every tree and lamp-post, yet it answers the question ``how do I get from here to the station?'' A map that included everything would be as large as the city and just as hard to read.
+\end{intuition}
+
+\begin{chemlens}
+A process engineer writes a \emph{material balance}: accumulation $=$ amount in $-$ amount out $+$ amount generated. That balance is a model. A communication buffer obeys the same logic: bits stored $=$ bits in $-$ bits out
+(no bits are generated or destroyed). Where the analogy fails: a molecule that leaves a tank is gone, whereas a bit can be copied to many destinations without being used up.
+\end{chemlens}
+
+\paragraph{Three sanity checks to use on every result.}
+\begin{enumerate}
+    \item \textbf{Units.} Does the answer have the right dimension? (\Cref{sec:mt-dim}.)
+    \item \textbf{Limiting cases.} What should happen when an input becomes zero, very large or equal to another? For $t=L/R$: if $L\to 0$ then $t\to 0$ (nothing to send); if $R$ is doubled then $t$ is halved.
+    \item \textbf{Order of magnitude.} Is the answer roughly the size you expected? An estimate that is correct within a factor of ten is a \emph{Fermi estimate}.
+\end{enumerate}
+
+\begin{workedexample}[A Fermi estimate]
+How many bits are in a four-minute song stored at $128\ \mathrm{kbit/s}$? Time in seconds: $4\times 60=240\ \mathrm{s}$. Bits: $240\ \mathrm{s}\times 128\,000\ \mathrm{bit/s}=3.072\times 10^{7}\ \mathrm{bit}$.
+In bytes: $3.072\times 10^{7}/8 = 3.84\times 10^{6}$, i.e.\ $3.84\ \mathrm{MB}$ (lab output). A rough check: $4\ \mathrm{min}\approx 250\ \mathrm{s}$ and $128\ \mathrm{kbit/s}\approx 100\ \mathrm{kbit/s}$ gives $2.5\times 10^{7}\ \mathrm{bit}\approx 3\ \mathrm{MB}$: the same order of magnitude, so the answer is believable.
+\end{workedexample}
+
+\section{A Communication Use: Estimating a Delivery Time}
+\label{sec:mt-use}
+
+Put the tools together. A user downloads a $1.5\ \mathrm{GB}$ update over a $300\ \mathrm{Mbit/s}$ link. (1)~Convert: $1.5\times 10^{9}\times 8=1.2\times 10^{10}\ \mathrm{bit}$. (2)~Model: $t=L/R$, assuming constant rate and no overhead.
+(3)~Compute: $t=40\ \mathrm{s}$. (4)~Check units: $\mathrm{bit}/(\mathrm{bit/s})=\mathrm{s}$. (5)~Check the limiting case: doubling the rate halves the time to $20\ \mathrm{s}$.
+(6)~State the assumption: if protocol overhead takes $5\%$ of the capacity (Chapter~2), the time becomes about $40/0.95=42.1\ \mathrm{s}$. The calculation took one line each, but every line was a check.
+
+\section{A Short Computer Lab}
+\label{sec:mt-lab}
+
+The program below carries units through a calculation, converts and prefixes numbers, rounds to significant figures and checks the error rule. It uses only the Python standard library.
+
+\lstinputlisting[caption={Units, dimensions, significant figures and error propagation.},label={lst:mt-units}]{code/ch01_units.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single]
+wavelength = 0.12491 [m^1]
+time = L/R = 40.0 [s^1]
+wrong formula L*R has unit [s^-1 bit^2] -> not a time
+72 km/h = 20.0 m/s
+1.5 GB = 1.200e+10 bit, at 300 Mbit/s: 40.0 s
+1.2000e+10 bit   = 12 Gbit
+1.2491e-01 m     = 124.9 mm
+4.0000e-21 W/Hz  = 4 zW/Hz
+2.4000e+09 Hz    = 2.4 GHz
+AM radio       f = 1.0e+06 Hz   log10(f) = 6.000
+FM radio       f = 1.0e+08 Hz   log10(f) = 8.000
+Wi-Fi          f = 2.4e+09 Hz   log10(f) = 9.380
+visible light  f = 5.0e+14 Hz   log10(f) = 14.699
+299792458 to 3 s.f. : 3.00e+08
+0.0012491 to 2 s.f. : 0.0012
+rounding too early  : 0.99 instead of 1
+t nominal = 8.000 s, max = 8.245 s, min = 7.765 s
+relative spread: +3.06 %  -2.94 %   (rule of thumb: 3 %)
+4 min at 128 kbit/s = 3.072e+07 bit = 3.84 MB
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A quantity is a number times a unit. Carry the unit through every step.
+    \item Convert units by multiplying by fractions equal to $1$ (\cref{eq:mt-one}); the physical value does not change.
+    \item Dimensional analysis can reject a wrong formula but cannot prove a right one.
+    \item Scientific notation $a\times 10^{n}$ and SI prefixes (k, M, G, m, \textmu, n, p) tame very large and very small numbers.
+    \item Round only at the end. For products and quotients, relative errors add in the worst case (\cref{eq:mt-relerr}).
+    \item A model states its assumptions. Check every result by units, by a limiting case and by order of magnitude.
+    \item Volume~2 teaches each mathematical tool only as far as the series needs, and says where a later volume goes further.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Convert $54\ \mathrm{km/h}$ to $\mathrm{m/s}$ by multiplying by fractions equal to $1$.
+
+\exercise[Warm-up] Write $0.000\,047\ \mathrm{s}$ in scientific notation and then with an SI prefix.
+
+\exercise[Calculation] A file of $2.5\ \mathrm{GB}$ (decimal) is sent at $50\ \mathrm{Mbit/s}$. How many bits is it, and how long does the ideal transfer take?
+
+\exercise[Calculation] A $900\ \mathrm{MHz}$ cellular carrier has wavelength $\lambda=c/f$. Compute $\lambda$ using $c=299\,792\,458\ \mathrm{m/s}$ and quote it to three significant figures.
+
+\exercise[Concept] A student writes the transfer time as $t=R/L$. Use units to show the formula cannot be right, and say what $R/L$ actually measures.
+
+\exercise[Concept] State how many significant figures $0.0050$ and $5.0\times 10^{3}$ have. Why is $5000$ ambiguous?
+
+\exercise[Calculation] A packet of $1500$ bytes is sent at $10\ \mathrm{Mbit/s}$. Find the time to put all its bits on the link, in milliseconds.
+
+\exercise[Calculation] The file size $L=400\ \mathrm{Mbit}$ is known to $\pm 2\%$ and the rate $R=50\ \mathrm{Mbit/s}$ to $\pm 4\%$. Estimate the relative uncertainty of $t=L/R$ with the rule \cref{eq:mt-relerr}, and compare with the exact worst cases.
+
+\exercise[Calculation] Estimate the number of bytes in a two-hour film streamed at $5\ \mathrm{Mbit/s}$. Check the order of magnitude with a rounder calculation.
+
+\exercise[Lab] Extend the \texttt{Qty} class of Listing~\ref{lst:mt-units} with a time in seconds, and show that $R\times t$ (a rate times a time) has the unit of bits. Then compute the bits sent in $2$ minutes at $50\ \mathrm{Mbit/s}$,
+first with $t=2$ (wrong) and then with $t=120$ (right). By what factor are the two answers different?
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{1.1:} $54\times 1000/3600 = 15\ \mathrm{m/s}$.
+
+\textbf{1.2:} $4.7\times 10^{-5}\ \mathrm{s} = 47\ \mu\mathrm{s}$.
+
+\textbf{1.3:} $2.5\times 10^{9}\times 8 = 2\times 10^{10}$ bit; $t = 2\times 10^{10}/(5\times 10^{7}) = 400\ \mathrm{s}$.
+
+\textbf{1.4:} $\lambda = 299\,792\,458/(9\times 10^{8}) = 0.3331\ \mathrm{m}$, i.e.\ $0.333\ \mathrm{m}$ ($33.3\ \mathrm{cm}$).
+
+\textbf{1.5:} The unit of $R/L$ is $(\mathrm{bit/s})/\mathrm{bit}=\mathrm{s}^{-1}$, not seconds. It measures \emph{how many whole files per second} the link can carry.
+
+\textbf{1.6:} Two significant figures each. In $5000$ the trailing zeros may or may not be measured, so it could have $1$ to $4$ significant figures; scientific notation removes the doubt.
+
+\textbf{1.7:} $1500\times 8 = 12\,000$ bit; $t = 12\,000/10^{7} = 1.2\times 10^{-3}\ \mathrm{s} = 1.2\ \mathrm{ms}$.
+
+\textbf{1.8:} The rule gives $2\%+4\%=6\%$ around $t=400/50=8\ \mathrm{s}$. Exact worst cases: $8\times 1.02/0.96=8.5\ \mathrm{s}$ ($+6.25\%$) and $8\times 0.98/1.04 = 7.538\ \mathrm{s}$ ($-5.77\%$). The rule is a good estimate.
+
+\textbf{1.9:} $2\times 3600\times 5\times 10^{6}=3.6\times 10^{10}$ bit $=4.5\times 10^{9}$ byte $=4.5\ \mathrm{GB}$. Rounder check: $7000\ \mathrm{s}\times 5\ \mathrm{Mbit/s}\approx 3.5\times 10^{10}$ bit $\approx 4\ \mathrm{GB}$.
+
+\textbf{1.10:} $R\times t$ has the unit $\mathrm{bit\,s^{-1}}\times\mathrm{s}=\mathrm{bit}$. With $t=120\ \mathrm{s}$: $50\times 10^{6}\times 120 = 6\times 10^{9}$ bit; with the unconverted $t=2$: $10^{8}$ bit. The wrong answer is $60$ times too small.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+The SI system is defined in \citet{bipm2019si}. \citet{polya1945} describes how to approach a problem step by step, which is the spirit of this volume. Units, significant figures and error propagation are treated carefully in \citet{taylor1997}.
+A broad reference for the mathematics used in engineering, which this volume follows at a gentler pace, is \citet{stroud2013}.
