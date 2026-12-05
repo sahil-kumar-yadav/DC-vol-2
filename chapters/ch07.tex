@@ -1,0 +1,332 @@
+\chapter{Vectors and Coordinate Systems}
+\label{ch:vectors-coordinates}
+
+\begin{prerequisites}
+Chapters~\ref{ch:functions-graphs} and~\ref{ch:trigonometry-angles} (the distance formula, sine and cosine, the angle-addition identities, $\operatorname{atan2}$).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Describe a vector by its components, magnitude and direction, and add, subtract and scale vectors.
+    \item Compute the dot product, interpret it as the projection of one vector on another, and use it to find angles and test for perpendicularity.
+    \item Show that the dot product of two $\pm1$ bit patterns counts agreements minus disagreements.
+    \item Compute the cross product, state its direction by the right-hand rule, and give its magnitude.
+    \item Convert between Cartesian, polar, cylindrical and spherical coordinates.
+    \item Compute the distance between two stations in three dimensions.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Quantities with Direction}
+\label{sec:vc-why}
+
+Some quantities are completely described by one number: a temperature, a bit rate, a power. Others also have a direction: a velocity, a force, an electric field, the direction in which an antenna sends power. A \emph{vector} is the tool for the second kind.
+Vectors also turn out to describe signals. Eight bits can be written as a vector with eight components, and comparing two such vectors with the dot product tells a receiver how alike they are, an idea used throughout later volumes. The electric and magnetic fields of Chapters~21--23 are vectors at every point in space, so this chapter is the entry to the physics half of the book.
+
+\section{Vectors: Components, Magnitude and Direction}
+\label{sec:vc-basic}
+
+\begin{definition}[Scalar and vector]
+A \emph{scalar} is a quantity with magnitude only (a number with a unit). A \emph{vector} has both a magnitude and a direction. In two dimensions a vector is written by its \emph{components}, $\mathbf{v}=(v_{x},v_{y})$: how far it extends along each axis. Vectors are printed in bold.
+\end{definition}
+
+\paragraph{Magnitude and direction.} The vector $\mathbf{v}=(v_{x},v_{y})$ can be drawn as an arrow from the origin to the point $(v_{x},v_{y})$. Its length is given by the distance formula \cref{eq:fn-dist}, and its direction angle by $\operatorname{atan2}$ (Chapter~\ref{ch:trigonometry-angles}):
+\begin{equation}
+  |\mathbf{v}|=\sqrt{v_{x}^{2}+v_{y}^{2}},\qquad \theta=\operatorname{atan2}(v_{y},v_{x}).
+  \label{eq:vc-mag}
+\end{equation}
+For $\mathbf{a}=(3,4)$: $|\mathbf{a}|=5$ and $\theta=53.13^{\circ}$ (lab output).
+
+\paragraph{Operations.} Adding two vectors adds their components, and multiplying by a scalar $c$ multiplies each component:
+\[
+  (a_{x},a_{y})+(b_{x},b_{y})=(a_{x}+b_{x},\,a_{y}+b_{y}),\qquad c\,(a_{x},a_{y})=(c\,a_{x},\,c\,a_{y}).
+\]
+Subtraction is addition of $-1$ times the second vector. Geometrically, to add place the tail of $\mathbf{b}$ at the tip of $\mathbf{a}$; the sum goes from the first tail to the last tip (\cref{fig:vc-add}). For $\mathbf{a}=(3,4)$ and $\mathbf{b}=(1,-2)$ the lab gives
+$\mathbf{a}+\mathbf{b}=(4,2)$, $\mathbf{a}-\mathbf{b}=(2,6)$ and $2\mathbf{a}=(6,8)$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.85,>=stealth]
+\draw[gray!40,very thin] (-0.5,-2.5) grid (5,5);
+\draw[->] (-0.5,0) -- (5.2,0) node[right,font=\small]{$x$};
+\draw[->] (0,-2.5) -- (0,5.2) node[above,font=\small]{$y$};
+\draw[->,very thick,blue!70!black] (0,0) -- (3,4) node[pos=0.5,left=2pt,font=\small]{$\mathbf{a}=(3,4)$};
+\draw[->,very thick,red!70!black] (3,4) -- (4,2) node[pos=0.5,right=4pt,font=\small]{$\mathbf{b}=(1,-2)$};
+\draw[->,very thick,green!40!black,dashed] (0,0) -- (4,2) node[pos=0.5,below right,font=\small]{$\mathbf{a}+\mathbf{b}=(4,2)$};
+\end{tikzpicture}
+\caption{Adding vectors tip to tail. The sum $\mathbf{a}+\mathbf{b}=(4,2)$ goes from the start of $\mathbf{a}$ to the end of $\mathbf{b}$.}
+\label{fig:vc-add}
+\end{figure}
+
+\paragraph{Unit vectors.} A \emph{unit vector} has magnitude $1$. Dividing a vector by its own magnitude gives a unit vector in the same direction, $\hat{\mathbf{u}}=\mathbf{v}/|\mathbf{v}|$. For $\mathbf{a}=(3,4)$ it is $(0.6,0.8)$, with $|\hat{\mathbf{u}}|=\sqrt{0.36+0.64}=1$ (lab). Every vector is its magnitude times its direction: $\mathbf{v}=|\mathbf{v}|\,\hat{\mathbf{u}}$. The axis unit vectors are
+$\hat{\mathbf{x}}=(1,0,0)$, $\hat{\mathbf{y}}=(0,1,0)$ and $\hat{\mathbf{z}}=(0,0,1)$ (called $i,j,k$ in the lab).
+
+\begin{sanitycheck}
+Taking the long way round is never shorter than going straight: $|\mathbf{a}+\mathbf{b}|\le|\mathbf{a}|+|\mathbf{b}|$ (the \emph{triangle inequality}). Lab: $|\mathbf{a}+\mathbf{b}|=4.4721$ and $|\mathbf{a}|+|\mathbf{b}|=5+2.2361=7.2361$. \emph{Agreed.} Equality would need $\mathbf{a}$ and $\mathbf{b}$ to point the same way.
+\end{sanitycheck}
+
+\section{The Dot Product}
+\label{sec:vc-dot}
+
+\paragraph{The problem it solves.} How alike are two vectors? Are they perpendicular? How much of one points along the other? One number answers all three.
+
+\begin{definition}[Dot product]
+For $\mathbf{a}=(a_{1},\ldots,a_{N})$ and $\mathbf{b}=(b_{1},\ldots,b_{N})$,
+\begin{equation}
+  \mathbf{a}\cdot\mathbf{b}=a_{1}b_{1}+a_{2}b_{2}+\cdots+a_{N}b_{N}=\sum_{n=1}^{N}a_{n}b_{n}.
+  \label{eq:vc-dot}
+\end{equation}
+\end{definition}
+Note $\mathbf{a}\cdot\mathbf{a}=\sum a_{n}^{2}=|\mathbf{a}|^{2}$: the dot product of a vector with itself is its squared length (later: its energy).
+
+\paragraph{Geometric meaning, derived.} In two dimensions write the vectors in polar form (Chapter~\ref{ch:trigonometry-angles}): $\mathbf{a}=|\mathbf{a}|(\cos\alpha,\sin\alpha)$ and $\mathbf{b}=|\mathbf{b}|(\cos\beta,\sin\beta)$. Then
+\begin{align}
+  \mathbf{a}\cdot\mathbf{b} &= |\mathbf{a}||\mathbf{b}|\,(\cos\alpha\cos\beta+\sin\alpha\sin\beta) && \text{(definition \cref{eq:vc-dot})}\nonumber\\
+  &= |\mathbf{a}||\mathbf{b}|\cos(\alpha-\beta) && \text{(identity C1)}\nonumber\\
+  &= |\mathbf{a}||\mathbf{b}|\cos\theta, \label{eq:vc-dotcos}
+\end{align}
+where $\theta=\alpha-\beta$ is the angle between the two vectors. The same formula holds in any number of dimensions.
+
+\paragraph{Consequences.}
+\begin{itemize}
+    \item \emph{Angle}: $\cos\theta=\dfrac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{a}||\mathbf{b}|}$.
+    \item \emph{Perpendicular} (orthogonal) vectors have $\theta=90^{\circ}$ and $\cos\theta=0$, so $\mathbf{a}\cdot\mathbf{b}=0$.
+    \item \emph{Projection}: the length of the shadow of $\mathbf{b}$ on the direction of $\mathbf{a}$ is $|\mathbf{b}|\cos\theta=\dfrac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{a}|}$.
+\end{itemize}
+
+\begin{workedexample}[Angle between two vectors]
+$\mathbf{p}=(2,1)$ and $\mathbf{q}=(1,3)$: $\mathbf{p}\cdot\mathbf{q}=2+3=5$, $|\mathbf{p}|=\sqrt5$, $|\mathbf{q}|=\sqrt{10}$, so $\cos\theta=\dfrac{5}{\sqrt5\sqrt{10}}=\dfrac{5}{\sqrt{50}}=0.7071$ and $\theta=45.00^{\circ}$ (lab). Also $(3,4)\cdot(-4,3)=-12+12=0$: perpendicular.
+\end{workedexample}
+
+\begin{sanitycheck}
+Two ways to the same number. Take $\mathbf{a}$ of length $2$ at $70^{\circ}$ and $\mathbf{b}$ of length $3$ at $25^{\circ}$. By components, $\mathbf{a}\cdot\mathbf{b}=4.242641$; by \cref{eq:vc-dotcos}, $2\times3\cos45^{\circ}=4.242641$ (lab). \emph{Agreed.} Limiting cases: parallel vectors give $\cos0=1$ and $\mathbf{a}\cdot\mathbf{b}=|\mathbf{a}||\mathbf{b}|$, the largest possible value; opposite vectors give $-|\mathbf{a}||\mathbf{b}|$.
+\end{sanitycheck}
+
+\subsection{A communication use: comparing bit patterns}
+Write each bit as $+1$ (for \texttt{0}) or $-1$ (for \texttt{1}), so a pattern of $N$ bits is a vector with entries $\pm1$. Then $\mathbf{x}\cdot\mathbf{y}=\sum x_{n}y_{n}$. Each position contributes $+1$ if the two bits agree ($(+1)(+1)$ or $(-1)(-1)$) and $-1$ if they disagree. If $d_{H}$ positions disagree (the \emph{Hamming distance} of Volume~6),
+\begin{equation}
+  \mathbf{x}\cdot\mathbf{y}=(N-d_{H})-d_{H}=N-2d_{H}.
+  \label{eq:vc-hamming}
+\end{equation}
+Example (lab): $\mathbf{x}=(1,-1,1,1,-1,-1,1,-1)$, $\mathbf{y}=(1,1,1,-1,-1,-1,-1,-1)$ differ in $3$ places, so $\mathbf{x}\cdot\mathbf{y}=8-6=2$. The lab confirms \cref{eq:vc-hamming} for all $256$ patterns compared with $\mathbf{y}$. Since $|\mathbf{x}|=|\mathbf{y}|=\sqrt8$, the cosine of the angle is $2/8=0.25$. A receiver that picks the stored pattern with the largest dot product is choosing the closest one; this is the idea behind correlation receivers in later volumes.
+
+\begin{keyresult}
+\textbf{Dot product.} $\mathbf{a}\cdot\mathbf{b}=\sum a_{n}b_{n}=|\mathbf{a}||\mathbf{b}|\cos\theta$. It is zero for perpendicular vectors, $|\mathbf{a}|^{2}$ for $\mathbf{b}=\mathbf{a}$, and for $\pm1$ bit patterns equals $N-2d_{H}$.
+\end{keyresult}
+
+\section{Three Dimensions and the Cross Product}
+\label{sec:vc-3d}
+
+\paragraph{The problem it solves.} The world, and every antenna, is three-dimensional. We also need an operation that turns two vectors into a third vector perpendicular to both: it will give the direction in which an electromagnetic wave travels (Chapter~22).
+
+\paragraph{Three-dimensional vectors.} Add a third axis $z$, perpendicular to $x$ and $y$. A vector is $\mathbf{v}=(v_{x},v_{y},v_{z})$; addition, scaling and the dot product work as before. The magnitude comes from Pythagoras applied twice: the ground part has length $\sqrt{v_{x}^{2}+v_{y}^{2}}$, and this is perpendicular to the vertical part $v_{z}$, so
+\begin{equation}
+  |\mathbf{v}|=\sqrt{\bigl(\sqrt{v_{x}^{2}+v_{y}^{2}}\bigr)^{2}+v_{z}^{2}}=\sqrt{v_{x}^{2}+v_{y}^{2}+v_{z}^{2}}.
+  \label{eq:vc-mag3}
+\end{equation}
+
+\begin{workedexample}[Distance between two stations]
+A transmitter at $(0,0,30)\ \mathrm{m}$ and a receiver at $(400,300,1.5)\ \mathrm{m}$: the difference is $(400,300,-28.5)$. The ground distance is $\sqrt{400^{2}+300^{2}}=500\ \mathrm{m}$, and
+$d=\sqrt{500^{2}+28.5^{2}}=\sqrt{250\,812.25}=500.81\ \mathrm{m}$ (lab output). The height difference adds under a metre.
+\end{workedexample}
+
+\subsection{The cross product}
+\begin{definition}[Cross product]
+For three-dimensional vectors, $\mathbf{a}\times\mathbf{b}$ is the vector with
+\begin{equation}
+  \mathbf{a}\times\mathbf{b}=\bigl(a_{y}b_{z}-a_{z}b_{y},\ \ a_{z}b_{x}-a_{x}b_{z},\ \ a_{x}b_{y}-a_{y}b_{x}\bigr).
+  \label{eq:vc-cross}
+\end{equation}
+Its direction is perpendicular to both $\mathbf{a}$ and $\mathbf{b}$, given by the \emph{right-hand rule}, and its magnitude is $|\mathbf{a}||\mathbf{b}|\sin\theta$.
+\end{definition}
+
+\paragraph{Where the formula comes from.} Define the products of the axis vectors by the right-hand rule: $\hat{\mathbf{x}}\times\hat{\mathbf{y}}=\hat{\mathbf{z}}$, $\hat{\mathbf{y}}\times\hat{\mathbf{z}}=\hat{\mathbf{x}}$, $\hat{\mathbf{z}}\times\hat{\mathbf{x}}=\hat{\mathbf{y}}$, reversing the order flips the sign, and a vector crossed with itself is $\mathbf{0}$. The cross product spreads over addition, so expand
+$\mathbf{a}=a_{x}\hat{\mathbf{x}}+a_{y}\hat{\mathbf{y}}+a_{z}\hat{\mathbf{z}}$ and $\mathbf{b}$ similarly, and collect:
+\begin{align*}
+  \mathbf{a}\times\mathbf{b} &= a_{x}b_{y}\,\hat{\mathbf{z}} - a_{x}b_{z}\,\hat{\mathbf{y}} - a_{y}b_{x}\,\hat{\mathbf{z}} + a_{y}b_{z}\,\hat{\mathbf{x}} + a_{z}b_{x}\,\hat{\mathbf{y}} - a_{z}b_{y}\,\hat{\mathbf{x}}\\
+  &= (a_{y}b_{z}-a_{z}b_{y})\hat{\mathbf{x}}+(a_{z}b_{x}-a_{x}b_{z})\hat{\mathbf{y}}+(a_{x}b_{y}-a_{y}b_{x})\hat{\mathbf{z}},
+\end{align*}
+which is \cref{eq:vc-cross}. (The terms with a repeated axis vanish: $\hat{\mathbf{x}}\times\hat{\mathbf{x}}=\mathbf{0}$ and so on.)
+
+\paragraph{Magnitude, in a plane.} For two vectors in the $xy$-plane ($a_{z}=b_{z}=0$) only the last component survives, $a_{x}b_{y}-a_{y}b_{x}$. In polar form with angles $\alpha$ and $\beta$,
+\[
+  a_{x}b_{y}-a_{y}b_{x}=|\mathbf{a}||\mathbf{b}|(\cos\alpha\sin\beta-\sin\alpha\cos\beta)=|\mathbf{a}||\mathbf{b}|\sin(\beta-\alpha),
+\]
+by the sine addition formula of Chapter~\ref{ch:trigonometry-angles}. So the magnitude is $|\mathbf{a}||\mathbf{b}|\sin\theta$ with $\theta=\beta-\alpha$ the angle from $\mathbf{a}$ to $\mathbf{b}$; rotating the whole picture shows the same for vectors in any plane.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,scale=1.1]
+\draw[->,very thick,blue!70!black] (0,0) -- (3,-0.6) node[right,font=\small]{$\mathbf{a}$};
+\draw[->,very thick,red!70!black] (0,0) -- (1.6,1.5) node[above,font=\small]{$\mathbf{b}$};
+\draw[->,very thick,green!40!black] (0,0) -- (0,2.4) node[above,font=\small]{$\mathbf{a}\times\mathbf{b}$};
+\draw[fill=gray!15,opacity=0.5] (0,0) -- (3,-0.6) -- (4.6,0.9) -- (1.6,1.5) -- cycle;
+\node[font=\scriptsize] at (2.35,0.4) {area $=|\mathbf{a}\times\mathbf{b}|$};
+\end{tikzpicture}
+\caption{The cross product $\mathbf{a}\times\mathbf{b}$ is perpendicular to the plane of $\mathbf{a}$ and $\mathbf{b}$. Curl the fingers of the right hand from $\mathbf{a}$ towards $\mathbf{b}$; the thumb gives its direction. Its length is the area of the parallelogram spanned by the two vectors.}
+\label{fig:vc-cross}
+\end{figure}
+
+\begin{workedexample}[Cross product checks]
+From the lab: $\hat{\mathbf{x}}\times\hat{\mathbf{y}}=(0,0,1)$, $\hat{\mathbf{y}}\times\hat{\mathbf{z}}=(1,0,0)$, $\hat{\mathbf{z}}\times\hat{\mathbf{x}}=(0,1,0)$, and $\hat{\mathbf{y}}\times\hat{\mathbf{x}}=(0,0,-1)$, so the order matters.
+For $\mathbf{v}=(1,2,3)$ and $\mathbf{w}=(4,5,6)$, $\mathbf{v}\times\mathbf{w}=(2\cdot6-3\cdot5,\ 3\cdot4-1\cdot6,\ 1\cdot5-2\cdot4)=(-3,6,-3)$.
+\end{workedexample}
+
+\begin{sanitycheck}
+Perpendicularity by the dot product: $\mathbf{v}\cdot(\mathbf{v}\times\mathbf{w})=-3+12-9=0$ and $\mathbf{w}\cdot(\mathbf{v}\times\mathbf{w})=-12+30-18=0$ (lab: $0$ and $0$). Magnitude: $|\mathbf{v}\times\mathbf{w}|^{2}=9+36+9=54$. Using $|\mathbf{v}|^{2}=14$, $|\mathbf{w}|^{2}=77$, $\mathbf{v}\cdot\mathbf{w}=32$:
+$|\mathbf{v}|^{2}|\mathbf{w}|^{2}-(\mathbf{v}\cdot\mathbf{w})^{2}=1078-1024=54$. \emph{Agreed.} This equals $|\mathbf{v}|^{2}|\mathbf{w}|^{2}(1-\cos^{2}\theta)=|\mathbf{v}|^{2}|\mathbf{w}|^{2}\sin^{2}\theta$, confirming the magnitude formula.
+\end{sanitycheck}
+
+\paragraph{A preview from electromagnetism.} For a plane radio wave the electric field $\mathbf{E}$ and magnetic field $\mathbf{H}$ are perpendicular to each other, and the direction of travel is $\mathbf{E}\times\mathbf{H}$ (Chapters~22 and~23). With $\mathbf{E}=(1,0,0)$ and $\mathbf{H}=(0,2,0)$ the lab gives $\mathbf{E}\times\mathbf{H}=(0,0,2)$: the wave travels along $+z$.
+
+\begin{commonmistake}
+Treating the cross product like the dot product. $\mathbf{a}\cdot\mathbf{b}$ is a \emph{number} and commutative ($\mathbf{a}\cdot\mathbf{b}=\mathbf{b}\cdot\mathbf{a}$); $\mathbf{a}\times\mathbf{b}$ is a \emph{vector} and anti-commutative ($\mathbf{a}\times\mathbf{b}=-\mathbf{b}\times\mathbf{a}$). Parallel vectors have a zero cross product and the largest dot product.
+\end{commonmistake}
+
+\section{Coordinate Systems}
+\label{sec:vc-coords}
+
+\paragraph{The problem it solves.} A point can be described in more than one way. A radar describes a target by range and bearing, an antenna by direction angles, a floor plan by $x$ and $y$. Choosing the system that matches the symmetry of a problem makes the mathematics simpler.
+
+\subsection{Polar coordinates}
+In the plane, a point at distance $r$ from the origin in the direction $\theta$ has Cartesian coordinates given by the unit circle (Chapter~\ref{ch:trigonometry-angles}) scaled by $r$:
+\begin{equation}
+  x=r\cos\theta,\qquad y=r\sin\theta,\qquad r=\sqrt{x^{2}+y^{2}},\qquad\theta=\operatorname{atan2}(y,x).
+  \label{eq:vc-polar}
+\end{equation}
+Lab: the polar point $(5,53.13^{\circ})$ is $(3.000,4.000)$, and converting back gives $r=5.000$, $\theta=53.13^{\circ}$.
+
+\subsection{Cylindrical and spherical coordinates}
+\emph{Cylindrical coordinates} $(r,\theta,z)$ are polar coordinates in the $xy$-plane plus the height $z$; they suit wires and cables, which are symmetric about an axis.
+\emph{Spherical coordinates} $(R,\theta,\phi)$ suit antennas and waves that spread outward in all directions. In the convention used throughout this book (the physics convention), $R$ is the distance from the origin, $\theta$ is the \emph{polar angle} measured down from the $+z$ axis ($0\le\theta\le\pi$) and $\phi$ is the \emph{azimuth}, measured anticlockwise from the $+x$ axis in the $xy$-plane.
+
+\paragraph{Conversion, derived.} The height is $z=R\cos\theta$ (the projection of the length $R$ on the $z$ axis, as in the right triangle of Chapter~\ref{ch:trigonometry-angles}). The remaining part of the arrow, its shadow on the $xy$-plane, has length $\rho=R\sin\theta$. That shadow is a polar point $(\rho,\phi)$, so $x=\rho\cos\phi$ and $y=\rho\sin\phi$. Therefore
+\begin{align}
+  x &= R\sin\theta\cos\phi, & y &= R\sin\theta\sin\phi, & z &= R\cos\theta, \nonumber\\
+  R &= \sqrt{x^{2}+y^{2}+z^{2}}, & \theta &= \arccos\frac zR, & \phi &= \operatorname{atan2}(y,x).
+  \label{eq:vc-sph}
+\end{align}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,scale=1.0]
+\draw[->] (0,0) -- (0,4.4) node[above,font=\small]{$z$};
+\draw[->] (0,0) -- (4.8,0) node[right,font=\small]{$y$};
+\draw[->] (0,0) -- (-2.4,-1.75) node[below left,font=\small]{$x$};
+\coordinate (O) at (0,0);
+\coordinate (Q) at (1.9,-0.8);
+\coordinate (P) at (1.9,2.2);
+\draw[very thick,blue!70!black] (O) -- (P) node[above right,font=\small]{$P$};
+\draw[thick] (O) -- (Q);
+\draw[dashed] (Q) -- (P);
+\fill (P) circle (1.5pt); \fill (Q) circle (1.2pt);
+\node[font=\small,blue!70!black] at (0.65,1.5) {$R$};
+\draw[->] (0,0.9) arc (90:49.2:0.9); \node[font=\small] at (0.45,0.95) {$\theta$};
+\draw[->] (-0.55,-0.4) .. controls (-0.2,-0.8) and (0.6,-0.75) .. (1.0,-0.42); \node[font=\small] at (0.3,-1.0) {$\phi$};
+\node[font=\scriptsize,right] at (1.95,-0.8) {foot of $P$};
+\end{tikzpicture}
+\caption{Spherical coordinates $(R,\theta,\phi)$ of a point $P$: $R$ is its distance from the origin, $\theta$ the angle down from the $z$ axis, and $\phi$ the angle round the $z$ axis from the $x$ axis to the foot of $P$ in the $xy$-plane.}
+\label{fig:vc-spherical}
+\end{figure}
+
+\begin{workedexample}[A spherical point]
+For $R=10$, $\theta=60^{\circ}$, $\phi=30^{\circ}$: $x=10\sin60^{\circ}\cos30^{\circ}=10\times0.8660\times0.8660=7.5000$, $y=10\times0.8660\times0.5=4.3301$, $z=10\cos60^{\circ}=5.0000$ (lab output). Converting back: $R=\sqrt{7.5^{2}+4.3301^{2}+5^{2}}=10.0000$, $\theta=\arccos0.5=60.00^{\circ}$, $\phi=\operatorname{atan2}(4.3301,7.5)=30.00^{\circ}$.
+\end{workedexample}
+
+\begin{sanitycheck}
+Limiting cases of \cref{eq:vc-sph}: $\theta=0$ puts the point on the $+z$ axis, $(0,0,R)$; $\theta=90^{\circ}$ puts it in the $xy$-plane, $(R\cos\phi,R\sin\phi,0)$, which is the polar form \cref{eq:vc-polar}. And $x^{2}+y^{2}+z^{2}=R^{2}(\sin^{2}\theta+\cos^{2}\theta)=R^{2}$ for every $\theta$ and $\phi$ (using \cref{eq:tr-pyth} twice). \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{commonmistake}
+Books differ on which angle is $\theta$ and which is $\phi$, and on whether $\theta$ is measured from the $z$ axis or from the $xy$-plane. Always check the convention before using a formula from another source. This book uses $\theta$ from the $z$ axis and $\phi$ for the azimuth.
+\end{commonmistake}
+
+\paragraph{Fields as vectors at every point.} A \emph{vector field} assigns a vector to every point of space, like arrows showing the wind speed and direction on a weather map. The electric and magnetic fields are vector fields; Chapter~21 draws them as field lines. The ideas of this chapter (components, magnitude, direction and the choice of coordinates) are all that is needed to read such a picture.
+
+\section{A Short Computer Lab}
+\label{sec:vc-lab}
+
+\lstinputlisting[caption={Vectors, dot and cross products, and coordinate conversion.},label={lst:vc-vectors}]{code/ch07_vectors.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+|a| = 5.0  angle = 53.13 deg
+a + b = (4.0, 2.0)  a - b = (2.0, 6.0)  2a = (6.0, 8.0)
+|a+b| = 4.4721 <= |a| + |b| = 7.2361
+unit vector of a: (0.6, 0.8)  |u| = 1.0
+p.q = 5.0, cos(theta) = 0.7071, theta = 45.00 deg
+components: 4.242641; |a||b|cos(70-25) = 4.242641
+perpendicular: (3,4).(-4,3) = 0
+x.y = 2, N - 2*Hamming distance = 2 (distance 3)
+identity holds for all 256 patterns versus y: True
+i x j = (0, 0, 1)  j x k = (1, 0, 0)  k x i = (0, 1, 0)  j x i = (0, 0, -1)
+v x w = (-3, 6, -3)  v.c = 0  w.c = 0
+|v x w|^2 = 54.0, |v|^2 |w|^2 - (v.w)^2 = 54.0
+E = (1,0,0), H = (0,2,0): E x H = (0, 0, 2)
+polar (5, 53.13 deg) -> (3.000, 4.000) -> r = 5.000, theta = 53.13 deg
+spherical (10, 60, 30 deg) -> (7.5000, 4.3301, 5.0000)
+back: R = 10.0000, theta = 60.00, phi = 30.00
+tx-rx distance = 500.81 m (ground distance 500.0 m)
+patterns y with x.y >= 4: 37  (1 + 8 + 28 = 37)
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A vector has components, a magnitude $\sqrt{\sum v_{n}^{2}}$ and a direction; vectors add componentwise, and $\hat{\mathbf{u}}=\mathbf{v}/|\mathbf{v}|$ is a unit vector.
+    \item $\mathbf{a}\cdot\mathbf{b}=\sum a_{n}b_{n}=|\mathbf{a}||\mathbf{b}|\cos\theta$: zero for perpendicular vectors; $\mathbf{a}\cdot\mathbf{a}=|\mathbf{a}|^{2}$.
+    \item For $\pm1$ bit patterns, $\mathbf{x}\cdot\mathbf{y}=N-2d_{H}$: the dot product measures similarity.
+    \item $\mathbf{a}\times\mathbf{b}$ is perpendicular to both, anti-commutative, with magnitude $|\mathbf{a}||\mathbf{b}|\sin\theta$ (right-hand rule); $\mathbf{E}\times\mathbf{H}$ will give the direction of a wave.
+    \item Polar: $x=r\cos\theta$, $y=r\sin\theta$. Spherical: $x=R\sin\theta\cos\phi$, $y=R\sin\theta\sin\phi$, $z=R\cos\theta$, with $\theta$ from the $z$ axis.
+    \item The 3-D distance between two stations is $\sqrt{\Delta x^{2}+\Delta y^{2}+\Delta z^{2}}$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Find $|(6,8)|$ and the unit vector in its direction.
+
+\exercise[Warm-up] For $\mathbf{a}=(2,-1)$ and $\mathbf{b}=(-3,4)$ compute $\mathbf{a}+\mathbf{b}$, $\mathbf{a}-\mathbf{b}$ and $3\mathbf{a}-2\mathbf{b}$.
+
+\exercise[Calculation] Find the angle between $(1,2)$ and $(-2,1)$, and between $(1,0)$ and $(1,1)$.
+
+\exercise[Calculation] A vector of length $20$ points $30^{\circ}$ above the $x$-axis. Find its components.
+
+\exercise[Calculation] Two $\pm1$ bit patterns of length $12$ differ in $3$ places. Find their dot product and the cosine of the angle between them.
+
+\exercise[Calculation] Compute $(2,0,0)\times(0,3,0)$, $(1,2,3)\times(1,2,3)$ and $\hat{\mathbf{x}}\times\hat{\mathbf{z}}$.
+
+\exercise[Calculation] Convert $(-2,2)$ to polar coordinates. Convert $(3,4,12)$ to spherical coordinates $(R,\theta,\phi)$.
+
+\exercise[Calculation] A transmitter is at $(0,0,50)\ \mathrm{m}$ and a receiver at $(120,160,2)\ \mathrm{m}$. Find the straight-line distance.
+
+\exercise[Concept] Show with $\hat{\mathbf{x}}$ and $\hat{\mathbf{y}}$ that the cross product is not commutative but the dot product is. What is the dot product of $\hat{\mathbf{x}}\times\hat{\mathbf{y}}$ with $\hat{\mathbf{x}}$, and why?
+
+\exercise[Lab] In the lab, count the patterns $\mathbf{y}$ of length $8$ with $\mathbf{x}\cdot\mathbf{y}\ge4$. Explain the count $37$ using \cref{eq:vc-hamming}.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{7.1:} $|(6,8)|=\sqrt{36+64}=10$; unit vector $(0.6,0.8)$.
+
+\textbf{7.2:} $\mathbf{a}+\mathbf{b}=(-1,3)$; $\mathbf{a}-\mathbf{b}=(5,-5)$; $3\mathbf{a}-2\mathbf{b}=(6,-3)-(-6,8)=(12,-11)$.
+
+\textbf{7.3:} $(1,2)\cdot(-2,1)=-2+2=0$, so $90^{\circ}$. $(1,0)\cdot(1,1)=1$; $\cos\theta=1/(1\cdot\sqrt2)$, so $45^{\circ}$.
+
+\textbf{7.4:} $(20\cos30^{\circ},20\sin30^{\circ})=(17.32,10.00)$.
+
+\textbf{7.5:} $\mathbf{x}\cdot\mathbf{y}=12-2\times3=6$; each vector has length $\sqrt{12}$, so $\cos\theta=6/12=0.5$.
+
+\textbf{7.6:} $(0,0,6)$; $\mathbf{0}$ (a vector crossed with itself); $\hat{\mathbf{x}}\times\hat{\mathbf{z}}=-\hat{\mathbf{z}}\times\hat{\mathbf{x}}=-\hat{\mathbf{y}}=(0,-1,0)$.
+
+\textbf{7.7:} $r=\sqrt{8}=2.828$, $\theta=\operatorname{atan2}(2,-2)=135^{\circ}$. For $(3,4,12)$: $R=\sqrt{9+16+144}=13$, $\theta=\arccos(12/13)=22.62^{\circ}$, $\phi=\operatorname{atan2}(4,3)=53.13^{\circ}$.
+
+\textbf{7.8:} Ground distance $\sqrt{120^{2}+160^{2}}=200\ \mathrm{m}$; height difference $48\ \mathrm{m}$; $d=\sqrt{200^{2}+48^{2}}=\sqrt{42\,304}=205.68\ \mathrm{m}$.
+
+\textbf{7.9:} $\hat{\mathbf{x}}\times\hat{\mathbf{y}}=\hat{\mathbf{z}}$ but $\hat{\mathbf{y}}\times\hat{\mathbf{x}}=-\hat{\mathbf{z}}$; while $\hat{\mathbf{x}}\cdot\hat{\mathbf{y}}=0=\hat{\mathbf{y}}\cdot\hat{\mathbf{x}}$. The dot product of $\hat{\mathbf{z}}$ with $\hat{\mathbf{x}}$ is $0$, because a cross product is perpendicular to both of its factors.
+
+\textbf{7.10:} $\mathbf{x}\cdot\mathbf{y}=8-2d_{H}\ge4$ means $d_{H}\le2$. The number of patterns at distance $0,1,2$ from $\mathbf{x}$ is $1,\,8,\,\binom82=28$, a total of $37$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Vectors and coordinate systems are covered in \citet{kreyszig2011} and \citet{stroud2013}. Correlation of signal vectors is developed in \citet{proakis2007}, and Chapters~21--25 of this volume put these tools to work on electromagnetic fields and antennas.

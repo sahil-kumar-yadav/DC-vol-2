@@ -1,0 +1,290 @@
+\chapter{Complex Numbers}
+\label{ch:complex-numbers}
+
+\begin{prerequisites}
+Chapters~\ref{ch:algebra-equations} (the quadratic formula), \ref{ch:trigonometry-angles} (angle-addition identities) and~\ref{ch:vectors-coordinates} (polar coordinates).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Explain why the imaginary unit $j$ is introduced, and state $j^{2}=-1$.
+    \item Add, subtract, multiply and divide complex numbers in rectangular form.
+    \item Use the conjugate, the magnitude and the angle of a complex number.
+    \item Convert between rectangular and polar form, and explain multiplication as ``scale and rotate''.
+    \item Compute powers and roots, including the roots of unity.
+    \item Solve any quadratic equation, and read a QPSK or 16-QAM constellation as a set of complex numbers.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Numbers That Rotate}
+\label{sec:cx-why}
+
+In Chapter~\ref{ch:algebra-equations} the equation $x^{2}+1=0$ had no solution among the real numbers, because no real number squared is negative. Mathematicians fixed this by inventing a new number. The invention looks like a trick, but it turns out to be exactly the right tool for \emph{two-component} quantities that rotate. A radio signal has two parts, in-phase and quadrature (Chapter~\ref{ch:trigonometry-angles}); one complex number carries both. Multiplying by a complex number rotates and scales a signal in a single operation. That is why every modern receiver is described with complex numbers.
+
+\begin{chemlens}
+A chemical engineer already uses pairs of numbers that behave together: a state described by two concentrations, or a position on a plant map. A complex number is such a pair $(x,y)$ with one special multiplication rule that makes the pair rotate. \emph{Where the analogy fails:} two concentrations can be added but are not multiplied by this rule; the rotation rule has no counterpart for them.
+\end{chemlens}
+
+\section{The Imaginary Unit and the Complex Plane}
+\label{sec:cx-unit}
+
+\begin{definition}[Imaginary unit and complex number]
+The \emph{imaginary unit} $j$ is defined by $j^{2}=-1$ (mathematicians write $i$; engineers write $j$ because $i$ means current). A \emph{complex number} is
+\begin{equation}
+  z=x+jy,
+  \label{eq:cx-rect}
+\end{equation}
+where $x$ and $y$ are ordinary real numbers: $x=\operatorname{Re}(z)$ is the \emph{real part} and $y=\operatorname{Im}(z)$ is the \emph{imaginary part}. (The name ``imaginary'' is historical; $y$ is a perfectly real number.)
+\end{definition}
+
+\paragraph{The complex plane.} Draw $x$ along the horizontal (real) axis and $y$ along the vertical (imaginary) axis. Each $z$ becomes a point, or an arrow from the origin, exactly like the vectors of Chapter~\ref{ch:vectors-coordinates}. The number $z_{1}=3+4j$ is the point $(3,4)$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,scale=0.95]
+\draw[gray!40,very thin] (-1,-4.5) grid (4.5,4.5);
+\draw[->] (-1,0) -- (4.9,0) node[right,font=\small]{Re};
+\draw[->] (0,-4.5) -- (0,4.9) node[above,font=\small]{Im};
+\draw[->,very thick,blue!70!black] (0,0) -- (3,4) node[above right,font=\small]{$z_{1}=3+4j$};
+\draw[->,very thick,red!70!black] (0,0) -- (3,-4) node[below right,font=\small]{$z_{1}^{*}=3-4j$};
+\draw[dashed] (3,0) -- (3,4); \draw[dashed] (0,4) -- (3,4);
+\draw (0.7,0) arc (0:53.13:0.7); \node[font=\scriptsize] at (1.05,0.4) {$\theta$};
+\node[font=\scriptsize,blue!70!black] at (1.25,2.4) {$r=5$};
+\end{tikzpicture}
+\caption{The complex plane. $z_{1}=3+4j$ has magnitude $r=5$ and angle $\theta=53.13^{\circ}$; its conjugate $z_{1}^{*}=3-4j$ is the mirror image in the real axis.}
+\label{fig:cx-plane}
+\end{figure}
+
+\section{Arithmetic in Rectangular Form}
+\label{sec:cx-arith}
+
+\paragraph{Addition and subtraction} work on the real and imaginary parts separately, as for vectors:
+\[
+  (x_{1}+jy_{1})\pm(x_{2}+jy_{2})=(x_{1}\pm x_{2})+j(y_{1}\pm y_{2}).
+\]
+
+\paragraph{Multiplication, derived.} Treat $j$ as an ordinary symbol, expand as in Chapter~\ref{ch:algebra-equations}, and replace $j^{2}$ by $-1$:
+\begin{align}
+  (x_{1}+jy_{1})(x_{2}+jy_{2}) &= x_{1}x_{2}+jx_{1}y_{2}+jy_{1}x_{2}+j^{2}y_{1}y_{2} && \text{(expand)}\nonumber\\
+  &= (x_{1}x_{2}-y_{1}y_{2})+j(x_{1}y_{2}+y_{1}x_{2}). && (j^{2}=-1)
+  \label{eq:cx-mul}
+\end{align}
+With $z_{1}=3+4j$ and $z_{2}=1-2j$: $z_{1}z_{2}=(3\cdot1-4\cdot(-2))+j(3\cdot(-2)+4\cdot1)=11-2j$, as the lab confirms. Sum and difference are $4+2j$ and $2+6j$.
+
+\subsection{Conjugate, magnitude and division}
+\begin{definition}[Conjugate and magnitude]
+The \emph{complex conjugate} of $z=x+jy$ is $z^{*}=x-jy$ (reflect in the real axis). The \emph{magnitude} is $|z|=\sqrt{x^{2}+y^{2}}$, the length of the arrow.
+\end{definition}
+
+Multiply a number by its conjugate, using \cref{eq:cx-mul} with $x_{2}=x_{1}$ and $y_{2}=-y_{1}$:
+\begin{equation}
+  z\,z^{*}=(x+jy)(x-jy)=x^{2}-j^{2}y^{2}=x^{2}+y^{2}=|z|^{2}.
+  \label{eq:cx-conj}
+\end{equation}
+The result is real and non-negative: the cross terms cancel. For $z_{1}$ this gives $(3+4j)(3-4j)=25=|z_{1}|^{2}$ (lab).
+
+\paragraph{Division, derived.} To remove $j$ from a denominator, multiply top and bottom by its conjugate, which does not change the value of the fraction, and use \cref{eq:cx-conj}:
+\[
+  \frac{z_{1}}{z_{2}}=\frac{z_{1}\,z_{2}^{*}}{z_{2}\,z_{2}^{*}}=\frac{z_{1}\,z_{2}^{*}}{|z_{2}|^{2}}.
+\]
+Example: $\dfrac{3+4j}{1-2j}=\dfrac{(3+4j)(1+2j)}{1+4}=\dfrac{3+6j+4j-8}{5}=\dfrac{-5+10j}{5}=-1+2j$.
+
+\begin{sanitycheck}
+Multiply back: $z_{2}\cdot(-1+2j)=(1-2j)(-1+2j)=-1+2j+2j-4j^{2}=-1+4j+4=3+4j=z_{1}$. \emph{Agreed} (the lab prints $3+4j$).
+\end{sanitycheck}
+
+\begin{keyresult}
+\textbf{Rectangular arithmetic.} $j^{2}=-1$; add parts separately; multiply by expanding and setting $j^{2}=-1$; $zz^{*}=|z|^{2}$; divide by multiplying top and bottom by the conjugate of the denominator.
+\end{keyresult}
+
+\section{Polar Form: Scale and Rotate}
+\label{sec:cx-polar}
+
+\paragraph{The problem it solves.} Rectangular form is good for adding; multiplication is clumsy. The polar form makes multiplication simple and shows its geometric meaning.
+
+\paragraph{Definition.} Describe the point by its distance $r=|z|$ and angle $\theta$ (Chapter~\ref{ch:vectors-coordinates}), so $x=r\cos\theta$ and $y=r\sin\theta$:
+\begin{equation}
+  z=r(\cos\theta+j\sin\theta),\qquad r=\sqrt{x^{2}+y^{2}},\quad\theta=\operatorname{atan2}(y,x).
+  \label{eq:cx-polar}
+\end{equation}
+The angle $\theta$ is also called the \emph{argument} or \emph{phase} of $z$. For $z_{1}=3+4j$: $r=5$, $\theta=53.13^{\circ}$. For $z_{2}=1-2j$: $r=2.2361$, $\theta=-63.43^{\circ}$ (lab).
+
+\paragraph{Multiplication in polar form, derived.} Let $z_{1}=r_{1}(\cos\theta_{1}+j\sin\theta_{1})$ and $z_{2}=r_{2}(\cos\theta_{2}+j\sin\theta_{2})$. By \cref{eq:cx-mul},
+\begin{align*}
+  z_{1}z_{2} &= r_{1}r_{2}\Bigl[(\cos\theta_{1}\cos\theta_{2}-\sin\theta_{1}\sin\theta_{2})+j(\cos\theta_{1}\sin\theta_{2}+\sin\theta_{1}\cos\theta_{2})\Bigr]\\
+  &= r_{1}r_{2}\bigl[\cos(\theta_{1}+\theta_{2})+j\sin(\theta_{1}+\theta_{2})\bigr],
+\end{align*}
+using the angle-addition identities of Chapter~\ref{ch:trigonometry-angles} on each bracket. Therefore
+\begin{equation}
+  |z_{1}z_{2}|=|z_{1}|\,|z_{2}|,\qquad \arg(z_{1}z_{2})=\arg z_{1}+\arg z_{2}.
+  \label{eq:cx-polarmul}
+\end{equation}
+\emph{Multiplying complex numbers multiplies their magnitudes and adds their angles.} Multiplication by $z_{2}$ is a scaling by $|z_{2}|$ combined with a rotation by $\arg z_{2}$. Division does the opposite: divide the magnitudes and subtract the angles.
+
+\begin{workedexample}[Check of the rule]
+$|z_{1}z_{2}|=|11-2j|=\sqrt{125}=11.1803$, and $r_{1}r_{2}=5\times2.2361=11.1803$. The angle of $11-2j$ is $\operatorname{atan2}(-2,11)=-10.30^{\circ}$, and $53.13^{\circ}-63.43^{\circ}=-10.30^{\circ}$. \emph{Agreed} with the lab.
+\end{workedexample}
+
+\paragraph{The number $j$ as a quarter-turn.} The number $j$ has $r=1$ and $\theta=90^{\circ}$. Multiplying by $j$ therefore rotates any number by $90^{\circ}$ anticlockwise; doing it twice rotates by $180^{\circ}$, which is multiplication by $-1$. That is exactly why $j^{2}=-1$: the strange definition is simply ``two quarter-turns make a half-turn''. The powers of $j$ cycle: $j,\,-1,\,-j,\,1$ (lab).
+
+\begin{sanitycheck}
+The two forms must agree on a hand case. $j\times j$: polar gives $r=1\cdot1=1$, angle $90^{\circ}+90^{\circ}=180^{\circ}$, i.e.\ $\cos180^{\circ}=-1$, $\sin180^{\circ}=0$, so $-1$; rectangular gives $j^{2}=-1$. \emph{Agreed.}
+\end{sanitycheck}
+
+\subsection{Powers and roots}
+Applying \cref{eq:cx-polarmul} $n$ times gives \emph{de Moivre's rule}:
+\begin{equation}
+  z^{n}=r^{n}\bigl[\cos(n\theta)+j\sin(n\theta)\bigr].
+  \label{eq:cx-demoivre}
+\end{equation}
+Example: $(1+j)^{8}$. Here $r=\sqrt2$ and $\theta=45^{\circ}$, so $r^{8}=16$ and $8\theta=360^{\circ}$, giving $16$. Multiplying out by hand eight times confirms $(1+j)^{8}=16$ (lab).
+
+\paragraph{Roots of unity.} The numbers $w$ with $w^{N}=1$ are the $N$ \emph{roots of unity}. By \cref{eq:cx-demoivre}, $w=\cos\varphi+j\sin\varphi$ has $w^{N}=\cos(N\varphi)+j\sin(N\varphi)$, which equals $1$ when $N\varphi$ is a whole number of turns, $\varphi=360^{\circ}k/N$ for $k=0,1,\ldots,N-1$. They sit at equal angles around the unit circle. For $N=4$ they are $1,\,j,\,-1,\,-j$, and the lab confirms $w^{4}=1$ for all four, and $w^{8}=1$ for the eight $8$th roots. These points reappear as the sample points of the Fourier transform in later volumes.
+
+\begin{keyresult}
+\textbf{Polar form.} $z=r(\cos\theta+j\sin\theta)$. Products: multiply magnitudes, add angles. Quotients: divide magnitudes, subtract angles. Powers: $z^{n}=r^{n}[\cos n\theta+j\sin n\theta]$. Multiplying by $j$ rotates by $90^{\circ}$.
+\end{keyresult}
+
+\section{Complex Numbers Solve Every Quadratic}
+\label{sec:cx-quad}
+
+In Chapter~\ref{ch:algebra-equations} the quadratic formula failed when the discriminant $\Delta_{q}=b^{2}-4ac$ was negative. With $j$ the formula always works, because $\sqrt{-m}=j\sqrt{m}$ for $m>0$. For $x^{2}+2x+5=0$: $\Delta_{q}=4-20=-16$ and
+\[
+  x=\frac{-2\pm\sqrt{-16}}{2}=\frac{-2\pm4j}{2}=-1\pm2j.
+\]
+The lab confirms that both roots give a residual of $0$. A real quadratic has its complex roots in \emph{conjugate pairs}. Complex roots appear in Chapter~13: they correspond to oscillating (ringing) systems.
+
+\section{Communication Use: Constellations}
+\label{sec:cx-const}
+
+A digital modulator sends a bit group by picking one of a fixed set of in-phase/quadrature pairs $(I,Q)$ (Chapter~\ref{ch:trigonometry-angles}). Writing $z=I+jQ$ turns the set into points in the complex plane, called a \emph{constellation}.
+
+\paragraph{QPSK.} Four points of equal magnitude at $45^{\circ},135^{\circ},225^{\circ},315^{\circ}$ carry two bits each: $z=\tfrac{1}{\sqrt2}(\pm1\pm j)$. All have $|z|=1$ and the minimum distance between neighbours is $\sqrt2=1.4142$ (lab). Rotating by $90^{\circ}$ (multiplying by $j$) maps the constellation onto itself, which is a symmetry a receiver can use.
+
+\paragraph{16-QAM.} Sixteen points $z=a+jb$ with $a,b\in\{-3,-1,1,3\}$ carry four bits each. The energies $|z|^{2}=a^{2}+b^{2}$ are $2$ (four corner-near points), $10$ (eight points) and $18$ (four corners), so the average is $(4\cdot2+8\cdot10+4\cdot18)/16=10$ (lab). The minimum distance is $2$. To compare fairly with QPSK the points are scaled to unit average energy by dividing by $\sqrt{10}$, which gives a minimum distance $2/\sqrt{10}=0.6325$. This is smaller than QPSK's $1.4142$, which is the price for $4$ bits per symbol instead of $2$: the points are closer, so noise causes errors more easily. Chapter~19 turns this statement into a number, a bit error rate.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.47\textwidth}
+\centering
+\begin{tikzpicture}[>=stealth,scale=1.0]
+\draw[->] (-2,0) -- (2,0) node[right,font=\small]{I};
+\draw[->] (0,-2) -- (0,2) node[above,font=\small]{Q};
+\draw[gray,dashed] (0,0) circle (1);
+\foreach \x/\y in {0.7071/0.7071,0.7071/-0.7071,-0.7071/0.7071,-0.7071/-0.7071}{\fill[blue!70!black] (\x,\y) circle (2.5pt);}
+\draw[<->] (-0.7071,-1.25) -- (0.7071,-1.25) node[midway,below,font=\scriptsize]{$d_{\min}=1.414$};
+\end{tikzpicture}
+\caption{QPSK (unit energy).}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.47\textwidth}
+\centering
+\begin{tikzpicture}[>=stealth,scale=0.55]
+\draw[->] (-4.5,0) -- (4.5,0) node[right,font=\small]{I};
+\draw[->] (0,-4.5) -- (0,4.5) node[above,font=\small]{Q};
+\foreach \x in {-3,-1,1,3}{\foreach \y in {-3,-1,1,3}{\fill[red!70!black] (\x,\y) circle (3pt);}}
+\draw[<->] (1,-3.6) -- (3,-3.6) node[midway,below,font=\scriptsize]{$d_{\min}=2$};
+\end{tikzpicture}
+\caption{16-QAM (levels $\pm1,\pm3$).}
+\end{subfigure}
+\caption{Two constellations as points in the complex plane. Each point is one $I+jQ$ pair; the receiver decides which point was sent.}
+\label{fig:cx-const}
+\end{figure}
+
+\begin{commonmistake}
+Treating $j$ as a quantity that can be ``ordered''. There is no meaning to $z_{1}>z_{2}$ for complex numbers, and $|z|^{2}\ne z^{2}$ in general: $|z|^{2}=zz^{*}\ge0$, whereas $z^{2}$ may be negative or complex (for $z=j$, $z^{2}=-1$ but $|z|^{2}=1$).
+\end{commonmistake}
+
+\begin{techstatus}
+Modern radios (Wi-Fi, 4G, 5G) use QPSK, 16-QAM, 64-QAM and denser constellations, switching between them as the channel quality changes. Volume~8 treats the cellular choices; later volumes treat the modulation mathematics in detail. This chapter only supplies the language.
+\end{techstatus}
+
+\section{A Short Computer Lab}
+\label{sec:cx-lab}
+
+\lstinputlisting[caption={Complex arithmetic, polar form, roots and constellations.},label={lst:cx-complex}]{code/ch08_complex.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+z1 + z2 = (4+2j)   z1 - z2 = (2+6j)
+z1 * z2 = (11-2j)  by hand: (3*1 - 4*(-2)) + j(3*(-2) + 4*1) = 11 -2
+z1 / z2 = (-1+2j)  check z2 * (z1/z2) = (3+4j)
+conjugate of z1: (3-4j)  z1 * conj =  (25+0j)  |z1|^2 = 25.0
+z1: r = 5.0000, theta = 53.13 deg;  z2: r = 2.2361, theta = -63.43 deg
+product: |z1 z2| = 11.1803 = r1 r2 = 11.1803;  angle -10.30 = -10.30 deg
+j * (1 + 0j) = 1j   j * j = (-1+0j)   -1 * z = rotation by 180 deg
+  j^1 = 1j
+  j^2 = (-1+0j)
+  j^3 = -1j
+  j^4 = (1+0j)
+(1+j)^8 = (16+0j), via polar: r^8 = 16.0, angle 8*45 = 360 deg
+4th roots of unity, all satisfy w^4 = 1: True
+8th roots of unity, all satisfy w^8 = 1: True
+4th roots: [(1+0j), 1j, (-1+0j), -1j]
+x^2 + 2x + 5 = 0 -> [(-1+2j), (-1-2j)]  residuals: [0.0, 0.0]
+QPSK points: [(0.7071+0.7071j), (0.7071-0.7071j), (-0.7071+0.7071j), (-0.7071-0.7071j)]
+QPSK: |z| all = [1.0, 1.0, 1.0, 1.0], minimum distance = 1.4142
+16-QAM: 16 points, average |z|^2 = 10.0, minimum distance = 2.0
+scaled to unit average energy: minimum distance = 0.6325
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item $j^{2}=-1$; $z=x+jy$ is a point in the complex plane; $z^{*}=x-jy$; $zz^{*}=|z|^{2}$.
+    \item Add parts separately; multiply by expanding; divide using the conjugate.
+    \item Polar form $z=r(\cos\theta+j\sin\theta)$: multiplication scales by $r_{1}r_{2}$ and rotates by $\theta_{1}+\theta_{2}$; multiplying by $j$ is a quarter-turn.
+    \item $z^{n}=r^{n}[\cos n\theta+j\sin n\theta]$; the $N$ roots of unity are equally spaced on the unit circle.
+    \item Every quadratic has solutions; negative discriminants give conjugate pairs $a\pm jb$.
+    \item A constellation is a set of $I+jQ$ points; denser constellations carry more bits but have a smaller minimum distance.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Compute $(2+3j)+(4-j)$ and $(2+3j)(4-j)$.
+
+\exercise[Warm-up] Compute $\dfrac{1+2j}{3-j}$ in the form $x+jy$.
+
+\exercise[Calculation] Write $-1+j$ in polar form.
+
+\exercise[Calculation] Multiply $2\angle30^{\circ}$ by $3\angle45^{\circ}$, where $r\angle\theta$ means $r(\cos\theta+j\sin\theta)$.
+
+\exercise[Calculation] Find $j^{27}$.
+
+\exercise[Calculation] Solve $x^{2}+4x+13=0$.
+
+\exercise[Calculation] Compute $(1-j)^{6}$ using de Moivre's rule, and check by multiplying $(1-j)^{2}$ three times.
+
+\exercise[Calculation] List the three cube roots of unity and show that they add to zero.
+
+\exercise[Concept] Show that for every complex $z$ the sum $z+z^{*}$ is real and equal to $2\operatorname{Re}(z)$, and that $z-z^{*}=2j\operatorname{Im}(z)$.
+
+\exercise[Lab] Verify with a short program that every point of the 16-QAM constellation, divided by $\sqrt{10}$, gives an average $|z|^{2}$ of $1$. Which points have the largest energy?
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{8.1:} Sum $6+2j$. Product $8-2j+12j-3j^{2}=8+10j+3=11+10j$.
+
+\textbf{8.2:} $\dfrac{(1+2j)(3+j)}{9+1}=\dfrac{3+j+6j+2j^{2}}{10}=\dfrac{1+7j}{10}=0.1+0.7j$.
+
+\textbf{8.3:} $r=\sqrt2=1.414$; $\theta=\operatorname{atan2}(1,-1)=135^{\circ}$.
+
+\textbf{8.4:} $6\angle75^{\circ}$, i.e.\ $6(\cos75^{\circ}+j\sin75^{\circ})=1.553+5.796j$.
+
+\textbf{8.5:} $27=4\cdot6+3$, so $j^{27}=j^{3}=-j$.
+
+\textbf{8.6:} $\Delta_{q}=16-52=-36$; $x=(-4\pm6j)/2=-2\pm3j$.
+
+\textbf{8.7:} $r=\sqrt2$, $\theta=-45^{\circ}$; $r^{6}=8$ and $6\theta=-270^{\circ}$, which equals $+90^{\circ}$; so $8j$. Check: $(1-j)^{2}=1-2j+j^{2}=-2j$; $(-2j)^{3}=-8j^{3}=-8(-j)=8j$. \emph{Agreed.}
+
+\textbf{8.8:} Angles $0^{\circ},120^{\circ},240^{\circ}$: $1,\ -\tfrac12+j\tfrac{\sqrt3}{2},\ -\tfrac12-j\tfrac{\sqrt3}{2}$. The real parts sum to $1-\tfrac12-\tfrac12=0$ and the imaginary parts cancel.
+
+\textbf{8.9:} $z+z^{*}=(x+jy)+(x-jy)=2x$ and $z-z^{*}=2jy$.
+
+\textbf{8.10:} The average is $10/10=1$; the largest energy ($18/10=1.8$) belongs to the four corner points $\pm3\pm3j$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Complex numbers are treated in \citet{kreyszig2011} and \citet{stroud2013}. Constellations and their error performance are developed in \citet{proakis2007} and \citet{haykin2001}. Chapter~9 links the polar form to the exponential function, which is where complex numbers become most useful.

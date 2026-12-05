@@ -1,0 +1,339 @@
+\chapter{Introduction to Calculus}
+\label{ch:intro-calculus}
+
+\begin{prerequisites}
+Chapters~\ref{ch:algebra-equations} (expanding brackets, sums), \ref{ch:functions-graphs} (functions and graphs) and~\ref{ch:trigonometry-angles} (sine, radians).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Distinguish average rate of change from instantaneous rate of change.
+    \item Explain the idea of a limit and compute simple limits.
+    \item Show that $\sin x/x\to1$ as $x\to0$ in radians, and explain why radians are required.
+    \item Explain accumulation as a sum of thin strips, and compute the area under $x^{2}$ as a limit of sums.
+    \item State, as a preview, that accumulation undoes rate of change.
+    \item Use rate and accumulation in a link, a capacitor and a tank.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Rates and Totals}
+\label{sec:ic-why}
+
+Two questions drive all of calculus. \emph{How fast is something changing at this instant?} A bit rate, a voltage slope, the rate at which a tank fills. \emph{How much has built up in total?} The bits delivered, the charge stored, the energy radiated. The first is answered by the \emph{derivative}, the second by the \emph{integral}. This chapter introduces both ideas through pictures and small calculations; Chapters~11 and~12 then give the working rules. Volume~3 uses the same ideas for signals.
+
+\begin{chemlens}
+A chemical engineer lives with rates and totals: a flow rate (litres per second) is a rate, the holdup in a tank is the accumulated total. The balance ``change in holdup $=$ in $-$ out'' is the whole of calculus in one sentence. \emph{Where the analogy fails:} tank levels are never negative, while a signal's rate or total may be.
+\end{chemlens}
+
+\section{Average and Instantaneous Rate of Change}
+\label{sec:ic-rate}
+
+\paragraph{Average rate.} For a function $f(x)$, the \emph{average rate of change} between $x$ and $x+h$ is the rise divided by the run, the slope of the straight line (the \emph{secant}) joining the two points on the graph:
+\begin{equation}
+  \frac{f(x+h)-f(x)}{h}.
+  \label{eq:ic-dq}
+\end{equation}
+This is called a \emph{difference quotient}.
+
+\paragraph{The problem.} The average rate over a stretch tells us nothing about a single instant. To speed up, we shrink the stretch. Take $f(x)=x^{2}$ at $x=3$. Expanding $(3+h)^{2}=9+6h+h^{2}$,
+\begin{equation}
+  \frac{(3+h)^{2}-3^{2}}{h}=\frac{6h+h^{2}}{h}=6+h\qquad(h\ne0).
+  \label{eq:ic-x2}
+\end{equation}
+As $h$ gets smaller, the value gets closer to $6$. The lab confirms:
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$h$ & $1$ & $0.1$ & $0.01$ & $0.001$ & $10^{-6}$\\
+\midrule
+quotient & $7.000000$ & $6.100000$ & $6.010000$ & $6.001000$ & $6.000001$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The secant slopes approach the slope $6$ of the \emph{tangent}, the line that just touches the curve at $x=3$ (\cref{fig:ic-secant}). This number is the \emph{instantaneous rate of change} of $x^{2}$ at $x=3$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=6.5cm,xlabel={$x$},ylabel={$f(x)=x^{2}$},xmin=1.5,xmax=4.5,ymin=0,ymax=20,
+  grid=both,legend pos=north west,legend style={font=\small}]
+\addplot[black,very thick,domain=1.5:4.5,samples=60] {x^2};
+\addlegendentry{$x^{2}$}
+\addplot[blue!70!black,thick,dashed,domain=2:4.3] {9+7*(x-3)};
+\addlegendentry{secant, $h=1$ (slope 7)}
+\addplot[red!70!black,thick,domain=2:4.3] {9+6*(x-3)};
+\addlegendentry{tangent (slope 6)}
+\addplot[only marks,mark=*,black] coordinates {(3,9)(4,16)};
+\end{axis}
+\end{tikzpicture}
+\caption{The secant through $x=3$ and $x=4$ has slope $7$. Shrinking the gap $h$ tilts the secant towards the tangent, whose slope is $6$.}
+\label{fig:ic-secant}
+\end{figure}
+
+\begin{definition}[Limit]
+The statement $\displaystyle\lim_{h\to0}g(h)=L$ means: the value $g(h)$ can be made as close to $L$ as we like by taking $h$ close enough to $0$ (without being $0$). In \cref{eq:ic-x2}, $\lim_{h\to0}(6+h)=6$.
+\end{definition}
+
+The limit exists even though the quotient itself is undefined at $h=0$ (it would be $0/0$); we cancel $h$ first, which is allowed for $h\ne0$. The same idea works at other points: at $x=2$ the quotient is $4+h$, with limit $4$; in general, at any $x$ it is $2x+h$, with limit $2x$. The slope of $x^{2}$ at $x$ is $2x$; Chapter~11 treats this systematically.
+
+\begin{sanitycheck}
+A second method for the slope $6$ at $x=3$: use the factorisation $x^{2}-9=(x-3)(x+3)$ (Chapter~\ref{ch:algebra-equations}). Then $\dfrac{x^{2}-9}{x-3}=x+3$ for $x\ne3$, which tends to $6$ as $x\to3$. \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{keyresult}
+\textbf{Instantaneous rate.} The rate of change of $f$ at $x$ is the limit of the difference quotient \cref{eq:ic-dq} as $h\to0$. For $f(x)=x^{2}$ it is $2x$ (for example $6$ at $x=3$).
+\end{keyresult}
+
+\section{An Important Limit: \texorpdfstring{$\sin x/x$}{sin x / x}}
+\label{sec:ic-sinc}
+
+\paragraph{The problem.} The quotient $\sin x/x$ is $0/0$ at $x=0$, yet it appears all over communications (it is the shape of the ideal pulse, Volume~3). We need to know what it approaches.
+
+\paragraph{Table.} With $x$ in radians the lab gives
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$x$ & $1$ & $0.5$ & $0.1$ & $0.01$ & $0.001$\\
+\midrule
+$\sin x/x$ & $0.84147098$ & $0.95885108$ & $0.99833417$ & $0.99998333$ & $0.99999983$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The values approach $1$.
+
+\paragraph{Derivation.} Take $0<x<\pi/2$ radians. In the unit circle of \cref{fig:ic-squeeze}, compare three areas: the small triangle $OAP$ with base $1$ and height $\sin x$, the circular sector $OAP$, and the larger triangle $OAT$ with base $1$ and height $\tan x$. Nesting gives
+\[
+  \tfrac12\sin x\;<\;\text{sector}\;<\;\tfrac12\tan x.
+\]
+A sector of angle $x$ in radians is the fraction $x/2\pi$ of the circle's area $\pi$, so it has area $\tfrac12x$. Therefore $\tfrac12\sin x<\tfrac12x<\tfrac12\tan x$, i.e.\ $\sin x<x<\dfrac{\sin x}{\cos x}$. Divide by $\sin x>0$:
+\[
+  1<\frac{x}{\sin x}<\frac1{\cos x}\ \Longrightarrow\ \cos x<\frac{\sin x}{x}<1.
+\]
+As $x\to0$, $\cos x\to1$, so $\sin x/x$ is squeezed between a quantity that tends to $1$ and the number $1$. Hence
+\begin{equation}
+  \lim_{x\to0}\frac{\sin x}{x}=1\qquad(x\text{ in radians}).
+  \label{eq:ic-sinc}
+\end{equation}
+For negative $x$ the quotient is the same because $\sin(-x)/(-x)=\sin x/x$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,scale=3]
+\draw[->] (-0.1,0) -- (1.35,0) node[right,font=\small]{};
+\draw[->] (0,-0.1) -- (0,1.3);
+\draw (0,0) circle (1);
+\def\a{40}
+\fill[blue!15] (0,0) -- (1,0) arc (0:\a:1) -- cycle;
+\draw[thick] (0,0) -- ({cos(\a)},{sin(\a)});
+\draw[thick] (0,0) -- (1,{tan(\a)});
+\draw[thick] (1,0) -- (1,{tan(\a)});
+\draw[thick,red!70!black] ({cos(\a)},0) -- ({cos(\a)},{sin(\a)});
+\node[font=\small] at (1.04,-0.08) {$A$};
+\node[font=\small] at ({cos(\a)-0.07},{sin(\a)+0.07}) {$P$};
+\node[font=\small] at (1.1,{tan(\a)}) {$T$};
+\node[font=\scriptsize,red!70!black] at ({cos(\a)+0.1},{sin(\a)/2}) {$\sin x$};
+\node[font=\scriptsize] at (1.12,{tan(\a)/2}) {$\tan x$};
+\draw (0.2,0) arc (0:\a:0.2); \node[font=\scriptsize] at (0.3,0.1) {$x$};
+\end{tikzpicture}
+\caption{Unit circle. For $0<x<\pi/2$: the area of triangle $OAP$ ($\tfrac12\sin x$) is less than the shaded sector ($\tfrac12x$), which is less than triangle $OAT$ ($\tfrac12\tan x$).}
+\label{fig:ic-squeeze}
+\end{figure}
+
+\begin{commonmistake}
+Using degrees. The sector area $\tfrac12x$ holds only when $x$ is in radians. If the angle is in degrees, $\sin x/x\to\pi/180$: the lab gives $0.017453$ for $x=0.001^{\circ}$. This is why calculus on sinusoids always uses radians (Chapter~\ref{ch:trigonometry-angles}).
+\end{commonmistake}
+
+\begin{sanitycheck}
+The table is consistent with the squeeze: for $x=0.5$, $\cos0.5=0.8776<0.9589<1$. \emph{Agreed.}
+\end{sanitycheck}
+
+\section{Accumulation: Totals from Rates}
+\label{sec:ic-accum}
+
+\paragraph{The problem.} If we know a rate at every instant, how much has built up? When the rate is constant it is rate $\times$ time. When the rate varies, we cut the time into many short strips in which the rate is nearly constant, and add the strips.
+
+\paragraph{Definition.} For a rate $f(x)\ge0$ on an interval $[a,b]$, cut the interval into $n$ strips of equal width $\Delta x=(b-a)/n$. The strip ending at $x_{k}=a+k\Delta x$ contributes $f(x_{k})\,\Delta x$ (a thin rectangle of that height), and the \emph{right-hand sum} is
+\begin{equation}
+  S_{n}=\sum_{k=1}^{n}f(x_{k})\,\Delta x.
+  \label{eq:ic-riemann}
+\end{equation}
+As $n\to\infty$ the strips become thinner and $S_{n}$ approaches the \emph{area under the graph}, called the \emph{integral} of $f$ from $a$ to $b$ and written $\displaystyle\int_{a}^{b}f(x)\,dx$. The symbol $\int$ is an elongated S for ``sum'' and $dx$ stands for the vanishing strip width.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[xscale=1.9,yscale=0.42]
+\draw[->] (-0.2,0) -- (3.4,0) node[right,font=\small]{$x$};
+\draw[->] (0,-0.5) -- (0,10.5) node[above,font=\small]{$x^{2}$};
+\foreach \k in {1,...,6}{
+  \draw[fill=blue!15] ({(\k-1)*0.5},0) rectangle ({\k*0.5},{(\k*0.5)*(\k*0.5)});
+}
+\draw[very thick,red!70!black,domain=0:3.1,samples=60,smooth] plot (\x,{\x*\x});
+\foreach \x in {0,1,2,3}{\draw (\x,0.15) -- (\x,-0.15) node[below,font=\scriptsize]{\x};}
+\end{tikzpicture}
+\caption{Six right-hand strips under $x^{2}$ on $[0,3]$ (so $\Delta x=0.5$). The strips overshoot the curve; more, thinner strips give a better estimate of the area.}
+\label{fig:ic-strips}
+\end{figure}
+
+\subsection{Worked case: the area under \texorpdfstring{$x^{2}$}{x squared} from \texorpdfstring{$0$}{0} to \texorpdfstring{$3$}{3}}
+We need $\sum k^{2}$. \emph{Derivation by telescoping.} Expand $(k+1)^{3}-k^{3}=3k^{2}+3k+1$ and add this for $k=1,\ldots,n$. The left side collapses, since each $(k+1)^{3}$ cancels the next $-k^{3}$, leaving $(n+1)^{3}-1$. Using $\sum k=\tfrac12n(n+1)$ (pair the first and last terms; each pair sums to $n+1$):
+\begin{align*}
+  (n+1)^{3}-1&=3\sum k^{2}+\tfrac32n(n+1)+n\\
+  3\sum k^{2}&=n^{3}+3n^{2}+2n-\tfrac32(n^{2}+n)=\tfrac12\bigl(2n^{3}+3n^{2}+n\bigr)=\tfrac12n(n+1)(2n+1),
+\end{align*}
+so
+\begin{equation}
+  \sum_{k=1}^{n}k^{2}=\frac{n(n+1)(2n+1)}{6}.
+  \label{eq:ic-sumsq}
+\end{equation}
+Check with $n=10$: $385$ both from adding the squares and from the formula (lab).
+
+Now apply it. Here $\Delta x=3/n$, $x_{k}=3k/n$, and
+\begin{align}
+  S_{n}&=\sum_{k=1}^{n}\Bigl(\frac{3k}{n}\Bigr)^{2}\frac3n=\frac{27}{n^{3}}\sum_{k=1}^{n}k^{2}&&\text{(constants out of the sum)}\nonumber\\
+  &=\frac{27}{n^{3}}\cdot\frac{n(n+1)(2n+1)}{6}&&\text{(by \cref{eq:ic-sumsq})}\nonumber\\
+  &=\frac{9}{2}\cdot\frac{(n+1)(2n+1)}{n^{2}}=9\Bigl(1+\frac1n\Bigr)\Bigl(1+\frac1{2n}\Bigr).
+  \label{eq:ic-sn}
+\end{align}
+As $n\to\infty$, $1/n\to0$ and $S_{n}\to9$. The lab gives
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$n$ & $3$ & $30$ & $300$ & $3000$\\
+\midrule
+$S_{n}$ & $14.000000$ & $9.455000$ & $9.045050$ & $9.004501$\\
+\bottomrule
+\end{tabular}
+\end{center}
+matching \cref{eq:ic-sn} to all digits and heading for $9$. So $\int_{0}^{3}x^{2}\,dx=9$.
+
+\begin{sanitycheck}
+A second view: the area under $x^{2}$ from $0$ to $x$ is claimed to be $A(x)=x^{3}/3$; at $x=3$ this is $27/3=9$. \emph{Agreed.} And the slope of $A$ is the height of the curve: the lab finds slope $1.0000,\,4.0000,\,9.0000$ of $A$ at $x=1,2,3$, equal to $x^{2}$ there.
+\end{sanitycheck}
+
+\paragraph{A preview: accumulation undoes rate.} The last check shows something general: the slope of the accumulated area is the original rate. \emph{Rate} and \emph{accumulation} are opposite operations, like multiplication and division. This is the \emph{fundamental theorem of calculus}, proved properly in Chapter~12; it lets us compute areas without taking limits of sums.
+
+\begin{keyresult}
+\textbf{Accumulation.} $\int_{a}^{b}f(x)\,dx$ is the limit of $\sum f(x_{k})\Delta x$ as the strips become infinitely thin. $\sum_{k=1}^{n}k^{2}=n(n+1)(2n+1)/6$, and the area under $x^{2}$ on $[0,3]$ is $9$. Rate and accumulation undo each other.
+\end{keyresult}
+
+\section{Communication and Chemical Uses}
+\label{sec:ic-uses}
+
+\subsection{Bits delivered by a variable-rate link}
+Suppose a link's rate ramps up from $0$ to $100\ \mathrm{Mbit/s}$ in $10\ \mathrm{s}$ (a rate of $10t$) and then stays at $100\ \mathrm{Mbit/s}$ until $t=30\ \mathrm{s}$. The bits delivered are the area under the rate graph, a triangle plus a rectangle (\cref{fig:ic-link}):
+\[
+  \tfrac12\times10\times100+20\times100=500+2000=2500\ \text{Mbit}.
+\]
+The lab adds $30\,000$ thin strips and obtains $2500.00\ \mathrm{Mbit}$, the same. The average rate is total over time: $2500/30=83.33\ \mathrm{Mbit/s}$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.5cm,xlabel={time $t$ (s)},ylabel={rate (Mbit/s)},xmin=0,xmax=32,ymin=0,ymax=120,
+  xtick={0,10,20,30},ytick={0,50,100},grid=both]
+\addplot[fill=blue!15,draw=blue!70!black,very thick] coordinates {(0,0)(10,100)(30,100)(30,0)} \closedcycle;
+\node at (axis cs:20,50) {area $=2500$ Mbit};
+\end{axis}
+\end{tikzpicture}
+\caption{A link rate ramping up and then holding. The area under the curve is the total number of bits delivered.}
+\label{fig:ic-link}
+\end{figure}
+
+\subsection{Charge from current}
+An electric current is the rate of flow of charge, so charge delivered is the area under the current-time graph. A steady $2\ \mathrm{mA}$ for $0.5\ \mathrm{s}$ delivers $2\times10^{-3}\times0.5=1.000\ \mathrm{mC}$; the lab sums $1000$ strips and gets $1.000\ \mathrm{mC}$, too. Capacitors (Chapter~13) store exactly this accumulated charge.
+
+\subsection{Tank holdup}
+For a tank with inflow $F_{\text{in}}$ and outflow $F_{\text{out}}$ (litres per second), the holdup changes at the rate $F_{\text{in}}-F_{\text{out}}$, so the change in holdup over a time interval is the \emph{area} under $F_{\text{in}}-F_{\text{out}}$ against time.
+
+\section{A Short Computer Lab}
+\label{sec:ic-lab}
+
+\lstinputlisting[caption={Difference quotients, limits and sums of strips.},label={lst:ic-calculus}]{code/ch10_calculus.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+h        (f(3+h) - f(3)) / h
+1        7.000000
+0.1      6.100000
+0.01     6.010000
+0.001    6.001000
+1e-06    6.000001
+x = 1      sin(x)/x = 0.84147098
+x = 0.5    sin(x)/x = 0.95885108
+x = 0.1    sin(x)/x = 0.99833417
+x = 0.01   sin(x)/x = 0.99998333
+x = 0.001  sin(x)/x = 0.99999983
+if the angle were in degrees: sin(0.001 deg)/0.001 = 0.017453
+sum k^2 = 385  n(n+1)(2n+1)/6 = 385
+n =     3  right-hand sum = 14.000000  formula = 14.000000
+n =    30  right-hand sum = 9.455000  formula = 9.455000
+n =   300  right-hand sum = 9.045050  formula = 9.045050
+n =  3000  right-hand sum = 9.004501  formula = 9.004501
+x = 1.0: A(x) = 0.3333, slope of A = 1.0000, x^2 = 1.0000
+x = 2.0: A(x) = 2.6667, slope of A = 4.0000, x^2 = 4.0000
+x = 3.0: A(x) = 9.0000, slope of A = 9.0000, x^2 = 9.0000
+bits delivered in 30 s = 2500.00 Mbit; geometry: 2500 Mbit; average rate = 83.33 Mbit/s
+2 mA for 0.5 s delivers 1.000 mC; Q = I t = 1.000 mC
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item The average rate is a difference quotient; the instantaneous rate is its limit as $h\to0$ (for $x^{2}$ at $x$: $2x$).
+    \item $\lim_{x\to0}\sin x/x=1$ for $x$ in radians (squeeze between $\cos x$ and $1$); in degrees the limit is $\pi/180$.
+    \item An accumulated total is a limit of sums of thin strips, the integral $\int f\,dx$.
+    \item $\sum k^{2}=n(n+1)(2n+1)/6$; the area under $x^{2}$ on $[0,3]$ is $9$.
+    \item Rate and accumulation undo each other (fundamental theorem, Chapter~12).
+    \item Bits delivered, charge stored and tank holdup are all areas under a rate graph.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Find the average rate of change of $f(x)=x^{2}$ from $x=2$ to $x=5$.
+
+\exercise[Warm-up] Compute the difference quotient of $x^{2}$ at $x=2$, simplify it, and give its limit as $h\to0$.
+
+\exercise[Calculation] Find $\displaystyle\lim_{x\to3}\frac{x^{2}-9}{x-3}$.
+
+\exercise[Calculation] A link sends at $5\ \mathrm{Mbit/s}$ for $8\ \mathrm{s}$ and then stops. How many bits are delivered?
+
+\exercise[Calculation] Evaluate $\sum_{k=1}^{6}k^{2}$ directly and with \cref{eq:ic-sumsq}.
+
+\exercise[Calculation] Find the right-hand sum for the area under $x^{2}$ on $[0,2]$ with $n=4$ strips, and compare it with the exact area $8/3$.
+
+\exercise[Calculation] A current grows linearly from $0$ to $4\ \mathrm{mA}$ in $2\ \mathrm{s}$. What charge is delivered?
+
+\exercise[Concept] Explain why $\sin x/x\to\pi/180$ when $x$ is measured in degrees.
+
+\exercise[Concept] A tank initially holds $10\ \mathrm{L}$. For $20\ \mathrm{s}$ the inflow is $3\ \mathrm{L/s}$ and the outflow $1\ \mathrm{L/s}$. What is the holdup afterwards?
+
+\exercise[Lab] For the link of this chapter, compute the bits delivered in the first $10\ \mathrm{s}$ and the average rate over that interval.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{10.1:} $(25-4)/(5-2)=7$.
+
+\textbf{10.2:} $\dfrac{(2+h)^{2}-4}{h}=\dfrac{4h+h^{2}}{h}=4+h\to4$.
+
+\textbf{10.3:} $\dfrac{x^{2}-9}{x-3}=x+3\to6$.
+
+\textbf{10.4:} $5\times8=40\ \mathrm{Mbit}$.
+
+\textbf{10.5:} $1+4+9+16+25+36=91$; formula: $6\cdot7\cdot13/6=91$. \emph{Agreed.}
+
+\textbf{10.6:} $\Delta x=0.5$ and heights $0.25,1,2.25,4$ sum to $7.5$; so $S_{4}=0.5\times7.5=3.75$. Formula check: $\frac{8}{64}\cdot30=3.75$ (with $\sum k^{2}=30$ for $n=4$). Exact $2.667$; the overshoot is expected for right-hand strips under an increasing curve.
+
+\textbf{10.7:} Triangle: $\tfrac12\times2\times4=4\ \mathrm{mC}$.
+
+\textbf{10.8:} An angle of $x$ degrees is $x\pi/180$ radians, so $\sin(x^{\circ})\approx x\pi/180$ for small $x$, and the ratio tends to $\pi/180=0.017453$, which matches the lab.
+
+\textbf{10.9:} The net rate is $2\ \mathrm{L/s}$; over $20\ \mathrm{s}$ this adds $40\ \mathrm{L}$; holdup $=50\ \mathrm{L}$.
+
+\textbf{10.10:} Triangle area $\tfrac12\times10\times100=500\ \mathrm{Mbit}$; average rate $500/10=50\ \mathrm{Mbit/s}$ (half the final rate, as for any straight ramp from zero).
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Rates, limits and areas are introduced in \citet{stroud2013} and developed in \citet{kreyszig2011}. Chapters~11 and~12 give the rules for derivatives and integrals, and Chapter~13 uses them for differential equations.

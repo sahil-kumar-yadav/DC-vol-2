@@ -14,11 +14,11 @@ Writing batches: 1-5, 6-10, 11-15, 16-20, 21-26.
 | 3 | Algebra and Equations | Draft |
 | 4 | Functions, Graphs and Coordinate Systems | Draft |
 | 5 | Exponents, Logarithms and Decibels | Draft |
-| 6 | Trigonometry and Angles | Planned |
-| 7 | Vectors and Coordinate Systems | Planned |
-| 8 | Complex Numbers | Planned |
-| 9 | Complex Exponentials and Euler's Formula | Planned |
-| 10 | Introduction to Calculus | Planned |
+| 6 | Trigonometry and Angles | Draft |
+| 7 | Vectors and Coordinate Systems | Draft |
+| 8 | Complex Numbers | Draft |
+| 9 | Complex Exponentials and Euler's Formula | Draft |
+| 10 | Introduction to Calculus | Draft |
 | 11 | Differentiation and Its Applications | Planned |
 | 12 | Integration and Its Applications | Planned |
 | 13 | Differential Equations | Planned |

@@ -6,11 +6,12 @@ A symbol keeps one meaning throughout the book. The macros are defined in
 the shared preamble file; new symbols are added there and in this table
 when they first appear. ``Vol.\,1, Ch.\,3'' means Volume~1, Chapter~3.
 
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.5\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
 \toprule
 Symbol & Meaning & First used \\
 \midrule
+\endhead
 $X, Y$ & random variables (message source, received observation) & Vol.\,1, Ch.\,3 \\
 $x_i$ & the $i$-th possible outcome (symbol) of $X$ & Vol.\,1, Ch.\,3 \\
 $p, p_i$ & probability of an outcome, $\Prob(X=x_i)$ & Vol.\,1, Ch.\,3 \\
@@ -44,6 +45,17 @@ $e,\ \exp(x)$ & base of natural logarithms, $2.71828\ldots$; $\exp(x)=e^{x}$ & V
 $\log_{10}$ & common logarithm (used for decibels) & Vol.\,2, Ch.\,5 \\
 $G_{\mathrm{dB}},\ P_{\mathrm{dBm}}$ & gain in decibels; power in dBm & Vol.\,2, Ch.\,5 \\
 $k_{\mathrm{B}}$ & Boltzmann's constant, $1.380649\times 10^{-23}$ J/K & Vol.\,2, Ch.\,5 \\
+$\mathbf{a},\ |\mathbf{a}|,\ \hat{\mathbf{u}}$ & vector (bold), its magnitude, a unit vector & Vol.\,2, Ch.\,7 \\
+$\mathbf{a}\cdot\mathbf{b},\ \mathbf{a}\times\mathbf{b}$ & dot product (a number), cross product (a vector) & Vol.\,2, Ch.\,7 \\
+$d_{H}$ & Hamming distance, number of positions where two patterns differ & Vol.\,2, Ch.\,7 \\
+$r,\theta$ & polar coordinates; $(R,\theta,\phi)$ spherical with $\theta$ from the $z$ axis & Vol.\,2, Ch.\,7 \\
+$\operatorname{atan2}(y,x)$ & angle of the point $(x,y)$ in the correct quadrant & Vol.\,2, Ch.\,6 \\
+$j$ & imaginary unit, $j^{2}=-1$ & Vol.\,2, Ch.\,8 \\
+$z^{*},\ |z|,\ \arg z$ & complex conjugate, magnitude, angle (phase) & Vol.\,2, Ch.\,8 \\
+$\operatorname{Re},\ \operatorname{Im}$ & real and imaginary part of a complex number & Vol.\,2, Ch.\,8 \\
+$e^{j\theta}$ & Euler's formula, $\cos\theta+j\sin\theta$; $P=Ae^{j\varphi}$ is a phasor & Vol.\,2, Ch.\,9 \\
+$\displaystyle\lim_{h\to0}$ & limit as $h$ approaches zero & Vol.\,2, Ch.\,10 \\
+$\displaystyle\int_{a}^{b}f(x)\,dx$ & integral: area under $f$ from $a$ to $b$ & Vol.\,2, Ch.\,10 \\
 \bottomrule
-\end{tabularx}
-\end{center}
+\end{longtable}
+\endgroup

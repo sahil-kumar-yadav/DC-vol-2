@@ -1,0 +1,460 @@
+\chapter{Trigonometry and Angles}
+\label{ch:trigonometry-angles}
+
+\begin{prerequisites}
+Chapters~\ref{ch:algebra-equations}--\ref{ch:functions-graphs} (expanding $(a+b)^{2}$, graphs, shifting a graph, even and odd functions, the distance formula and Pythagoras' theorem).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Measure angles in degrees and in radians, and convert between them.
+    \item Define sine, cosine and tangent from a right triangle and from the unit circle, and state their values at the special angles.
+    \item Derive and use $\sin^{2}\theta+\cos^{2}\theta=1$ and the angle-addition identities.
+    \item Describe a sinusoid $A\cos(2\pi ft+\varphi)$ by its amplitude, frequency, period and phase, and relate a time delay to a phase shift.
+    \item Write a sinusoid in in-phase and quadrature (I/Q) form, and explain how multiplying two sinusoids creates sum and difference frequencies.
+    \item Use the inverse functions $\arctan$ and $\operatorname{atan2}$ correctly.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: The Shape of a Carrier}
+\label{sec:tr-why}
+
+In Volume~1 every radio, Wi-Fi and fibre signal was a carrier of the form $A\cos(2\pi f t+\varphi)$, and communication meant changing $A$, $f$ or $\varphi$. We never said what ``$\cos$'' of such a quantity means, why $2\pi$ appears, or why a delay of a fraction of a nanosecond
+can change a signal from strong to weak. Trigonometry is the mathematics of angles and of the smooth wave shape that angles generate. Chapters~8 and~9 then combine it with complex numbers to give the compact language every later volume uses.
+
+\section{Angles: Degrees and Radians}
+\label{sec:tr-angles}
+
+\paragraph{The problem it solves.} Communication engineers describe phase, direction and rotation. We need a precise unit for angle, and one that makes formulas simple.
+
+\begin{definition}[Angle, degree, radian]
+An \emph{angle} measures the amount of turn between two lines that meet at a point. In \emph{degrees}, one full turn is $360^{\circ}$. In \emph{radians}, the angle $\theta$ at the centre of a circle of radius $r$ is
+\begin{equation}
+  \theta=\frac{s}{r},
+  \label{eq:tr-radian}
+\end{equation}
+where $s$ is the length of the arc cut off by the angle. Both $s$ and $r$ are lengths, so a radian is a pure number.
+\end{definition}
+
+\paragraph{Conversion, derived.} A full turn cuts off the whole circumference $s=2\pi r$, so by \cref{eq:tr-radian} a full turn is $\theta=2\pi r/r=2\pi$ radians. Therefore $360^{\circ}=2\pi\ \mathrm{rad}$, and
+\begin{equation}
+  \theta_{\mathrm{rad}}=\theta_{\deg}\times\frac{\pi}{180},\qquad
+  \theta_{\deg}=\theta_{\mathrm{rad}}\times\frac{180}{\pi}.
+  \label{eq:tr-convert}
+\end{equation}
+One radian is $180/\pi=57.296^{\circ}$. The lab prints $30^{\circ}=0.5236\ \mathrm{rad}=\pi/6$, $45^{\circ}=\pi/4$, $60^{\circ}=\pi/3$, $90^{\circ}=\pi/2$, $180^{\circ}=\pi$ and $360^{\circ}=2\pi$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.1]
+\draw[thick] (0,0) circle (2);
+\draw[thick] (0,0) -- (2,0) node[midway,below,font=\small]{$r$};
+\draw[thick] (0,0) -- (50:2) node[midway,above left,font=\small]{$r$};
+\draw[very thick,red!70!black] (0:2) arc (0:50:2);
+\node[font=\small,red!70!black] at (25:2.4) {arc $s$};
+\draw[->] (0.6,0) arc (0:50:0.6);
+\node[font=\small] at (25:0.9) {$\theta$};
+\node[font=\small] at (4.3,0.4) {$\theta = s/r$};
+\node[font=\small,align=left] at (4.6,-0.4) {one radian: $s=r$};
+\end{tikzpicture}
+\caption{The radian: the angle $\theta$ is the arc length $s$ divided by the radius $r$. When $s=r$ the angle is one radian.}
+\label{fig:tr-radian}
+\end{figure}
+
+\begin{keyidea}
+\textbf{Radians are the natural unit.} With $\theta$ in radians the arc length is simply $s=r\theta$, and the calculus of Chapters~10--11 gives clean formulas such as $\frac{\mathrm{d}}{\mathrm{d}\theta}\sin\theta=\cos\theta$. With degrees, an awkward factor $\pi/180$ appears in every result.
+Unless a unit is written, \emph{an angle in this volume is in radians}.
+\end{keyidea}
+
+\begin{sanitycheck}
+A quarter turn is $90^{\circ}$; its arc is a quarter of the circumference, $s=\frac14\cdot 2\pi r=\frac{\pi}{2}r$, so $\theta=\frac\pi2=1.5708$. \emph{Agreed} with \cref{eq:tr-convert}: $90\times\pi/180=1.5708$.
+\end{sanitycheck}
+
+\section{Sine, Cosine and Tangent from a Right Triangle}
+\label{sec:tr-ratios}
+
+\paragraph{The problem it solves.} Given a direction and a length, how far along and how far up have we moved? Given two distances, what is the direction?
+
+\begin{definition}[Sine, cosine, tangent]
+In a right triangle with an acute angle $\theta$, call the side opposite $\theta$ the \emph{opposite}, the side next to $\theta$ (other than the longest) the \emph{adjacent}, and the longest side the \emph{hypotenuse}. Then
+\begin{equation}
+  \sin\theta=\frac{\text{opposite}}{\text{hypotenuse}},\qquad
+  \cos\theta=\frac{\text{adjacent}}{\text{hypotenuse}},\qquad
+  \tan\theta=\frac{\text{opposite}}{\text{adjacent}}.
+  \label{eq:tr-ratios}
+\end{equation}
+\end{definition}
+
+These ratios depend only on $\theta$, not on the size of the triangle, because triangles with the same angles are scaled copies of each other and each ratio compares two sides that scale equally.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\draw[thick,fill=blue!6] (0,0) -- (4,0) -- (4,2.6) -- cycle;
+\draw (3.7,0) -- (3.7,0.3) -- (4,0.3);
+\node[font=\small,below] at (2,0) {adjacent};
+\node[font=\small,right] at (4,1.3) {opposite};
+\node[font=\small,above left,rotate=33] at (2,1.4) {hypotenuse};
+\draw[->] (0.8,0) arc (0:33:0.8);
+\node[font=\small] at (1.1,0.28) {$\theta$};
+\end{tikzpicture}
+\caption{The sides of a right triangle relative to the angle $\theta$. The ratios in \cref{eq:tr-ratios} depend only on $\theta$.}
+\label{fig:tr-triangle}
+\end{figure}
+
+\paragraph{Two consequences, derived.} Dividing $\sin\theta$ by $\cos\theta$, the hypotenuse cancels:
+\[
+  \frac{\sin\theta}{\cos\theta}=\frac{\text{opp}/\text{hyp}}{\text{adj}/\text{hyp}}=\frac{\text{opp}}{\text{adj}}=\tan\theta .
+\]
+Pythagoras (Chapter~\ref{ch:functions-graphs}) says $\text{opp}^{2}+\text{adj}^{2}=\text{hyp}^{2}$. Divide every term by $\text{hyp}^{2}$:
+\begin{equation}
+  \sin^{2}\theta+\cos^{2}\theta=1.
+  \label{eq:tr-pyth}
+\end{equation}
+Here $\sin^{2}\theta$ means $(\sin\theta)^{2}$.
+
+\subsection{The special angles}
+Two triangles give exact values. A right triangle with equal acute angles of $45^{\circ}$ has equal legs, say $1$ and $1$, so the hypotenuse is $\sqrt{1+1}=\sqrt2$. Hence $\sin45^{\circ}=\cos45^{\circ}=1/\sqrt2=0.7071$ and $\tan45^{\circ}=1$.
+Cut an equilateral triangle of side $2$ in half: the result has angles $30^{\circ}$, $60^{\circ}$, $90^{\circ}$, hypotenuse $2$, the short leg $1$ and the other leg $\sqrt{4-1}=\sqrt3$. So
+\begin{align*}
+  \sin30^{\circ}&=\tfrac12,\quad \cos30^{\circ}=\tfrac{\sqrt3}{2}=0.8660,\quad \tan30^{\circ}=\tfrac1{\sqrt3}=0.5774,\\
+  \sin60^{\circ}&=\tfrac{\sqrt3}{2},\quad\cos60^{\circ}=\tfrac12 .
+\end{align*}
+The lab table reproduces these, with $\sin0^{\circ}=0$, $\cos0^{\circ}=1$, $\sin90^{\circ}=1$, $\cos90^{\circ}=0$ (and $\tan90^{\circ}$ undefined, printed as \texttt{inf}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.15]
+\draw[thick,fill=blue!6] (0,0) -- (1.5,0) -- (1.5,1.5) -- cycle;
+\node[font=\small,below] at (0.75,0) {$1$}; \node[font=\small,right] at (1.5,0.75) {$1$};
+\node[font=\small,above left] at (0.75,0.75) {$\sqrt2$};
+\node[font=\small] at (0.45,0.17) {$45^{\circ}$};
+\draw[thick,fill=blue!6] (5,0) -- (5+2.6,0) -- (5+2.6,1.5) -- cycle;
+\node[font=\small,below] at (6.3,0) {$\sqrt3$}; \node[font=\small,right] at (7.6,0.75) {$1$};
+\node[font=\small,above left] at (6.3,0.75) {$2$};
+\node[font=\small] at (5.95,0.2) {$30^{\circ}$}; \node[font=\small] at (7.2,1.15) {$60^{\circ}$};
+\end{tikzpicture}
+\caption{The two special triangles: the half-square ($45^{\circ}$) and the half equilateral triangle ($30^{\circ}$ and $60^{\circ}$).}
+\label{fig:tr-special}
+\end{figure}
+
+\begin{sanitycheck}
+Check \cref{eq:tr-pyth} at $30^{\circ}$: $(\tfrac12)^{2}+(\tfrac{\sqrt3}{2})^{2}=\tfrac14+\tfrac34=1$. At $45^{\circ}$: $\tfrac12+\tfrac12=1$. Both agree. The lab checks the identity at $49$ angles from $-360^{\circ}$ to $360^{\circ}$; the largest error is $3.3\times10^{-16}$, which is rounding in the computer's arithmetic.
+\end{sanitycheck}
+
+\begin{workedexample}[A slanted cable]
+A cable of length $10\ \mathrm{m}$ is stretched at $30^{\circ}$ above the horizontal. The height is $10\sin30^{\circ}=5\ \mathrm{m}$ and the horizontal span is $10\cos30^{\circ}=8.660\ \mathrm{m}$. Check: $5^{2}+8.660^{2}=25+75=100=10^{2}$.
+\end{workedexample}
+
+\section{The Unit Circle and Any Angle}
+\label{sec:tr-circle}
+
+\paragraph{The problem it solves.} A right triangle only has angles between $0$ and $\pi/2$. A carrier phase can be any angle, and keeps turning as time passes. We need $\sin$ and $\cos$ for every angle, including negative ones.
+
+\begin{definition}[Unit circle definition]
+The \emph{unit circle} is the circle of radius $1$ centred at the origin. For any angle $\theta$, measured anticlockwise from the positive $x$-axis, let $P$ be the point on the circle at that angle. Then
+\begin{equation}
+  P=(\cos\theta,\ \sin\theta).
+  \label{eq:tr-unit}
+\end{equation}
+So $\cos\theta$ is the horizontal coordinate of $P$ and $\sin\theta$ the vertical one. Negative angles are measured clockwise.
+\end{definition}
+
+For an acute angle this agrees with \cref{eq:tr-ratios}: the radius is the hypotenuse of length $1$, so the adjacent side is $\cos\theta$ and the opposite side is $\sin\theta$. For other angles it is the \emph{definition}. Because $P$ lies on the unit circle, \cref{eq:tr-pyth} holds for every angle (it is Pythagoras for $\cos^{2}+\sin^{2}$).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=2.2]
+\draw[->] (-1.3,0) -- (1.4,0) node[right,font=\small]{$x$};
+\draw[->] (0,-1.3) -- (0,1.4) node[above,font=\small]{$y$};
+\draw[thick] (0,0) circle (1);
+\draw[thick,blue!70!black] (0,0) -- (125:1) coordinate (P);
+\fill (P) circle (0.025) node[above left,font=\small]{$P=(\cos\theta,\sin\theta)$};
+\draw[dashed] (P) -- ({cos(125)},0);
+\draw[dashed] (P) -- (0,{sin(125)});
+\draw[->] (0.28,0) arc (0:125:0.28); \node[font=\small] at (65:0.42) {$\theta$};
+\node[font=\scriptsize,below] at ({cos(125)},0) {$\cos\theta<0$};
+\node[font=\scriptsize,right] at (0.02,0.82) {$\sin\theta>0$};
+\node[font=\scriptsize] at (0.62,0.62) {I}; \node[font=\scriptsize] at (-0.62,0.28) {II};
+\node[font=\scriptsize] at (-0.62,-0.62) {III}; \node[font=\scriptsize] at (0.62,-0.62) {IV};
+\end{tikzpicture}
+\caption{The unit circle. The point at angle $\theta$ has coordinates $(\cos\theta,\sin\theta)$. Here $\theta=125^{\circ}$ is in quadrant II, where cosine is negative and sine is positive.}
+\label{fig:tr-circle}
+\end{figure}
+
+\paragraph{Symmetries, read from the circle.} (i)~Going once round the circle returns to the same point, so $\sin(\theta+2\pi)=\sin\theta$ and $\cos(\theta+2\pi)=\cos\theta$: both functions are \emph{periodic} with period $2\pi$.
+(ii)~Reflecting the point in the $x$-axis changes $\theta$ to $-\theta$, keeps the horizontal coordinate and flips the vertical one: $\cos(-\theta)=\cos\theta$ (even) and $\sin(-\theta)=-\sin\theta$ (odd), as promised in Chapter~\ref{ch:functions-graphs}.
+(iii)~The angles $\theta$ and $\frac\pi2-\theta$ are mirror images in the line $y=x$, which swaps the coordinates: $\cos\!\left(\tfrac\pi2-\theta\right)=\sin\theta$.
+
+\paragraph{Signs by quadrant.} Quadrant I: $\cos>0$, $\sin>0$. II: $\cos<0$, $\sin>0$. III: both negative. IV: $\cos>0$, $\sin<0$.
+
+\subsection{The graphs}
+Plotting the height and the width of $P$ against $\theta$ gives the two waves of \cref{fig:tr-waves}. Cosine starts at $1$, sine at $0$; both oscillate between $-1$ and $1$; and the sine wave is the cosine wave shifted right by $\pi/2$, which is (iii) in the language of Chapter~\ref{ch:functions-graphs}: $\sin\theta=\cos(\theta-\tfrac\pi2)$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth,height=5.6cm,xmin=-0.3,xmax=6.6,ymin=-1.4,ymax=1.5,axis lines=middle,xlabel={$\theta$ (rad)},
+  xlabel style={at={(ticklabel* cs:1)},anchor=north west},grid=both,grid style={gray!20},
+  xtick={1.5708,3.1416,4.7124,6.2832},xticklabels={$\frac\pi2$,$\pi$,$\frac{3\pi}2$,$2\pi$},ytick={-1,1},
+  legend style={at={(0.5,1.28)},anchor=south,legend columns=2,font=\scriptsize}]
+\addplot[blue!70!black,thick,domain=0:6.4,samples=100] {cos(deg(x))};
+\addplot[red!70!black,thick,domain=0:6.4,samples=100] {sin(deg(x))};
+\legend{$\cos\theta$,$\sin\theta$}
+\end{axis}
+\end{tikzpicture}
+\caption{Cosine and sine. Both repeat every $2\pi$; sine is cosine shifted right by $\pi/2$.}
+\label{fig:tr-waves}
+\end{figure}
+
+\section{Sinusoids: Amplitude, Frequency, Phase and Delay}
+\label{sec:tr-sinusoid}
+
+\paragraph{The problem it solves.} The carrier of Volume~1 is a function of time, $A\cos(2\pi ft+\varphi)$. We now read its parameters off, and answer: how does a time delay change it?
+
+\begin{definition}[Sinusoid and its parameters]
+A \emph{sinusoid} is a signal of the form
+\begin{equation}
+  x(t)=A\cos(2\pi f t+\varphi)=A\cos(\omega t+\varphi),\qquad \omega=2\pi f.
+  \label{eq:tr-sinusoid}
+\end{equation}
+$A\ge0$ is the \emph{amplitude} (its largest value); $f$ is the \emph{frequency} in hertz (cycles per second); $\omega$ is the \emph{angular frequency} in radians per second; $\varphi$ is the \emph{phase} in radians; and $T$ is the \emph{period}, the time of one cycle.
+\end{definition}
+
+\paragraph{Period, derived.} The cosine repeats when its argument has increased by $2\pi$. The argument $\omega t+\varphi$ increases by $\omega T$ in one period, so $\omega T=2\pi$, giving
+\begin{equation}
+  T=\frac{2\pi}{\omega}=\frac1f .
+  \label{eq:tr-period}
+\end{equation}
+At $t=0$ the value is $x(0)=A\cos\varphi$, so the phase sets where in its cycle the signal starts. A positive $\varphi$ means the wave is \emph{ahead}: it reaches its peak earlier.
+
+\begin{workedexample}[Reading a sinusoid]
+Let $x(t)=2\cos(2\pi\cdot1000\,t+\pi/3)$. Then $A=2$, $f=1000\ \mathrm{Hz}$, $T=1\ \mathrm{ms}$, $\omega=6283.19\ \mathrm{rad/s}$, $\varphi=\pi/3$. Samples at $t=0,\ T/4,\ T/2,\ 3T/4,\ T$ (lab output):
+\begin{equation*}
+  1.0000,\ \ -1.7321,\ \ -1.0000,\ \ 1.7321,\ \ 1.0000.
+\end{equation*}
+Check the first: $2\cos(\pi/3)=2\times\frac12=1$. Check the second: $2\cos(\frac\pi2+\frac\pi3)=-2\sin\frac\pi3=-1.7321$. The value at $t=T$ equals the value at $t=0$, as periodicity requires.
+\end{workedexample}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\textwidth,height=5.6cm,xmin=-0.3,xmax=2.3,ymin=-2.6,ymax=2.9,axis lines=middle,xlabel={$t$ (ms)},ylabel={$x(t)$},
+  xlabel style={at={(ticklabel* cs:1)},anchor=north west},ylabel style={at={(ticklabel* cs:1)},anchor=south west},grid=both,grid style={gray!20},
+  xtick={0,0.5,1,1.5,2},ytick={-2,-1,0,1,2}]
+\addplot[blue!70!black,thick,domain=-0.2:2.2,samples=120] {2*cos(deg(2*pi*x+pi/3))};
+\addplot[only marks,mark=*,mark size=2pt,red!70!black] coordinates {(0,1) (0.25,-1.7321) (0.5,-1) (0.75,1.7321) (1,1)};
+\draw[<->,gray] (axis cs:-0.1667,2.45) -- (axis cs:0.8333,2.45) node[midway,above,font=\scriptsize]{period $T=1$ ms};
+\draw[dashed,gray] (axis cs:-0.1667,2.45) -- (axis cs:-0.1667,2);
+\draw[dashed,gray] (axis cs:0.8333,2.45) -- (axis cs:0.8333,2);
+\end{axis}
+\end{tikzpicture}
+\caption{The sinusoid $2\cos(2\pi\cdot1000\,t+\pi/3)$. The dots are the lab samples at quarter periods. The peaks occur at $t=-\varphi/\omega=-T/6=-0.167$ ms and one period later at $0.833$ ms; the peak nearest $t=0$ lies before $t=0$, so the wave is ahead of an unshifted cosine.}
+\label{fig:tr-sinusoid}
+\end{figure}
+
+\subsection{A delay is a phase shift}
+Delaying a signal by $\tau$ replaces $t$ by $t-\tau$ (Chapter~\ref{ch:functions-graphs}):
+\begin{align}
+  x(t-\tau) &= A\cos\bigl(\omega(t-\tau)+\varphi\bigr) && \text{(replace } t \text{ by } t-\tau)\nonumber\\
+            &= A\cos\bigl(\omega t+\varphi-\omega\tau\bigr) && \text{(multiply out)}.
+\end{align}
+So the delayed sinusoid has the same amplitude and frequency, and its phase has changed by
+\begin{equation}
+  \Delta\varphi=-\omega\tau=-2\pi f\tau\ \ \text{rad}=-360^{\circ}\,f\tau .
+  \label{eq:tr-delay}
+\end{equation}
+In words: the phase changes by the fraction $f\tau=\tau/T$ of a full turn.
+
+\begin{workedexample}[Phase from path length]
+A $1\ \mathrm{MHz}$ signal ($T=1\ \mu\mathrm{s}$) delayed by $0.25\ \mu\mathrm{s}$ turns by $-360^{\circ}\times10^{6}\times0.25\times10^{-6}=-90^{\circ}$ (lab output). A radio wave at $2.4\ \mathrm{GHz}$ that travels $1\ \mathrm{cm}$ further is delayed by $\tau=d/c=0.01/299\,792\,458=33.356\ \mathrm{ps}$, a phase shift of $360^{\circ}\times2.4\times10^{9}\times33.356\times10^{-12}=28.82^{\circ}$ (lab output).
+\end{workedexample}
+
+\begin{sanitycheck}
+Second method for the radio wave: the wavelength is $\lambda=c/f=0.12491\ \mathrm{m}$ (Chapter~\ref{ch:mathematical-thinking}), so $1\ \mathrm{cm}$ is $0.01/0.12491=0.0801$ of a wavelength, i.e.\ $0.0801\times360^{\circ}=28.8^{\circ}$. \emph{Agreed.} A path difference of one full wavelength ($12.5\ \mathrm{cm}$) gives $360^{\circ}$, which looks like no change at all. This is why small movements of a phone or antenna can switch a signal between strong and weak (Chapter~9).
+\end{sanitycheck}
+
+\begin{chemlens}
+A cyclic process (a pulsating feed, a periodically switched reactor) is described by the same three numbers: amplitude of the swing, period, and the time at which the peak occurs. A time lag between the feed and the response of a vessel is exactly a phase shift, $\Delta\varphi=-\omega\tau$. Where the analogy fails: a real vessel also attenuates the swing (the amplitude shrinks), whereas a pure delay of an ideal channel changes only the phase.
+\end{chemlens}
+
+\begin{keyresult}
+\textbf{Sinusoid.} $x(t)=A\cos(2\pi ft+\varphi)$ has period $T=1/f$ and $\omega=2\pi f$ (\cref{eq:tr-period}). A delay $\tau$ changes the phase by $-2\pi f\tau$ (\cref{eq:tr-delay}): a fraction $\tau/T$ of a turn.
+\end{keyresult}
+
+\section{Identities: Angle Addition and Mixing}
+\label{sec:tr-identities}
+
+\paragraph{The problem it solves.} What is $\cos(a+b)$ in terms of the sines and cosines of $a$ and $b$? A receiver multiplies the incoming carrier by a locally generated sinusoid; what frequencies appear in the product? Both answers come from one formula.
+
+\paragraph{Derivation of $\cos(a-b)$.} Take two points on the unit circle, $P=(\cos a,\sin a)$ and $Q=(\cos b,\sin b)$. Compute the squared distance between them with \cref{eq:fn-dist}, expand the squares and regroup the terms:
+\begin{align*}
+  PQ^{2} &= (\cos a-\cos b)^{2}+(\sin a-\sin b)^{2}\\
+         &= \cos^{2}a-2\cos a\cos b+\cos^{2}b+\sin^{2}a-2\sin a\sin b+\sin^{2}b\\
+         &= (\cos^{2}a+\sin^{2}a)+(\cos^{2}b+\sin^{2}b)-2(\cos a\cos b+\sin a\sin b)\\
+         &= 2-2(\cos a\cos b+\sin a\sin b) && \text{(by \cref{eq:tr-pyth})}.
+\end{align*}
+Now turn the whole picture clockwise by the angle $b$. Distances do not change under a rotation. The point $Q$ moves to $(1,0)$ and $P$ moves to the angle $a-b$, i.e.\ to $(\cos(a-b),\sin(a-b))$. The squared distance is
+\begin{align*}
+  PQ^{2} &= (\cos(a-b)-1)^{2}+\sin^{2}(a-b)\\
+         &= \cos^{2}(a-b)-2\cos(a-b)+1+\sin^{2}(a-b) && \text{(expand)}\\
+         &= 2-2\cos(a-b) && \text{(by \cref{eq:tr-pyth})}.
+\end{align*}
+Equating the two expressions for $PQ^{2}$ and dividing by $-2$:
+\begin{equation*}
+  \cos(a-b)=\cos a\cos b+\sin a\sin b .\qquad\text{(C1)}
+\end{equation*}
+\paragraph{The others follow.} Replace $b$ by $-b$ in (C1), using $\cos(-b)=\cos b$ and $\sin(-b)=-\sin b$:
+\begin{equation*}
+  \cos(a+b)=\cos a\cos b-\sin a\sin b .\qquad\text{(C2)}
+\end{equation*}
+For sine use $\sin x=\cos(\frac\pi2-x)$ and (C1):
+\begin{align*}
+  \sin(a+b) &= \cos\!\left(\tfrac\pi2-a-b\right)=\cos\!\left(\left(\tfrac\pi2-a\right)-b\right)\\
+            &= \cos\!\left(\tfrac\pi2-a\right)\cos b+\sin\!\left(\tfrac\pi2-a\right)\sin b && \text{(by C1)}\\
+            &= \sin a\cos b+\cos a\sin b && \text{(see below)}.
+\end{align*}
+The last step uses $\cos(\tfrac\pi2-a)=\sin a$ and $\sin(\tfrac\pi2-a)=\cos a$. Setting $b=a$ gives the double-angle formulas $\sin2a=2\sin a\cos a$ and $\cos2a=\cos^{2}a-\sin^{2}a$. Adding (C1) and (C2) the $\sin a\sin b$ terms cancel, leaving $\cos(a-b)+\cos(a+b)=2\cos a\cos b$, so
+\begin{equation*}
+  \cos a\cos b=\tfrac12\bigl[\cos(a-b)+\cos(a+b)\bigr].\qquad\text{(C3)}
+\end{equation*}
+
+\begin{sanitycheck}
+Numerical test of (C3) with $a=50^{\circ}$, $b=20^{\circ}$ (lab): $\cos a\cos b=0.604023$ and $\frac12[\cos30^{\circ}+\cos70^{\circ}]=0.604023$. \emph{Agreed.} The lab also checks \cref{eq:tr-pyth}, (C2) and the sine formula at $49$ angles, with a largest error of $3.3\times10^{-16}$. A special case: $a=b=45^{\circ}$ in (C2) gives $\cos90^{\circ}=\frac12-\frac12=0$. \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{workedexample}[Exact value of $\cos75^{\circ}$]
+$\cos75^{\circ}=\cos(45^{\circ}+30^{\circ})=\cos45^{\circ}\cos30^{\circ}-\sin45^{\circ}\sin30^{\circ}=\frac{\sqrt2}{2}\cdot\frac{\sqrt3}{2}-\frac{\sqrt2}{2}\cdot\frac12=\frac{\sqrt6-\sqrt2}{4}=0.2588$.
+\end{workedexample}
+
+\subsection{Mixing: multiplying two sinusoids}
+Apply (C3) with $a=2\pi f_{1}t$ and $b=2\pi f_{2}t$:
+\begin{equation}
+  \cos(2\pi f_{1}t)\cos(2\pi f_{2}t)=\tfrac12\cos\bigl(2\pi(f_{1}-f_{2})t\bigr)+\tfrac12\cos\bigl(2\pi(f_{1}+f_{2})t\bigr).
+  \label{eq:tr-mix}
+\end{equation}
+Multiplication creates \emph{two new frequencies}: the difference and the sum. A receiver mixing a $2.4\ \mathrm{GHz}$ signal with a $2.3\ \mathrm{GHz}$ local oscillator obtains a $0.1\ \mathrm{GHz}=100\ \mathrm{MHz}$ component and a $4.7\ \mathrm{GHz}$ component; a filter keeps the first. This shifting of frequency by multiplication is the heart of every radio receiver and is treated fully in Volume~3.
+
+\subsection{In-phase and quadrature (I/Q) form}
+Use (C2) on a sinusoid:
+\begin{align}
+  A\cos(\omega t+\varphi) &= A\cos\varphi\,\cos\omega t-A\sin\varphi\,\sin\omega t\nonumber\\
+  &= I\cos\omega t-Q\sin\omega t,\qquad I=A\cos\varphi,\ \ Q=A\sin\varphi .
+  \label{eq:tr-iq}
+\end{align}
+Conversely $A=\sqrt{I^{2}+Q^{2}}$ and $\varphi=\operatorname{atan2}(Q,I)$. $I$ is the \emph{in-phase} amplitude (of the cosine) and $Q$ the \emph{quadrature} amplitude (of the sine, a quarter-cycle away). Any amplitude and phase is a pair of numbers $(I,Q)$, which is why modulators in later volumes are built from two multipliers. Example from the lab: $A=5$, $\varphi=53.13^{\circ}$ gives $I=3.000$, $Q=4.000$, and at $t=0.123\ \mathrm{ms}$ both forms give $-0.644843$.
+
+\section{Inverse Functions: Finding the Angle}
+\label{sec:tr-inverse}
+
+Given the horizontal and vertical components $(x,y)$ of a point, the angle satisfies $\tan\theta=y/x$, so $\theta=\arctan(y/x)$, where $\arctan$ is the inverse of $\tan$ (Chapter~\ref{ch:functions-graphs}) and returns an angle between $-90^{\circ}$ and $90^{\circ}$. That range cannot tell opposite quadrants apart, since $\frac{4}{3}$ and $\frac{-4}{-3}$ are the same ratio.
+The two-argument function $\operatorname{atan2}(y,x)$ uses the signs of both inputs and returns the correct angle in $(-180^{\circ},180^{\circ}]$. The lab gives $53.13^{\circ}$ for $(3,4)$ and $126.87^{\circ}$ for $(-3,4)$, while $\arctan(4/(-3))$ alone returns $-53.13^{\circ}$, which is wrong for the second point.
+
+\begin{commonmistake}
+Using $\arctan(y/x)$ for the phase of a received point. For $(x,y)=(-3,4)$ the answer is $126.87^{\circ}$, not $-53.13^{\circ}$; the two differ by $180^{\circ}$, which for a binary phase-shift signal turns a $1$ into a $0$. Always use $\operatorname{atan2}$.
+\end{commonmistake}
+
+\paragraph{Small angles.} For a small angle in radians, $\sin\theta\approx\theta$. For $x=1,\,0.1,\,0.01$ the lab prints $\sin x/x=0.841471,\ 0.998334,\ 0.999983$: the ratio approaches $1$. This is true only in radians (Chapter~10 proves it), and it is the reason antenna beamwidths and pointing errors can be treated with simple arithmetic (Chapter~25).
+
+\section{A Short Computer Lab}
+\label{sec:tr-lab}
+
+\lstinputlisting[caption={Angles, identities, sinusoids, phase and I/Q.},label={lst:tr-trig}]{code/ch06_trig.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+  30 deg = 0.5236 rad = 0.1667 pi
+  45 deg = 0.7854 rad = 0.2500 pi
+  60 deg = 1.0472 rad = 0.3333 pi
+  90 deg = 1.5708 rad = 0.5000 pi
+ 180 deg = 3.1416 rad = 1.0000 pi
+ 360 deg = 6.2832 rad = 2.0000 pi
+ deg    sin     cos     tan
+   0  0.0000  1.0000  0.0000
+  30  0.5000  0.8660  0.5774
+  45  0.7071  0.7071  1.0000
+  60  0.8660  0.5000  1.7321
+  90  1.0000  0.0000     inf
+1/2 = 0.5, sqrt(2)/2 = 0.7071, sqrt(3)/2 = 0.8660
+largest identity error over 49 angles: 3.3e-16
+cos a cos b = 0.604023, [cos(a-b) + cos(a+b)]/2 = 0.604023
+f = 1000 Hz, T = 1.000 ms, omega = 6283.19 rad/s
+  t = 0.000 ms  x =  1.0000
+  t = 0.250 ms  x = -1.7321
+  t = 0.500 ms  x = -1.0000
+  t = 0.750 ms  x =  1.7321
+  t = 1.000 ms  x =  1.0000
+x(0) = 1.0000, x(T) = 1.0000
+delay 0.25 us at 1 MHz -> phase -90.0 deg
+1 cm extra path at 2.4 GHz: delay 33.356 ps, phase 28.82 deg
+I = 3.000, Q = 4.000; A cos(wt+phi) = -0.644843, I cos - Q sin = -0.644843
+angle of (3, 4) = 53.13 deg; of (-3, 4) = 126.87 deg; atan(4/-3) alone = -53.13 deg
+sin(x)/x for small x: [0.841471, 0.998334, 0.999983]
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item The radian is $\theta=s/r$; $360^{\circ}=2\pi$ rad. Radians give the simplest formulas; unwritten angles are in radians.
+    \item $\sin,\cos,\tan$ are side ratios of a right triangle, extended to any angle by the unit circle: the point at angle $\theta$ is $(\cos\theta,\sin\theta)$.
+    \item $\sin^{2}\theta+\cos^{2}\theta=1$ (Pythagoras); $\cos$ is even, $\sin$ is odd; both have period $2\pi$; $\sin\theta=\cos(\theta-\pi/2)$.
+    \item $A\cos(2\pi ft+\varphi)$ has period $1/f$; a delay $\tau$ shifts the phase by $-2\pi f\tau$.
+    \item $\cos(a\pm b)$ and $\sin(a\pm b)$ follow from the distance formula on the unit circle; multiplying sinusoids gives sum and difference frequencies (\cref{eq:tr-mix}).
+    \item $A\cos(\omega t+\varphi)=I\cos\omega t-Q\sin\omega t$ with $I=A\cos\varphi$, $Q=A\sin\varphi$ (\cref{eq:tr-iq}).
+    \item Find angles with $\operatorname{atan2}(y,x)$, not $\arctan(y/x)$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Convert $135^{\circ}$ to radians and $\frac{5\pi}{6}$ to degrees.
+
+\exercise[Warm-up] Give the exact values of $\sin60^{\circ}$, $\cos60^{\circ}$, $\tan60^{\circ}$ and check $\sin^{2}+\cos^{2}=1$.
+
+\exercise[Calculation] A right triangle has hypotenuse $10$ and an angle of $30^{\circ}$. Find the opposite and adjacent sides.
+
+\exercise[Calculation] A carrier has frequency $5\ \mathrm{MHz}$. Find its period and its angular frequency.
+
+\exercise[Calculation] For $x(t)=3\cos(2\pi\cdot50\,t-\pi/4)$ state the amplitude, frequency, period and phase, and compute $x(0)$.
+
+\exercise[Calculation] A $5\ \mathrm{MHz}$ sinusoid is delayed by $0.2\ \mu\mathrm{s}$. By how many degrees does its phase change? What does this mean for the received waveform?
+
+\exercise[Calculation] Use (C2) to find $\cos75^{\circ}$ exactly and to four decimals.
+
+\exercise[Calculation] Write $3\cos\omega t-4\sin\omega t$ in the form $A\cos(\omega t+\varphi)$.
+
+\exercise[Concept] Write $2\cos(2\pi\cdot10\,t)\cos(2\pi\cdot3\,t)$ as a sum of two cosines, and give both frequencies.
+
+\exercise[Calculation] Find the angle of the point $(-5,-5)$ with $\operatorname{atan2}$. What would $\arctan(y/x)$ give, and why is it wrong?
+
+\exercise[Lab] Extend the lab to check $\cos2a=1-2\sin^{2}a$ at the same $49$ angles. How large is the largest error, and what does its size tell you?
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{6.1:} $135\times\pi/180=3\pi/4=2.356$ rad; $\frac{5\pi}{6}\times\frac{180}{\pi}=150^{\circ}$.
+
+\textbf{6.2:} $\sin60^{\circ}=\frac{\sqrt3}{2}$, $\cos60^{\circ}=\frac12$, $\tan60^{\circ}=\sqrt3$; $\frac34+\frac14=1$.
+
+\textbf{6.3:} Opposite $=10\sin30^{\circ}=5$; adjacent $=10\cos30^{\circ}=8.660$.
+
+\textbf{6.4:} $T=1/f=0.2\ \mu\mathrm{s}$; $\omega=2\pi\times5\times10^{6}=3.1416\times10^{7}$ rad/s.
+
+\textbf{6.5:} $A=3$, $f=50$ Hz, $T=20$ ms, $\varphi=-\pi/4$; $x(0)=3\cos(-\pi/4)=3\times0.7071=2.121$.
+
+\textbf{6.6:} $T=0.2\ \mu\mathrm{s}$, so the delay is exactly one period: $\Delta\varphi=-360^{\circ}$. The waveform looks unchanged, because a whole number of cycles is invisible in a steady sinusoid.
+
+\textbf{6.7:} $\cos75^{\circ}=\frac{\sqrt6-\sqrt2}{4}=\frac{2.4495-1.4142}{4}=0.2588$.
+
+\textbf{6.8:} Compare with $I\cos\omega t-Q\sin\omega t$: $I=3$, $Q=4$, so $A=\sqrt{9+16}=5$ and $\varphi=\operatorname{atan2}(4,3)=53.13^{\circ}$.
+
+\textbf{6.9:} From (C3), $2\cos a\cos b=\cos(a-b)+\cos(a+b)$, so the product is $\cos(2\pi\cdot7\,t)+\cos(2\pi\cdot13\,t)$: frequencies $7$ Hz and $13$ Hz.
+
+\textbf{6.10:} $\operatorname{atan2}(-5,-5)=-135^{\circ}$ (equivalently $225^{\circ}$). $\arctan(-5/-5)=\arctan1=45^{\circ}$, which is the first quadrant; the point is in the third quadrant, $180^{\circ}$ away.
+
+\textbf{6.11:} The error is of order $10^{-16}$, the rounding limit of double-precision arithmetic, so the identity holds to the accuracy of the computer.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Trigonometry at a similar pace is in \citet{stroud2013} and, with engineering examples, in \citet{kreyszig2011}. The use of $I/Q$ signals and mixing in real communication systems is treated in \citet{proakis2007} and \citet{haykin2001}; Volume~3 of this series develops it from the mathematics of this chapter.

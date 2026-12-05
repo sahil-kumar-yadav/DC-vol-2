@@ -1,0 +1,319 @@
+\chapter{Complex Exponentials and Euler's Formula}
+\label{ch:euler-phasors}
+
+\begin{prerequisites}
+Chapters~\ref{ch:logarithms-decibels} (the exponent laws and $e$), \ref{ch:trigonometry-angles} (sinusoids, phase, delay) and~\ref{ch:complex-numbers} (polar form and ``multiply = scale and rotate'').
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item State Euler's formula $e^{j\theta}=\cos\theta+j\sin\theta$ and explain why it fits the exponent law.
+    \item Write $\cos\theta$ and $\sin\theta$ using complex exponentials.
+    \item Represent a sinusoid by a rotating arrow, and by its phasor.
+    \item Add sinusoids of the same frequency by adding phasors.
+    \item Compute the strength of a two-path (multipath) signal and the phase caused by a delay.
+    \item Write an I/Q signal as one complex baseband number, and show that the $N$ roots of unity sum to zero.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: One Exponential Instead of Many Identities}
+\label{sec:eu-why}
+
+Chapter~\ref{ch:trigonometry-angles} needed several identities to handle sinusoids, and Chapter~\ref{ch:complex-numbers} showed that complex multiplication rotates. Euler's formula joins these ideas: a rotating arrow is a complex exponential $e^{j\theta}$, and the exponent law $e^{a}e^{b}=e^{a+b}$ then contains all the angle-addition identities at once. With it, adding two sinusoids becomes adding two complex numbers, and a delay becomes a multiplication by a fixed complex number. Practically all of radio engineering is written this way.
+
+\section{Euler's Formula}
+\label{sec:eu-euler}
+
+\paragraph{Statement.} For any real angle $\theta$ in radians,
+\begin{equation}
+  e^{j\theta}=\cos\theta+j\sin\theta.
+  \label{eq:eu-euler}
+\end{equation}
+The right side is the point on the unit circle at angle $\theta$ (\cref{fig:eu-wheel}). Its magnitude is one, because $\cos^{2}\theta+\sin^{2}\theta=1$ (Chapter~\ref{ch:trigonometry-angles}), so $|e^{j\theta}|=1$ for every $\theta$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,scale=2.2]
+\draw[gray!40,very thin] (-1.3,-1.3) grid[step=0.5] (1.3,1.3);
+\draw[->] (-1.3,0) -- (1.45,0) node[right,font=\small]{Re};
+\draw[->] (0,-1.3) -- (0,1.45) node[above,font=\small]{Im};
+\draw (0,0) circle (1);
+\draw[->,very thick,blue!70!black] (0,0) -- ({cos(50)},{sin(50)}) node[above right,font=\small]{$e^{j\theta}$};
+\draw[dashed,red!70!black] ({cos(50)},0) -- ({cos(50)},{sin(50)});
+\draw[dashed,green!40!black] (0,{sin(50)}) -- ({cos(50)},{sin(50)});
+\node[below,font=\scriptsize,red!70!black] at ({cos(50)},0) {$\cos\theta$};
+\node[left,font=\scriptsize,green!40!black] at (0,{sin(50)}) {$\sin\theta$};
+\draw (0.25,0) arc (0:50:0.25); \node[font=\scriptsize] at (0.37,0.12) {$\theta$};
+\node[font=\scriptsize] at (1.08,-0.1) {$1$}; \node[font=\scriptsize] at (-1.1,-0.1) {$-1$};
+\end{tikzpicture}
+\caption{The point $e^{j\theta}$ on the unit circle. Its horizontal shadow is $\cos\theta$ and its vertical shadow is $\sin\theta$. As $\theta$ grows, the point goes round anticlockwise.}
+\label{fig:eu-wheel}
+\end{figure}
+
+\paragraph{Why this is the right definition.} We have not yet defined what $e^{\text{(imaginary number)}}$ means; we must \emph{choose} a definition that keeps the exponent law. Define $f(\theta)=\cos\theta+j\sin\theta$. By the polar multiplication rule \cref{eq:cx-polarmul} (angles add, magnitudes multiply, here with magnitude $1$),
+\begin{equation}
+  f(a)\,f(b)=f(a+b),\qquad f(0)=1.
+  \label{eq:eu-law}
+\end{equation}
+This is exactly the law $e^{a}e^{b}=e^{a+b}$ with $e^{0}=1$. So $f(\theta)$ behaves like $e^{j\theta}$, and that is what \cref{eq:eu-euler} asserts. The deeper statement, that it is the \emph{same} function the power series of $e^{x}$ defines, is proved in Chapter~11 using the derivative. For now we check it numerically.
+
+\paragraph{A numerical check with the series.} The exponential function has the power series $e^{x}=1+x+\dfrac{x^{2}}{2!}+\dfrac{x^{3}}{3!}+\cdots$ (Chapter~\ref{ch:logarithms-decibels}). Substituting $x=j\theta$ with $\theta=1$ and adding terms, the lab gives
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Terms used & Sum & Error compared with $\cos1+j\sin1$\\
+\midrule
+2 & $1.000000+1.000000j$ & $4.9\times10^{-1}$\\
+4 & $0.500000+0.833333j$ & $4.1\times10^{-2}$\\
+8 & $0.540278+0.841468j$ & $2.5\times10^{-5}$\\
+12 & $0.540302+0.841471j$ & $2.1\times10^{-9}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The series converges to $\cos1+j\sin1=0.540302+0.841471j$, so the two definitions agree.
+
+\paragraph{Special values.} Setting $\theta=\pi/2,\ \pi,\ 2\pi$ in \cref{eq:eu-euler}:
+\[
+  e^{j\pi/2}=j,\qquad e^{j\pi}=-1,\qquad e^{j2\pi}=1.
+\]
+The second is the famous identity $e^{j\pi}+1=0$. All three agree with the lab and with the picture: quarter-turn, half-turn, full turn.
+
+\begin{keyresult}
+\textbf{Euler's formula.} $e^{j\theta}=\cos\theta+j\sin\theta$, with $\theta$ in radians; $|e^{j\theta}|=1$ and $e^{ja}e^{jb}=e^{j(a+b)}$. Any complex number is $z=re^{j\theta}$.
+\end{keyresult}
+
+\section{Cosine and Sine from Exponentials}
+\label{sec:eu-cossin}
+
+Replace $\theta$ by $-\theta$ in \cref{eq:eu-euler}. Since $\cos(-\theta)=\cos\theta$ and $\sin(-\theta)=-\sin\theta$,
+\[
+  e^{-j\theta}=\cos\theta-j\sin\theta.
+\]
+Add and subtract this to \cref{eq:eu-euler}:
+\begin{align}
+  e^{j\theta}+e^{-j\theta}&=2\cos\theta &&\Rightarrow&\cos\theta&=\frac{e^{j\theta}+e^{-j\theta}}{2},\nonumber\\
+  e^{j\theta}-e^{-j\theta}&=2j\sin\theta &&\Rightarrow&\sin\theta&=\frac{e^{j\theta}-e^{-j\theta}}{2j}.
+  \label{eq:eu-cossin}
+\end{align}
+A real cosine is therefore the sum of two counter-rotating arrows whose imaginary parts cancel. Check at $\theta=0.7$: the lab gives $\cos0.7=0.764842$ from both routes and $\sin0.7=0.644218$ from both. \emph{Agreed.}
+
+\paragraph{Identities in one line.} Take the real part of $e^{ja}e^{jb}=e^{j(a+b)}$. The left side is $(\cos a+j\sin a)(\cos b+j\sin b)$ whose real part is $\cos a\cos b-\sin a\sin b$; the right side has real part $\cos(a+b)$. Hence
+\[
+  \cos(a+b)=\cos a\cos b-\sin a\sin b,
+\]
+the identity of Chapter~\ref{ch:trigonometry-angles}, now obtained from the exponent law. The imaginary parts give the sine formula. (Numerical check with $a=0.9$, $b=0.4$: both give $0.267499$.)
+
+As a further example, \cref{eq:eu-cossin} gives
+\[
+  \cos^{2}\theta=\Bigl(\frac{e^{j\theta}+e^{-j\theta}}{2}\Bigr)^{2}=\frac{e^{j2\theta}+2+e^{-j2\theta}}{4}=\frac{1+\cos2\theta}{2},
+\]
+which says that the average of $\cos^{2}$ is $\tfrac12$ (the energy of a sinusoid: Chapter~12).
+
+\section{Rotating Arrows and Phasors}
+\label{sec:eu-phasor}
+
+\paragraph{The problem it solves.} A signal $A\cos(\omega t+\varphi)$ changes at every instant, but only $A$ and $\varphi$ distinguish one such signal from another. A \emph{phasor} keeps just those two numbers.
+
+\paragraph{Derivation.} Write the signal as the real part of a complex exponential:
+\begin{equation}
+  A\cos(\omega t+\varphi)=\operatorname{Re}\bigl[A\,e^{j(\omega t+\varphi)}\bigr]=\operatorname{Re}\bigl[\underbrace{A\,e^{j\varphi}}_{\text{phasor }P}\;e^{j\omega t}\bigr].
+  \label{eq:eu-phasor}
+\end{equation}
+The factor $e^{j\omega t}$ is a unit arrow rotating at $\omega$ radians per second; it is the same for every signal at that frequency. The \emph{phasor} $P=Ae^{j\varphi}$ is a fixed complex number carrying the amplitude $A=|P|$ and the phase $\varphi=\arg P$. At each instant, the signal is the horizontal shadow of the rotating arrow $Pe^{j\omega t}$.
+
+\paragraph{Phasors add.} Two signals at the \emph{same} frequency have the same rotating factor, so
+$\operatorname{Re}[P_{1}e^{j\omega t}]+\operatorname{Re}[P_{2}e^{j\omega t}]=\operatorname{Re}[(P_{1}+P_{2})e^{j\omega t}]$. Add the phasors as complex numbers and read off amplitude and phase of the sum.
+
+\begin{workedexample}[Adding two sinusoids]
+Add $3\cos\omega t$ (phasor $3$) and $4\cos(\omega t+90^{\circ})$ (phasor $4e^{j90^{\circ}}=4j$). The sum of phasors is $3+4j$, with magnitude $5$ and angle $53.13^{\circ}$; so the sum signal is $5\cos(\omega t+53.13^{\circ})$ (lab).
+\emph{Check at one instant.} With $\omega=2\pi\cdot50$ and $t=3\ \mathrm{ms}$, the direct sum is $-1.472712$ and the phasor result is $-1.472712$. \emph{Agreed.}
+\end{workedexample}
+
+\begin{chemlens}
+Think of two people walking on the rim of a merry-go-round turning at the same rate. Their separation never changes, so the ``sum'' has a constant shape and only the common turning remains. Phasors factor out that common turning. \emph{Where the analogy fails:} a signal is a one-dimensional shadow of the turning arrow, not the arrow itself, and the arrow is a mathematical device rather than a physical object.
+\end{chemlens}
+
+\section{Communication Use 1: Multipath}
+\label{sec:eu-multipath}
+
+\paragraph{The problem.} A radio wave often reaches the receiver by two paths: a direct one and an echo from a wall. If the echo is weaker, amplitude $\rho$ (with $0<\rho\le1$ relative to the direct wave), and arrives with extra phase $\varphi$, the received phasor is
+\[
+  P=1+\rho\,e^{j\varphi}.
+\]
+
+\paragraph{Derivation of the strength.} By \cref{eq:cx-conj}, $|P|^{2}=P\,P^{*}$, so
+\begin{align*}
+  |P|^{2}&=(1+\rho e^{j\varphi})(1+\rho e^{-j\varphi}) &&\text{(conjugate of $e^{j\varphi}$ is $e^{-j\varphi}$)}\\
+  &=1+\rho e^{-j\varphi}+\rho e^{j\varphi}+\rho^{2} &&\text{(expand; $e^{j\varphi}e^{-j\varphi}=1$)}\\
+  &=1+\rho^{2}+2\rho\cos\varphi. &&\text{(by \cref{eq:eu-cossin})}
+\end{align*}
+Therefore
+\begin{equation}
+  |P|=\sqrt{1+\rho^{2}+2\rho\cos\varphi}.
+  \label{eq:eu-multipath}
+\end{equation}
+
+\paragraph{Interpretation.} The two waves add (constructively) when $\varphi=0$, giving $1+\rho$, and partly cancel when $\varphi=180^{\circ}$, giving $1-\rho$. With $\rho=0.5$ the lab gives
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$\varphi$ & $0^{\circ}$ & $60^{\circ}$ & $120^{\circ}$ & $180^{\circ}$\\
+\midrule
+$|P|$ & $1.5000$ & $1.3229$ & $0.8660$ & $0.5000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+which agree with \cref{eq:eu-multipath}: for instance at $120^{\circ}$, $\sqrt{1.25-0.5}=\sqrt{0.75}=0.8660$. Because $\varphi$ depends on the path difference measured in wavelengths, moving the receiver by a fraction of a wavelength can swing the strength between these extremes. This is \emph{fading}, treated statistically in Chapters~17--19.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.5cm,xlabel={Echo phase $\varphi$ (degrees)},ylabel={$|P|$},
+  xmin=0,xmax=360,ymin=0,ymax=1.7,xtick={0,90,180,270,360},ytick={0,0.5,1,1.5},grid=both,legend pos=north east,legend style={font=\small}]
+\addplot[blue!70!black,very thick,domain=0:360,samples=181] {sqrt(1.25+cos(x))};
+\addlegendentry{$\rho=0.5$}
+\addplot[red!70!black,thick,dashed,domain=0:360,samples=181] {sqrt(2+2*cos(x))};
+\addlegendentry{$\rho=1$}
+\end{axis}
+\end{tikzpicture}
+\caption{Strength of a two-path signal, \cref{eq:eu-multipath}, against the phase of the echo. For equal amplitudes ($\rho=1$) the sum falls to zero at $\varphi=180^{\circ}$: a deep fade.}
+\label{fig:eu-multipath}
+\end{figure}
+
+\begin{sanitycheck}
+Limiting cases: $\rho=0$ (no echo) gives $|P|=1$ for every $\varphi$. \emph{Agreed.} $\rho=1$ and $\varphi=180^{\circ}$ gives $\sqrt{2-2}=0$: equal waves in opposite phase cancel. \emph{Agreed.} The maximum $1+\rho$ and minimum $1-\rho$ match the triangle inequality of Chapter~\ref{ch:vectors-coordinates}.
+\end{sanitycheck}
+
+\section{Communication Use 2: Delay as Phase}
+\label{sec:eu-delay}
+
+A signal delayed by $\tau$ is $\operatorname{Re}[Pe^{j\omega(t-\tau)}]$. Because of the exponent law,
+\begin{equation}
+  e^{j\omega(t-\tau)}=e^{j\omega t}\,e^{-j\omega\tau},
+  \label{eq:eu-delay}
+\end{equation}
+so the delay multiplies the phasor by the fixed number $e^{-j\omega\tau}$, a rotation by $-\omega\tau=-360^{\circ}f\tau$. For $\tau=10\ \mathrm{ps}$ at $2.4\ \mathrm{GHz}$ the angle is $-360\times2.4\times10^{9}\times10^{-11}=-8.64^{\circ}$ (lab). \emph{Check:} at $1\ \mathrm{MHz}$ with $\tau=0.1\ \mu\mathrm{s}$ the lab finds $0.309017+0.951057j$ from both sides of \cref{eq:eu-delay}. This is the phase-and-delay relation of Chapter~\ref{ch:trigonometry-angles}, now as one multiplication.
+
+\section{Communication Use 3: Complex Baseband}
+\label{sec:eu-baseband}
+
+In Chapter~\ref{ch:trigonometry-angles} a carrier modulated by in-phase $I$ and quadrature $Q$ was $x(t)=I\cos\omega_{c}t-Q\sin\omega_{c}t$. Define the complex number $s=I+jQ$ (the point of the constellation in Chapter~\ref{ch:complex-numbers}). Then
+\begin{align}
+  \operatorname{Re}\bigl[s\,e^{j\omega_{c}t}\bigr]&=\operatorname{Re}\bigl[(I+jQ)(\cos\omega_{c}t+j\sin\omega_{c}t)\bigr]\nonumber\\
+  &=I\cos\omega_{c}t-Q\sin\omega_{c}t=x(t).
+  \label{eq:eu-baseband}
+\end{align}
+So the whole modulated signal is the real part of $s\,e^{j\omega_{c}t}$, and all the information is in the single complex number $s$, the \emph{complex baseband} representation. With $I=1$, $Q=-1$, $f_{c}=10\ \mathrm{Hz}$ and $t=37.1\ \mathrm{ms}$ the lab gives $0.035539$ for both forms. Writing $s=|s|e^{j\varphi}$ shows $x(t)=|s|\cos(\omega_{c}t+\varphi)$: amplitude and phase of one sinusoid.
+
+\section{Roots of Unity Sum to Zero}
+\label{sec:eu-roots}
+
+With Euler's formula the $N$ roots of unity of Chapter~\ref{ch:complex-numbers} are $w_{k}=e^{j2\pi k/N}$, $k=0,\ldots,N-1$, powers of the single number $r=e^{j2\pi/N}$. Their sum is a geometric series. Let $S=1+r+r^{2}+\cdots+r^{N-1}$. Multiply by $r$ and subtract:
+\[
+  S-rS=1-r^{N}\ \Rightarrow\ S=\frac{1-r^{N}}{1-r}\qquad(r\ne1).
+\]
+But $r^{N}=e^{j2\pi}=1$, so the numerator is $0$ and
+\begin{equation}
+  \sum_{k=0}^{N-1}e^{j2\pi k/N}=0\qquad(N\ge2).
+  \label{eq:eu-rootsum}
+\end{equation}
+Geometrically the equally spaced arrows cancel each other. The lab gives sums of the order $10^{-16}$ (zero up to rounding) for $N=4,8,16$. This fact is why signals made of different whole-number rotation rates do not interfere when summed over a block, the principle behind the Fourier transform (Volume~3) and OFDM (Volume~8).
+
+\begin{commonmistake}
+Using degrees inside $e^{j\theta}$. Euler's formula is stated for $\theta$ in \emph{radians}; for an angle in degrees, convert first ($e^{j\,90^{\circ}}$ means $e^{j\pi/2}$). Also, $e^{j\theta}$ does not grow or shrink: a growing factor needs a real exponent as well, as in $e^{(\sigma+j\omega)t}$, which Chapter~13 meets.
+\end{commonmistake}
+
+\section{A Short Computer Lab}
+\label{sec:eu-lab}
+
+\lstinputlisting[caption={Euler's formula, phasors, multipath and roots of unity.},label={lst:eu-euler}]{code/ch09_euler.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+e^(j1) = 0.540302+0.841471j   cos 1 + j sin 1 = 0.540302+0.841471j
+  series with  2 terms: 1.000000+1.000000j  error 4.9e-01
+  series with  4 terms: 0.500000+0.833333j  error 4.1e-02
+  series with  8 terms: 0.540278+0.841468j  error 2.5e-05
+  series with 12 terms: 0.540302+0.841471j  error 2.1e-09
+e^(j pi) = (-1+0j)
+e^(j pi/2) = 1j
+e^(j 2 pi) = (1+0j)
+|e^(j theta)| for 5 angles: [1.0, 1.0, 1.0, 1.0, 1.0]
+cos 0.7 = 0.764842 vs 0.764842;  sin 0.7 = 0.644218 vs 0.644218
+cos(a+b) = 0.267499; Re[e^(ja) e^(jb)] = 0.267499
+3 cos(wt) + 4 cos(wt + 90 deg): phasor sum = (3+4j), amplitude 5.000, phase 53.13 deg
+check at t = 3 ms: direct -1.472712, phasor -1.472712
+direct 1.0 + echo 0.5 at   0 deg: |sum| = 1.5000
+direct 1.0 + echo 0.5 at  60 deg: |sum| = 1.3229
+direct 1.0 + echo 0.5 at 120 deg: |sum| = 0.8660
+direct 1.0 + echo 0.5 at 180 deg: |sum| = 0.5000
+delay 10 ps at 2.4 GHz: phase factor angle -8.64 deg
+e^(jw(t-tau)) vs e^(jwt) e^(-jw tau): 0.309017+0.951057j 0.309017+0.951057j
+x(t) = I cos - Q sin = 0.035539; Re[(I + jQ) e^(jwt)] = 0.035539
+sum of the 4 roots of unity = 2.9e-16
+sum of the 8 roots of unity = 6.0e-16
+sum of the 16 roots of unity = 5.7e-16
+geometric formula (1 - r^8)/(1 - r) = 1.2e-15
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item $e^{j\theta}=\cos\theta+j\sin\theta$ (radians); it has magnitude $1$ and obeys $e^{ja}e^{jb}=e^{j(a+b)}$. The proof from the derivative comes in Chapter~11.
+    \item $\cos\theta=(e^{j\theta}+e^{-j\theta})/2$ and $\sin\theta=(e^{j\theta}-e^{-j\theta})/(2j)$.
+    \item $A\cos(\omega t+\varphi)=\operatorname{Re}[Ae^{j\varphi}e^{j\omega t}]$; the phasor $Ae^{j\varphi}$ keeps amplitude and phase, and same-frequency sinusoids add as phasors.
+    \item Two paths: $|1+\rho e^{j\varphi}|=\sqrt{1+\rho^{2}+2\rho\cos\varphi}$, between $1-\rho$ and $1+\rho$.
+    \item A delay $\tau$ multiplies the phasor by $e^{-j\omega\tau}$ (a rotation by $-360^{\circ}f\tau$).
+    \item $x(t)=\operatorname{Re}[(I+jQ)e^{j\omega_{c}t}]$; $\sum_{k=0}^{N-1}e^{j2\pi k/N}=0$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Evaluate $e^{j\pi/2}$, $e^{j\pi}$ and $e^{j3\pi/2}$.
+
+\exercise[Warm-up] Write $2e^{j\,60^{\circ}}$ in the form $x+jy$.
+
+\exercise[Calculation] Add $2\cos\omega t$ and $2\cos(\omega t+90^{\circ})$ using phasors. Give amplitude and phase.
+
+\exercise[Calculation] An echo of relative amplitude $0.8$ arrives with extra phase $120^{\circ}$. Find the received amplitude relative to the direct wave alone.
+
+\exercise[Calculation] A $5\ \mathrm{GHz}$ signal is delayed by $50\ \mathrm{ps}$. By how many degrees is its phase shifted?
+
+\exercise[Calculation] Write the real signal with $I=2$, $Q=2$ as $|s|\cos(\omega_{c}t+\varphi)$.
+
+\exercise[Calculation] Show that $e^{j2\pi/3}+e^{j4\pi/3}+1=0$ using real and imaginary parts.
+
+\exercise[Concept] What amplitude and phase must an echo have to cancel the direct wave exactly? Explain with a phasor sketch.
+
+\exercise[Concept] Using \cref{eq:eu-cossin}, derive $\sin^{2}\theta=(1-\cos2\theta)/2$.
+
+\exercise[Lab] Compute $e^{j}$ with the first six terms of the series and give the error. How does it compare with the table in this chapter?
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{9.1:} $j$, $-1$, $-j$.
+
+\textbf{9.2:} $2\cos60^{\circ}+j\,2\sin60^{\circ}=1+1.732j$.
+
+\textbf{9.3:} Phasors $2$ and $2j$ sum to $2+2j$: amplitude $\sqrt8=2.828$, phase $45^{\circ}$.
+
+\textbf{9.4:} $|P|^{2}=1+0.64+2(0.8)\cos120^{\circ}=1.64-0.8=0.84$, so $|P|=0.9165$.
+
+\textbf{9.5:} $360^{\circ}\times5\times10^{9}\times50\times10^{-12}=90^{\circ}$, so the phase is shifted by $-90^{\circ}$.
+
+\textbf{9.6:} $s=2+2j=2.828e^{j45^{\circ}}$, so $x(t)=2.828\cos(\omega_{c}t+45^{\circ})$. Check: $2.828\cos(\omega_{c}t+45^{\circ})=2(\cos\omega_{c}t-\sin\omega_{c}t)$.
+
+\textbf{9.7:} $\cos120^{\circ}+\cos240^{\circ}+1=-\tfrac12-\tfrac12+1=0$ and $\sin120^{\circ}+\sin240^{\circ}=\tfrac{\sqrt3}{2}-\tfrac{\sqrt3}{2}=0$.
+
+\textbf{9.8:} $\rho=1$ and $\varphi=180^{\circ}$ (equal amplitude, opposite phase): the two arrows point in opposite directions and sum to the zero vector.
+
+\textbf{9.9:} $\sin^{2}\theta=\Bigl(\dfrac{e^{j\theta}-e^{-j\theta}}{2j}\Bigr)^{2}=\dfrac{e^{j2\theta}-2+e^{-j2\theta}}{-4}=\dfrac{2-2\cos2\theta}{4}=\dfrac{1-\cos2\theta}{2}$.
+
+\textbf{9.10:} The six-term sum is $0.541667+0.841667j$ with an error of $1.4\times10^{-3}$, between the $4$-term error ($4.1\times10^{-2}$) and the $8$-term error ($2.5\times10^{-5}$), as expected.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Euler's formula and phasors are treated in \citet{kreyszig2011}; their use for radio signals and complex baseband is in \citet{haykin2001} and \citet{proakis2007}. Chapter~11 proves the formula, and Volume~3 builds the Fourier transform from it.
