@@ -1,0 +1,259 @@
+\chapter{Introduction to Probability}
+\label{ch:probability-intro}
+
+\begin{prerequisites}
+Chapter~\ref{ch:arithmetic-fractions} (fractions and percentages) and Chapter~\ref{ch:algebra-equations} (algebra, powers). Volume~1, Chapter~3 used probabilities informally; this chapter supplies the rules.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Describe an experiment by its sample space and events, and compute probabilities by counting.
+    \item Apply the complement and union rules.
+    \item Count arrangements and selections using factorials and $\binom nk$.
+    \item Define conditional probability and independence, and test events for independence.
+    \item Use total probability and Bayes' rule.
+    \item Compute packet error rates, and the error probability of a repetition code, from bit error probabilities.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Reasoning with Uncertainty}
+\label{sec:pr-why}
+
+A receiver never knows exactly which bit was sent. Noise flips some bits at random, a fading channel is strong one moment and weak the next, and the data themselves are unpredictable (otherwise there would be no need to send them). Probability is the mathematics of such uncertainty. Volume~1 used probabilities to define information and entropy; Volume~5 will develop information theory fully; Volume~6 asks how errors can be corrected. All of them need the few rules in this chapter, which are simple but must be used carefully.
+
+\section{Experiments, Outcomes and Events}
+\label{sec:pr-events}
+
+\begin{definition}[Sample space, outcome, event]
+A random \emph{experiment} is an action whose result cannot be predicted with certainty. Its \emph{sample space} $S$ is the set of all possible \emph{outcomes}. An \emph{event} is a set of outcomes (a part of $S$). We say an event \emph{occurs} if the actual outcome belongs to it.
+\end{definition}
+
+Example: rolling two dice, one after the other. An outcome is a pair $(a,b)$ with $a,b\in\{1,\dots,6\}$, so $S$ has $36$ outcomes. The event ``the sum is $7$'' contains $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$: six outcomes. The event ``the first die shows $6$'' contains $(6,1),\dots,(6,6)$, also six.
+
+\paragraph{Probability.} A \emph{probability} $\Prob(A)$ is a number assigned to each event $A$ with three rules (the \emph{axioms}): (i) $0\le\Prob(A)\le1$; (ii) $\Prob(S)=1$ (something must happen); (iii) if two events cannot occur together, $\Prob(A\text{ or }B)=\Prob(A)+\Prob(B)$. When all $N$ outcomes are equally likely,
+\begin{equation}
+  \Prob(A)=\frac{\text{number of outcomes in }A}{N}.
+  \label{eq:pr-equal}
+\end{equation}
+For the dice, $\Prob(\text{sum }7)=6/36=0.1667$ and $\Prob(\text{first is }6)=6/36$ (lab). Probabilities are fractions of the sample space, or the long-run fraction of experiments in which the event occurs.
+
+\subsection{Complement and union}
+The \emph{complement} $A^{c}$ (``not $A$'') contains all outcomes outside $A$. Since $A$ and $A^{c}$ cannot occur together and one of them must occur, rules (ii) and (iii) give $\Prob(A)+\Prob(A^{c})=1$:
+\begin{equation}
+  \Prob(A^{c})=1-\Prob(A).
+  \label{eq:pr-compl}
+\end{equation}
+For events that \emph{can} occur together, counting outcomes in the union ``$A$ or $B$'' counts each outcome in both ($A\cap B$, ``$A$ and $B$'') twice, so subtract it once:
+\begin{equation}
+  \Prob(A\cup B)=\Prob(A)+\Prob(B)-\Prob(A\cap B).
+  \label{eq:pr-union}
+\end{equation}
+Dice check: with $A=$ ``sum $7$'' and $B=$ ``first is $6$'', $A\cap B=\{(6,1)\}$, so $\Prob(A\cup B)=\tfrac6{36}+\tfrac6{36}-\tfrac1{36}=\tfrac{11}{36}=0.3056$, and counting the union directly gives $11/36$ (lab). \emph{Agreed.}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\draw (0,0) rectangle (7,3.6);
+\node[font=\small] at (0.5,3.3) {$S$};
+\draw[fill=blue!15,opacity=0.7] (2.6,1.8) circle (1.3);
+\draw[fill=red!15,opacity=0.7] (4.2,1.8) circle (1.3);
+\node[font=\small] at (1.9,1.8) {$A\setminus B$};
+\node[font=\small] at (4.9,1.8) {$B\setminus A$};
+\node[font=\small] at (3.4,1.8) {$A\cap B$};
+\node[font=\small,blue!70!black] at (2.2,3.35) {$A$};
+\node[font=\small,red!70!black] at (4.7,3.35) {$B$};
+\end{tikzpicture}
+\caption{Two events as regions of the sample space. $\Prob(A\cup B)$ counts the whole shaded area once; adding $\Prob(A)$ and $\Prob(B)$ counts the overlap $A\cap B$ twice, which \cref{eq:pr-union} corrects.}
+\label{fig:pr-venn}
+\end{figure}
+
+\begin{keyresult}
+\textbf{Basic rules.} $0\le\Prob\le1$, $\Prob(S)=1$, equally likely outcomes give $\Prob(A)=\tfrac{|A|}{N}$, $\Prob(A^{c})=1-\Prob(A)$, $\Prob(A\cup B)=\Prob(A)+\Prob(B)-\Prob(A\cap B)$.
+\end{keyresult}
+
+\section{Counting}
+\label{sec:pr-counting}
+
+\paragraph{The problem it solves.} With equally likely outcomes, probabilities need counting. Listing outcomes becomes impossible quickly (there are $2^{8}=256$ patterns of eight bits), so we need counting rules.
+
+\paragraph{Arrangements.} Four different symbols can be placed in order in $4\times3\times2\times1=4!=24$ ways: four choices for the first place, three for the second, and so on. In general $n$ distinct items have $n!=n(n-1)\cdots1$ orderings (lab: $4!=24$).
+
+\paragraph{Selections, derived.} How many ways are there to choose $k$ of $n$ items when order does not matter (the \emph{combinations}, written $\binom nk$)? Count \emph{ordered} selections two ways. First, $n(n-1)\cdots(n-k+1)=\dfrac{n!}{(n-k)!}$. Second, each unordered selection can be ordered in $k!$ ways, so ordered selections $=\binom nk\,k!$. Equating:
+\begin{equation}
+  \binom nk=\frac{n!}{k!\,(n-k)!}.
+  \label{eq:pr-comb}
+\end{equation}
+Examples (lab): $\binom82=28$ ways to place two errors among eight bits; $\binom{10}{3}=120$ ways to choose $3$ of $10$ channels. Check: $\sum_{k=0}^{8}\binom8k=256=2^{8}$, because every one of the $2^{8}$ bit patterns has some number $k$ of ones. \emph{Agreed.}
+
+\section{Conditional Probability and Independence}
+\label{sec:pr-cond}
+
+\paragraph{The problem it solves.} Partial information changes probabilities. If we know the first die shows $6$, the chance that the sum is $7$ is no longer what it was.
+
+\paragraph{Definition.} The \emph{conditional probability} of $A$ given that $B$ occurred is the fraction of $B$ in which $A$ also occurs:
+\begin{equation}
+  \Prob(A\mid B)=\frac{\Prob(A\cap B)}{\Prob(B)}\qquad(\Prob(B)>0).
+  \label{eq:pr-cond}
+\end{equation}
+Rearranged, this is the \emph{multiplication rule}, $\Prob(A\cap B)=\Prob(A\mid B)\,\Prob(B)$. Dice example: $\Prob(\text{sum }7\mid\text{first }6)=\tfrac{1/36}{6/36}=0.1667$, the same as the unconditional $\Prob(\text{sum }7)=0.1667$. For ``sum $11$'': $\Prob(\text{sum }11)=2/36=0.0556$ but $\Prob(\text{sum }11\mid\text{first }6)=0.1667$: knowing the first die is $6$ made a sum of $11$ three times as likely.
+
+\begin{definition}[Independence]
+Events $A$ and $B$ are \emph{independent} if knowing one does not change the probability of the other, $\Prob(A\mid B)=\Prob(A)$. By the multiplication rule this is equivalent to
+\begin{equation}
+  \Prob(A\cap B)=\Prob(A)\,\Prob(B).
+  \label{eq:pr-indep}
+\end{equation}
+\end{definition}
+
+This is the rule Volume~1 used when it multiplied the probabilities of successive bits. For the dice, $\Prob(A)\Prob(B)=\tfrac16\cdot\tfrac16=0.0278$ equals $\Prob(A\cap B)=\tfrac1{36}$: ``sum $7$'' and ``first is $6$'' are independent, which may be a surprise. ``Sum $11$'' and ``first is $6$'' are not.
+
+\begin{commonmistake}
+Independent is not the same as ``cannot occur together''. Events that cannot both occur (for example, ``the first die is $1$'' and ``the first die is $2$'') are \emph{strongly dependent}: if one occurred, the other certainly did not. Also, never multiply probabilities of events that are not independent.
+\end{commonmistake}
+
+\section{Total Probability and Bayes' Rule}
+\label{sec:pr-bayes}
+
+\paragraph{The problem it solves.} A receiver sees an output and must infer the input. We know how likely each output is for each input (the channel), and we want the reverse.
+
+\paragraph{Total probability.} If events $A_{1},\dots,A_{m}$ are mutually exclusive and cover $S$, then any event $B$ is split into the pieces $B\cap A_{i}$, and by the multiplication rule
+\begin{equation}
+  \Prob(B)=\sum_{i}\Prob(B\mid A_{i})\,\Prob(A_{i}).
+  \label{eq:pr-total}
+\end{equation}
+
+\paragraph{Bayes' rule, derived.} The event ``$A$ and $B$'' can be written two ways by the multiplication rule: $\Prob(A\mid B)\Prob(B)=\Prob(B\mid A)\Prob(A)$. Dividing by $\Prob(B)$,
+\begin{equation}
+  \Prob(A\mid B)=\frac{\Prob(B\mid A)\,\Prob(A)}{\Prob(B)}.
+  \label{eq:pr-bayes}
+\end{equation}
+The denominator is given by \cref{eq:pr-total}. The prior $\Prob(A)$ is what we believed before the observation; $\Prob(A\mid B)$ is the updated belief.
+
+\subsection{Communication use: the binary symmetric channel}
+A \emph{binary symmetric channel} (BSC) flips each bit independently with probability $p$ (the \emph{crossover probability}). With $p=0.1$, $\Prob(\text{received }1\mid\text{sent }1)=0.9$ and $\Prob(\text{received }1\mid\text{sent }0)=0.1$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth]
+\node[circle,draw,minimum size=8mm] (s0) at (0,1.2) {$0$};
+\node[circle,draw,minimum size=8mm] (s1) at (0,-1.2) {$1$};
+\node[circle,draw,minimum size=8mm] (r0) at (4.5,1.2) {$0$};
+\node[circle,draw,minimum size=8mm] (r1) at (4.5,-1.2) {$1$};
+\draw[->,thick] (s0) -- (r0) node[midway,above,font=\small]{$1-p$};
+\draw[->,thick] (s1) -- (r1) node[midway,below,font=\small]{$1-p$};
+\draw[->,thick,red!70!black] (s0) -- (r1) node[pos=0.22,right,font=\small]{$p$};
+\draw[->,thick,red!70!black] (s1) -- (r0) node[pos=0.22,right,font=\small]{$p$};
+\node[font=\small] at (0,-2.1) {sent};
+\node[font=\small] at (4.5,-2.1) {received};
+\end{tikzpicture}
+\caption{The binary symmetric channel. Each bit is received correctly with probability $1-p$ and flipped with probability $p$.}
+\label{fig:pr-bsc}
+\end{figure}
+
+If the receiver sees a $1$, how likely is it that a $1$ was sent? Let $p_{1}=\Prob(\text{sent }1)$. By \cref{eq:pr-total} and \cref{eq:pr-bayes},
+\[
+  \Prob(\text{received }1)=p_{1}(1-p)+(1-p_{1})p,\qquad
+  \Prob(\text{sent }1\mid\text{received }1)=\frac{p_{1}(1-p)}{p_{1}(1-p)+(1-p_{1})p}.
+\]
+For equally likely bits, $p_{1}=0.5$: $\Prob(\text{received }1)=0.5$ and the posterior is $0.45/0.5=0.9$. If instead $p_{1}=0.2$ (the sender sends mostly zeros): $\Prob(\text{received }1)=0.2\times0.9+0.8\times0.1=0.26$ and the posterior is $0.18/0.26=0.6923$. The same channel output is weaker evidence when the input was unlikely to be $1$ to begin with (lab values). \emph{Agreed with the limiting case:} if $p=0$, the posterior is $1$ whatever $p_{1}$ is.
+
+\section{Independent Errors and Repetition}
+\label{sec:pr-errors}
+
+\paragraph{Packets.} If bits are corrupted independently, each correctly with probability $1-p$, then by \cref{eq:pr-indep} all $n$ bits are correct with probability $(1-p)^{n}$, and at least one is wrong with probability (by \cref{eq:pr-compl}) $1-(1-p)^{n}$. For $p=0.1$ and $n=8$: $0.9^{8}=0.4305$ and $1-0.4305=0.5695$. For a bit error rate of $10^{-3}$ and a $1000$-bit packet: $1-0.999^{1000}=0.6323$ (lab). A tiny bit error rate still ruins most long packets; this is why packets carry error-detecting codes (Volume~6).
+
+\paragraph{Repetition code.} Send every bit three times and decide by majority vote. The decision is wrong when two or three of the three copies are flipped. Two flips can happen in $\binom32=3$ ways, each with probability $p^{2}(1-p)$; three flips with probability $p^{3}$. So
+\begin{equation}
+  P_{\mathrm{err}}=3p^{2}(1-p)+p^{3}.
+  \label{eq:pr-rep}
+\end{equation}
+For $p=0.1$ this is $3(0.01)(0.9)+0.001=0.028$. The lab simulates $200\,000$ trials and finds $0.0279$. \emph{Agreed.} The error probability fell from $0.1$ to $0.028$, but the price is that the data rate fell to one third. Volume~6 shows how cleverer codes gain far more for the same price.
+
+\begin{sanitycheck}
+Limits of \cref{eq:pr-rep}: $p=0$ gives $0$; $p=\tfrac12$ gives $3\cdot\tfrac14\cdot\tfrac12+\tfrac18=\tfrac12$, as it should (a coin toss cannot be improved by repeating it); $p=1$ gives $0+1=1$ (all bits flipped, majority wrong). \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{chemlens}
+Probability enters chemical engineering through sampling and quality control: a batch passes if every one of $n$ independent samples is in specification, a probability $(1-p)^{n}$, exactly as for a packet. \emph{Where the analogy fails:} defects in a process are often correlated (a bad feed affects every sample), and then the independence rule \cref{eq:pr-indep} cannot be used.
+\end{chemlens}
+
+\section{A Short Computer Lab}
+\label{sec:pr-lab}
+
+\lstinputlisting[caption={Counting, conditional probability, Bayes' rule and a repetition code.},label={lst:pr-probability}]{code/ch16_probability.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+outcomes: 36; P(sum 7) = 6/36 = 0.1667; P(first is 6) = 6/36
+P(A and B) = 1/36; P(A or B) = 11/36 = 0.3056; P(A) + P(B) - P(A and B) = 0.3056
+P(A | B) = P(A and B)/P(B) = 0.1667; independent? P(A) P(B) = 0.0278 vs P(A and B) = 0.0278
+P(sum 11) = 2/36; P(sum 11 | first is 6) = 0.1667
+C(8,2) = 28  sum of C(8,k) = 256  2^8 = 256
+orderings of 4 distinct symbols: 24  ways to choose 3 of 10 channels: 120
+p = 0.1: all 8 bits correct = 0.4305; at least one error = 0.5695
+BER 1e-3, 1000-bit packet: packet error rate = 0.6323
+P(sent 1) = 0.5: P(received 1) = 0.5000; P(sent 1 | received 1) = 0.9000
+P(sent 1) = 0.2: P(received 1) = 0.2600; P(sent 1 | received 1) = 0.6923
+majority of 3, p = 0.1: exact error 0.0280; simulated 0.0279 (200000 trials)
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item $\Prob(A)=|A|/N$ for equally likely outcomes; $\Prob(A^{c})=1-\Prob(A)$; $\Prob(A\cup B)=\Prob(A)+\Prob(B)-\Prob(A\cap B)$.
+    \item $n!$ orderings; $\binom nk=n!/(k!(n-k)!)$ selections.
+    \item $\Prob(A\mid B)=\Prob(A\cap B)/\Prob(B)$; independent events satisfy $\Prob(A\cap B)=\Prob(A)\Prob(B)$.
+    \item Bayes: $\Prob(A\mid B)=\Prob(B\mid A)\Prob(A)/\Prob(B)$.
+    \item $n$ independent bits are all correct with probability $(1-p)^{n}$; a majority-of-three repetition code has $P_{\mathrm{err}}=3p^{2}(1-p)+p^{3}$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Two fair dice are rolled. Find $\Prob(\text{sum }8)$.
+
+\exercise[Warm-up] Find the probability of at least one six when two dice are rolled.
+
+\exercise[Calculation] In how many ways can $2$ of $6$ subcarriers be chosen for a pilot? In how many orders can $5$ different packets be sent?
+
+\exercise[Calculation] Bits are flipped independently with probability $0.05$. What is the probability that all $8$ bits of a byte arrive correctly?
+
+\exercise[Calculation] A BSC has $p=0.1$ and $\Prob(\text{sent }1)=0.9$. Find $\Prob(\text{sent }1\mid\text{received }1)$.
+
+\exercise[Calculation] For a fair die, let $A=$ ``even'' and $B=$ ``at least $4$''. Are they independent?
+
+\exercise[Calculation] A five-fold repetition code with majority vote is used on a channel with $p=0.1$. Find its error probability.
+
+\exercise[Calculation] A $500$-bit packet is sent with an independent bit error probability of $10^{-4}$. What is the probability that the packet contains at least one error?
+
+\exercise[Concept] Prove $\Prob(A^{c})=1-\Prob(A)$ from the three axioms.
+
+\exercise[Lab] Two dice are rolled. Find $\Prob(\text{sum }10\mid\text{first die }4)$, and say whether ``sum $10$'' and ``first die $4$'' are independent.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{16.1:} The sum $8$ occurs for $(2,6),(3,5),(4,4),(5,3),(6,2)$: $5/36=0.1389$.
+
+\textbf{16.2:} $\Prob=1-\Prob(\text{no six})=1-\tfrac{25}{36}=\tfrac{11}{36}=0.3056$.
+
+\textbf{16.3:} $\binom62=15$; $5!=120$.
+
+\textbf{16.4:} $0.95^{8}=0.6634$.
+
+\textbf{16.5:} $\Prob(\text{received }1)=0.9\times0.9+0.1\times0.1=0.82$; posterior $=0.81/0.82=0.9878$.
+
+\textbf{16.6:} $\Prob(A)=\tfrac12$, $\Prob(B)=\tfrac12$, $\Prob(A\cap B)=\Prob(\{4,6\})=\tfrac13\ne\tfrac14$: not independent.
+
+\textbf{16.7:} At least $3$ of $5$ flipped: $\binom53p^{3}(1-p)^{2}+\binom54p^{4}(1-p)+p^{5}=10(0.001)(0.81)+5(0.0001)(0.9)+0.00001=0.0081+0.00045+0.00001=0.00856$.
+
+\textbf{16.8:} $1-(1-10^{-4})^{500}=1-0.95123=0.0488$.
+
+\textbf{16.9:} $A$ and $A^{c}$ cannot occur together, so by axiom (iii) $\Prob(A)+\Prob(A^{c})=\Prob(A\cup A^{c})=\Prob(S)=1$ by axiom (ii); rearrange.
+
+\textbf{16.10:} Given first die $4$, the sum is $10$ only if the second is $6$: probability $\tfrac16=0.1667$. But $\Prob(\text{sum }10)=\tfrac3{36}=0.0833$, so the events are not independent.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Probability is introduced in \citet{kreyszig2011}; its role in communication is developed in \citet{proakis2007} and in \citet{cover2006}, and the binary symmetric channel is central in \citet{shannon1948}. Chapter~17 turns outcomes into numbers.

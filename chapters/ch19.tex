@@ -1,0 +1,371 @@
+\chapter{Gaussian and Other Important Distributions}
+\label{ch:gaussian-distributions}
+
+\begin{prerequisites}
+Chapter~\ref{ch:logarithms-decibels} (the exponential function, decibels), Chapter~\ref{ch:integration} (integration, substitution, parts) and Chapters~\ref{ch:random-variables} and~\ref{ch:expectation-variance} (PDF, mean, variance).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Derive the Gaussian density from a symmetry argument and normalise it without a double integral.
+    \item Define $\Phi$, $Q$, $\mathrm{erf}$ and $\mathrm{erfc}$, standardise a Gaussian variable, and use the $68$--$95$--$99.7$ rule.
+    \item Bound the tail $Q(x)$ and explain why it falls so steeply.
+    \item Explain why thermal noise is Gaussian and compute the noise power $kTB$.
+    \item Derive the bit error rate $Q(\sqrt{\mathrm{SNR}})$ of binary antipodal signalling.
+    \item Derive the Rayleigh distribution of a fading envelope and compute fade probabilities.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Why the Bell Curve Is Everywhere}
+\label{sec:ga-why}
+
+\paragraph{The problem it solves.} Noise in a receiver is the sum of the motion of an enormous number of electrons. We cannot follow them one by one, but the total behaves in a simple, universal way: its density is a bell curve. That curve decides how often a receiver makes a bit error, so it is the most important distribution in this book. Chapter~\ref{ch:integration} remarked that $e^{-x^{2}}$ has no simple antiderivative and that the bell curve is ``handled differently''; this chapter shows how.
+
+\section{Deriving the Gaussian Density}
+\label{sec:ga-derive}
+
+Consider a small random error vector $(X,Y)$ in the plane, such as the position error of a dart on a board or the in-phase and quadrature noise of Chapter~\ref{ch:trigonometry-angles}. We make two reasonable assumptions: (i) $X$ and $Y$ are independent; (ii) the error has no preferred direction, so the joint density depends only on the distance $r=\sqrt{x^{2}+y^{2}}$ from the origin.
+
+\paragraph{Step 1.} Independence means the joint density is $f(x)f(y)$. No preferred direction means it equals some function $g(r^{2})=g(x^{2}+y^{2})$. So
+\[
+  f(x)f(y)=g(x^{2}+y^{2}).
+\]
+\paragraph{Step 2.} Put $y=0$: $f(x)f(0)=g(x^{2})$, hence $g(u)=f(0)f(\sqrt u)$ for $u\ge0$. Likewise $f(y)f(0)=g(y^{2})$.
+
+\paragraph{Step 3.} Multiply the last two relations: $f(x)f(y)f(0)^{2}=g(x^{2})g(y^{2})$. The left side equals $g(x^{2}+y^{2})f(0)^{2}$ by Step 1. With $u=x^{2}$, $v=y^{2}$ and $k(u)=g(u)/f(0)^{2}$ this reads
+\[
+  k(u+v)=k(u)\,k(v).
+\]
+\paragraph{Step 4.} A smooth function that turns sums into products is an exponential (Chapter~\ref{ch:logarithms-decibels}: $e^{a+b}=e^{a}e^{b}$), so $k(u)=e^{-\alpha u}$ for some constant $\alpha$. It must decay, since large errors are rare and the total probability is finite, so $\alpha>0$. Then $g(u)=f(0)^{2}e^{-\alpha u}$ and, from Step 2, $f(x)=g(x^{2})/f(0)$, that is
+\begin{equation}
+  f(x)=C\,e^{-\alpha x^{2}}.
+  \label{eq:ga-shape}
+\end{equation}
+
+\subsection{Finding \texorpdfstring{$C$}{C} by the ring trick}
+We need $\int_{-\infty}^{\infty}Ce^{-\alpha x^{2}}\dd x=1$. Let $I=\int_{-\infty}^{\infty}e^{-\alpha x^{2}}\dd x$. There is no antiderivative, so we compute $I^{2}$ instead. $I\cdot I$ sums $e^{-\alpha x^{2}}e^{-\alpha y^{2}}=e^{-\alpha(x^{2}+y^{2})}=e^{-\alpha r^{2}}$ over every point $(x,y)$ of the plane, so $I^{2}$ is the \emph{volume} under the surface of height $e^{-\alpha r^{2}}$ above the plane.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\draw[->] (-3,0) -- (3.2,0) node[right]{$x$};
+\draw[->] (0,-3) -- (0,3.2) node[above]{$y$};
+\draw[thick] (0,0) circle (2.4);
+\fill[blue!25,even odd rule] (0,0) circle (1.7) (0,0) circle (1.95);
+\draw (0,0) circle (1.7);
+\draw (0,0) circle (1.95);
+\draw[<->] (0,0) -- (-1.2,-1.47) node[midway,left,font=\small]{$r$};
+\node[font=\small,anchor=west] at (2.7,1.6) {ring: area $2\pi r\,\mathrm{d}r$};
+\draw[<->] (1.7,-0.45) -- (1.95,-0.45);
+\node[font=\small,anchor=north west] at (2.0,-0.45) {$\mathrm{d}r$};
+\end{tikzpicture}
+\caption{The ring trick. The plane is cut into thin rings. A ring of radius $r$ and thickness $\mathrm{d}r$ has area (length $2\pi r$ times width $\mathrm{d}r$), and the height $e^{-\alpha r^{2}}$ is the same all round it.}
+\label{fig:ga-ring}
+\end{figure}
+
+Slice the volume into thin rings (\cref{fig:ga-ring}). Each ring has area $2\pi r\dd r$ and height $e^{-\alpha r^{2}}$, so
+\[
+  I^{2}=\int_{0}^{\infty}2\pi r\,e^{-\alpha r^{2}}\dd r=\Bigl[-\frac{\pi}{\alpha}e^{-\alpha r^{2}}\Bigr]_{0}^{\infty}=\frac{\pi}{\alpha},
+\]
+because $\tfrac{\mathrm d}{\mathrm dr}\bigl(-\tfrac\pi\alpha e^{-\alpha r^{2}}\bigr)=2\pi re^{-\alpha r^{2}}$ (chain rule, Chapter~\ref{ch:differentiation}). So $I=\sqrt{\pi/\alpha}$ and $C=\sqrt{\alpha/\pi}$.
+
+\subsection{Finding \texorpdfstring{$\alpha$}{alpha}: the variance}
+The mean is $0$ by symmetry. For the variance, integrate by parts with $u=x$, $\mathrm dv=xe^{-\alpha x^{2}}\mathrm dx$, so $v=-\tfrac{1}{2\alpha}e^{-\alpha x^{2}}$:
+\[
+  \int_{-\infty}^{\infty}x^{2}e^{-\alpha x^{2}}\dd x=\Bigl[-\frac{x\,e^{-\alpha x^{2}}}{2\alpha}\Bigr]_{-\infty}^{\infty}+\frac1{2\alpha}\int_{-\infty}^{\infty}e^{-\alpha x^{2}}\dd x=0+\frac{I}{2\alpha}.
+\]
+Multiplying by $C=1/I$ gives $\sigma^{2}=\Expect[X^{2}]=\dfrac1{2\alpha}$, so $\alpha=\dfrac1{2\sigma^{2}}$. Shifting the centre to $\mu$ gives the \emph{Gaussian} (normal) density
+\begin{equation}
+  f(x)=\frac1{\sigma\sqrt{2\pi}}\,e^{-(x-\mu)^{2}/(2\sigma^{2})},\qquad X\sim\mathcal N(\mu,\sigma^{2}).
+  \label{eq:ga-pdf}
+\end{equation}
+The standard case $\mu=0$, $\sigma=1$ is written $\varphi(z)=\tfrac1{\sqrt{2\pi}}e^{-z^{2}/2}$.
+
+\paragraph{Sanity check.} Lab: $\int e^{-x^{2}/2}\dd x=2.506628=\sqrt{2\pi}$ (the case $\alpha=\tfrac12$ of $I=\sqrt{\pi/\alpha}$); $\int\varphi=1.000000$ and $\int z^{2}\varphi=1.000000$, confirming area $1$ and variance $1$. \emph{Agreed.}
+
+\begin{keyresult}
+\textbf{Gaussian density.} $f(x)=\dfrac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^{2}/(2\sigma^{2})}$, with mean $\mu$ and variance $\sigma^{2}$. It is the only density from independent, direction-free errors.
+\end{keyresult}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.4cm,xlabel={$z$},ylabel={$\varphi(z)$},
+  domain=-4:4,xmin=-4,xmax=4,ymin=0,ymax=0.45,samples=80,
+  xtick={-3,-2,-1,0,1,2,3}]
+\addplot[name path=f,thick,blue!70!black] {exp(-x^2/2)/sqrt(2*pi)};
+\path[name path=axis] (axis cs:-4,0) -- (axis cs:4,0);
+\addplot[blue!15] fill between[of=f and axis,soft clip={domain=-3:3}];
+\addplot[blue!30] fill between[of=f and axis,soft clip={domain=-2:2}];
+\addplot[blue!50] fill between[of=f and axis,soft clip={domain=-1:1}];
+\node[font=\small] at (axis cs:0,0.12) {$68.27\%$};
+\node[font=\scriptsize,anchor=south] at (axis cs:2.35,0.035) {$95.45\%$};
+\end{axis}
+\end{tikzpicture}
+\caption{The standard Gaussian density. The darkest band is $|z|<1$ (probability $0.6827$), the next $|z|<2$ ($0.9545$), the lightest $|z|<3$ ($0.9973$).}
+\label{fig:ga-bell}
+\end{figure}
+
+\section{\texorpdfstring{$\Phi$, $Q$}{Phi, Q}, erf and erfc}
+\label{sec:ga-q}
+
+\paragraph{The problem it solves.} Probabilities for a Gaussian are areas, and the density has no antiderivative. We name the areas we need and tabulate them (or let software compute them).
+
+\begin{definition}[$\Phi$, $Q$, erf, erfc]
+\[
+  \Phi(x)=\int_{-\infty}^{x}\varphi(t)\dd t,\qquad Q(x)=1-\Phi(x)=\int_{x}^{\infty}\varphi(t)\dd t,
+\]
+\[
+  \mathrm{erf}(x)=\frac2{\sqrt\pi}\int_{0}^{x}e^{-t^{2}}\dd t,\qquad \mathrm{erfc}(x)=1-\mathrm{erf}(x)=\frac2{\sqrt\pi}\int_{x}^{\infty}e^{-t^{2}}\dd t.
+\]
+\end{definition}
+
+$Q(x)$ is the probability that a standard Gaussian exceeds $x$.
+
+\paragraph{Standardising.} If $X\sim\mathcal N(\mu,\sigma^{2})$ then $\Prob(X>a)=\int_a^\infty f$. Substituting $t=(x-\mu)/\sigma$ (so $\mathrm dx=\sigma\,\mathrm dt$) turns $f(x)\dd x$ into $\varphi(t)\dd t$ and the lower limit into $(a-\mu)/\sigma$:
+\begin{equation}
+  \Prob(X>a)=Q\!\left(\frac{a-\mu}{\sigma}\right).
+  \label{eq:ga-standard}
+\end{equation}
+Only one table, for $Q$, is ever needed. By symmetry of $\varphi$, $Q(-x)=1-Q(x)$ and $Q(0)=\tfrac12$ (lab: $Q(0)=0.5000$, $Q(x)+Q(-x)=1.0000$).
+
+\paragraph{Relation to erfc.} In $Q(x)=\int_x^\infty\tfrac1{\sqrt{2\pi}}e^{-s^{2}/2}\dd s$ put $s=\sqrt2\,t$, $\mathrm ds=\sqrt2\,\mathrm dt$. The limit becomes $x/\sqrt2$ and
+\begin{equation}
+  Q(x)=\frac1{\sqrt\pi}\int_{x/\sqrt2}^{\infty}e^{-t^{2}}\dd t=\tfrac12\,\mathrm{erfc}\!\Bigl(\frac{x}{\sqrt2}\Bigr).
+  \label{eq:ga-erfc}
+\end{equation}
+Software usually provides erfc (Python: \texttt{math.erfc}), so this is how $Q$ is computed. Lab: $Q(1)=0.158655$ from direct integration, equal to the erfc route.
+
+\paragraph{The 68--95--99.7 rule.} $\Prob(|Z|<k)=1-2Q(k)$. Lab: $k=1,2,3$ give $0.6827,\ 0.9545,\ 0.9973$. A Gaussian sample is within one standard deviation of its mean about two times out of three, and almost never beyond three.
+
+\subsection{How steeply the tail falls}
+For $t\ge x>0$ we have $t/x\ge1$, so
+\[
+  Q(x)=\int_x^\infty\varphi(t)\dd t<\int_x^\infty\frac tx\varphi(t)\dd t=\frac1x\Bigl[-\varphi(t)\Bigr]_x^\infty=\frac{\varphi(x)}x,
+\]
+using $\tfrac{\mathrm d}{\mathrm dt}\bigl(-\varphi(t)\bigr)=t\varphi(t)$. Hence
+\begin{equation}
+  Q(x)<\frac{e^{-x^{2}/2}}{x\sqrt{2\pi}}.
+  \label{eq:ga-bound}
+\end{equation}
+The lab compares them: at $x=1$, $Q=0.15866$ against bound $0.24197$; at $x=3$, $1.3499\times10^{-3}$ against $1.4773\times10^{-3}$; at $x=6$, $9.8659\times10^{-10}$ against $1.0126\times10^{-9}$. The bound is poor for small $x$ (at $x=0.5$ it exceeds $0.7$, more than the true $0.3085$) but becomes accurate in the tail where we need it. The tail falls like $e^{-x^{2}/2}$: faster than any exponential. Moving from $x=3$ to $x=6$ shrinks $Q$ by a factor of $10^{6}$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth,height=5.4cm,ymode=log,xlabel={$x$},ylabel={$Q(x)$},
+  xmin=0,xmax=6,ymin=1e-10,ymax=1,xtick={0,1,2,3,4,5,6}]
+\addplot[only marks,mark=*,blue!70!black] coordinates {(0.5,3.0854e-01) (1,1.5866e-01) (2,2.2750e-02) (3,1.3499e-03) (4,3.1671e-05) (5,2.8665e-07) (6,9.8659e-10)};
+\addplot[mark=square*,red!70!black,dashed] coordinates {(1,2.4197e-01) (2,2.6995e-02) (3,1.4773e-03) (4,3.3458e-05) (5,2.9734e-07) (6,1.0126e-09)};
+\legend{$Q(x)$,bound}
+\end{axis}
+\end{tikzpicture}
+\caption{$Q(x)$ and the bound of \cref{eq:ga-bound} on a logarithmic axis, from the lab table. The two lines merge for large $x$, and the drop is steeper than any straight line on this axis.}
+\label{fig:ga-tail}
+\end{figure}
+
+\begin{keyresult}
+\textbf{Standard tools.} $\Prob(X>a)=Q\bigl(\tfrac{a-\mu}\sigma\bigr)$, $\ Q(x)=\tfrac12\mathrm{erfc}(x/\sqrt2)$, $\ Q(x)<\dfrac{e^{-x^{2}/2}}{x\sqrt{2\pi}}$.
+\end{keyresult}
+
+\begin{commonmistake}
+Forgetting to standardise: $\Prob(X>a)$ for $X\sim\mathcal N(\mu,\sigma^{2})$ is $Q((a-\mu)/\sigma)$, not $Q(a)$. Also, $\sigma^{2}$ is the second parameter of $\mathcal N(\mu,\sigma^{2})$; do not put $\sigma$ in the formula where $\sigma^{2}$ belongs.
+\end{commonmistake}
+
+\section{Thermal Noise and the Central Limit Theorem}
+\label{sec:ga-noise}
+
+\paragraph{Why Gaussian?} The \emph{central limit theorem} (CLT) says: the sum of many independent random contributions, none dominating, has a distribution close to Gaussian, whatever the distribution of the individual terms. Thermal agitation of electrons in a resistor produces the sum of countless tiny independent pulses, so the noise voltage is Gaussian. The lab shows the CLT at work: adding $12$ uniform numbers on $[0,1]$ and subtracting $6$ gives mean $0$ and standard deviation $1.0000$ (variance $12\times\tfrac1{12}=1$, a calculation as in Chapter~\ref{ch:expectation-variance}), and the fraction of values within $\pm1$ is $0.6789$, against $0.6827$ for a true Gaussian. We state the CLT without proof.
+
+\paragraph{Noise power.} Statistical physics gives the mean square open-circuit thermal noise voltage of a resistance $R$ at temperature $T$, observed in bandwidth $B$:
+\begin{equation}
+  v_{n}^{2}=4kTRB,\qquad k=1.380649\times10^{-23}\ \mathrm{J/K}.
+  \label{eq:ga-johnson}
+\end{equation}
+(This is the Johnson--Nyquist result, \citealp{johnson1928,nyquist1928thermal}; we quote it rather than derive it.) Connect a matched load $R$: the source $v_{n}$ and the two resistors form a divider, so the load voltage is $v_{n}/2$, and the power delivered is $\dfrac{(v_{n}/2)^{2}}{R}=\dfrac{v_{n}^{2}}{4R}$:
+\begin{equation}
+  N=kTB.
+  \label{eq:ga-ktb}
+\end{equation}
+Lab ($R=50\ \Omega$, $B=1$ MHz, $T=290$ K): $v_{n,\mathrm{rms}}=0.895\ \mu$V, and the delivered power is $4.004\times10^{-15}$ W $=-113.98$ dBm, the same from either formula. Per hertz this is $-113.98-60=-173.98$ dBm/Hz, the value usually quoted as $-174$ dBm/Hz. Doubling the bandwidth doubles the noise power (adds $3$ dB). This is the thermal noise floor behind the noise power met in Volume~1.
+
+\begin{chemlens}
+Thermal noise is the electrical cousin of Brownian motion: random thermal jostling of molecules, summed over huge numbers, gives Gaussian displacement. \emph{Where the analogy fails:} thermal noise in a resistor is white (flat in frequency up to very high frequencies), while concentration fluctuations in a reactor depend on mixing time and are not white.
+\end{chemlens}
+
+\section{Bit Error Rate of Binary Signalling}
+\label{sec:ga-ber}
+
+\paragraph{The problem it solves.} A receiver gets a noisy voltage and must decide which bit was sent. How often does it err?
+
+Send bit $1$ as $+A$ volts and bit $0$ as $-A$ volts (equally likely), a scheme called binary antipodal signalling. The receiver sees $r=\pm A+N$ where the noise $N\sim\mathcal N(0,\sigma^{2})$, and decides ``$1$'' if $r>0$, ``$0$'' otherwise. Suppose $+A$ was sent. An error occurs when $A+N<0$, i.e.\ $N<-A$. By \cref{eq:ga-standard} and symmetry,
+\[
+  \Prob(N<-A)=\Prob(N>A)=Q\!\left(\frac{A}{\sigma}\right).
+\]
+The case of $-A$ is the mirror image, so the overall error probability is the same. The signal power is $A^{2}$ and the noise power $\sigma^{2}$, so $\mathrm{SNR}=A^{2}/\sigma^{2}$ and
+\begin{equation}
+  \mathrm{BER}=Q\!\left(\sqrt{\mathrm{SNR}}\right).
+  \label{eq:ga-ber}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth,height=5.2cm,xlabel={$r$ (received voltage)},ylabel={density},
+  domain=-4:4,xmin=-4,xmax=4,ymin=0,ymax=0.5,samples=80,ytick=\empty,
+  xtick={-1.5,0,1.5},xticklabels={$-A$,$0$,$+A$}]
+\addplot[name path=f1,thick,blue!70!black] {exp(-(x+1.5)^2/(2*0.64))/(0.8*sqrt(2*pi))};
+\addplot[name path=f2,thick,red!70!black] {exp(-(x-1.5)^2/(2*0.64))/(0.8*sqrt(2*pi))};
+\path[name path=axis] (axis cs:-4,0) -- (axis cs:4,0);
+\addplot[blue!40] fill between[of=f1 and axis,soft clip={domain=0:4}];
+\addplot[red!40] fill between[of=f2 and axis,soft clip={domain=-4:0}];
+\draw[dashed] (axis cs:0,0) -- (axis cs:0,0.5);
+\node[font=\small,blue!70!black] at (axis cs:-2.4,0.42) {sent $-A$};
+\node[font=\small,red!70!black] at (axis cs:2.4,0.42) {sent $+A$};
+\end{axis}
+\end{tikzpicture}
+\caption{The received voltage is Gaussian around $-A$ or $+A$. The shaded tails past the decision threshold at $0$ are the bit errors; each has area $Q(A/\sigma)$.}
+\label{fig:ga-ber}
+\end{figure}
+
+Lab values of \cref{eq:ga-ber}: $0$ dB: $1.587\times10^{-1}$; $4$ dB: $5.650\times10^{-2}$; $8$ dB: $6.004\times10^{-3}$; $10$ dB: $7.827\times10^{-4}$; $12$ dB: $3.430\times10^{-5}$. From $8$ dB to $12$ dB the error rate falls from $6.0\times10^{-3}$ to $3.4\times10^{-5}$, a factor of about $175$ for only $4$ dB: the steepness of the tail. Reverse question: for $\mathrm{BER}=10^{-3}$ we need $Q(x)=10^{-3}$, $x=3.090$, so $\mathrm{SNR}=x^{2}=9.55=9.80$ dB; for $10^{-6}$, $x=4.753$, $\mathrm{SNR}=22.60=13.54$ dB. Reducing the error rate a thousandfold costs only $3.7$ dB.
+
+\emph{Check by simulation:} $400\,000$ bits at $\mathrm{SNR}=6$ dB give a measured $0.0228$, against $Q(\sqrt{\mathrm{SNR}})=0.0230$. \emph{Agreed.} Limiting cases: as $\mathrm{SNR}\to0$ the argument tends to $0$ and $\mathrm{BER}\to Q(0)=\tfrac12$ (pure guessing); as $\mathrm{SNR}\to\infty$, $\mathrm{BER}\to0$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=0.8\textwidth,height=5.4cm,xlabel={SNR (dB)},ylabel={BER},
+  xmin=0,xmax=12,ymin=1e-5,ymax=1,grid=both,xtick={0,2,4,6,8,10,12}]
+\addplot[thick,mark=*,blue!70!black] coordinates {(0,1.5866e-01) (2,1.0403e-01) (4,5.6495e-02) (6,2.3007e-02) (8,6.0044e-03) (10,7.8270e-04) (12,3.4303e-05)};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{BER of binary antipodal signalling, $Q(\sqrt{\mathrm{SNR}})$, computed in the lab. The ``waterfall'' shape is the steep Gaussian tail.}
+\label{fig:ga-berplot}
+\end{figure}
+
+\begin{keyresult}
+\textbf{Bit error rate.} For antipodal signalling in Gaussian noise, $\mathrm{BER}=Q(A/\sigma)=Q(\sqrt{\mathrm{SNR}})$.
+\end{keyresult}
+
+\paragraph{Distance and constellations.} In general the argument of $Q$ is proportional to half the distance between the two nearest signal points divided by $\sigma$. At equal average symbol energy, QPSK points $(\pm1\pm j)/\sqrt2$ are $\sqrt2=1.4142$ apart while $16$-QAM points $(\pm1,\pm3)/\sqrt{10}$ (Chapter~\ref{ch:complex-numbers}) are $2/\sqrt{10}=0.6325$ apart. The ratio is $0.4472=1/\sqrt5$, or $-6.99$ dB (lab). To keep the same $Q$-argument, $16$-QAM needs about $7$ dB more SNR. This is the price of sending more bits per symbol. Volume~8 develops this for cellular systems.
+
+\section{Fading and the Rayleigh Distribution}
+\label{sec:ga-rayleigh}
+
+\paragraph{The problem it solves.} Chapter~\ref{ch:euler-phasors} showed that several signal paths add as phasors, giving a sum whose amplitude depends on the phases, and promised a statistical treatment. When many scattered paths arrive with random phases, the in-phase and quadrature sums $X$ and $Y$ are each a sum of many independent terms, hence Gaussian by the CLT, and independent with zero mean and the same variance $\sigma^{2}$. The envelope (amplitude) is $R=\sqrt{X^{2}+Y^{2}}$.
+
+\paragraph{Derivation.} The density of $(X,Y)$ is $\dfrac{1}{2\pi\sigma^{2}}e^{-(x^{2}+y^{2})/(2\sigma^{2})}$. The event $R\le r$ is the disc of radius $r$. Cutting it into rings as in \cref{fig:ga-ring} (area $2\pi\rho\dd\rho$ at radius $\rho$):
+\[
+  \Prob(R\le r)=\int_{0}^{r}\frac{1}{2\pi\sigma^{2}}e^{-\rho^{2}/(2\sigma^{2})}2\pi\rho\dd\rho=\Bigl[-e^{-\rho^{2}/(2\sigma^{2})}\Bigr]_{0}^{r}=1-e^{-r^{2}/(2\sigma^{2})}.
+\]
+Differentiating, $f_{R}(r)=\dfrac{r}{\sigma^{2}}e^{-r^{2}/(2\sigma^{2})}$ for $r\ge0$: the \emph{Rayleigh} density. Check: as $r\to\infty$ the CDF tends to $1$. Lab, $\sigma=1$: $\Prob(R\le0.5)=0.1175$, $\Prob(R\le1)=0.3935$, $\Prob(R\le2)=0.8647$.
+
+\paragraph{Power and fade depth.} The power is proportional to $R^{2}$, whose mean is $2\sigma^{2}$. The event ``$R^{2}\le x\cdot2\sigma^{2}$'' has probability $1-e^{-x}$, so
+\begin{equation}
+  \Prob(\text{power}\le x\times\text{mean power})=1-e^{-x}.
+  \label{eq:ga-fade}
+\end{equation}
+The power is therefore exponentially distributed with respect to its mean. For a fade $10$ dB below the mean, $x=0.1$: $1-e^{-0.1}=0.0952$ (simulation $0.0948$). For $20$ dB, $x=0.01$: $0.0100$ (simulation $0.0101$). \emph{Agreed.} So a Rayleigh channel is $10$ dB or more below its mean about $9.5\%$ of the time and $20$ dB below about $1\%$ of the time: each extra $10$ dB of fade is only ten times rarer. Compare this with the Gaussian noise tail, where a few extra dB cut the error rate tenfold. Fading is far more damaging than noise alone, which is why later volumes devote attention to diversity and coding against it.
+
+\section{A Short Computer Lab}
+\label{sec:ga-lab}
+
+\lstinputlisting[caption={The Gaussian, $Q$, BER, thermal noise, the CLT and Rayleigh fading.},label={lst:ga-gaussian}]{code/ch19_gaussian.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+integral of exp(-x^2/2), -10..10 = 2.506628; sqrt(2 pi) = 2.506628
+integral of phi = 1.000000; of x^2 phi = 1.000000
+P(|Z| < 1) = 0.6827   (numerical: 0.6827)
+P(|Z| < 2) = 0.9545   (numerical: 0.9545)
+P(|Z| < 3) = 0.9973   (numerical: 0.9973)
+x   Q(x)         bound exp(-x^2/2)/(x sqrt(2 pi))
+0.5 3.0854e-01   7.0413e-01
+1   1.5866e-01   2.4197e-01
+2   2.2750e-02   2.6995e-02
+3   1.3499e-03   1.4773e-03
+4   3.1671e-05   3.3458e-05
+5   2.8665e-07   2.9734e-07
+6   9.8659e-10   1.0126e-09
+Q(0) = 0.5000; Q(x) + Q(-x) = 1.0000; Q(1) via integral = 0.158655
+SNR (dB)  SNR      BER
+     0     1.000   1.587e-01
+     4     2.512   5.650e-02
+     8     6.310   6.004e-03
+    10    10.000   7.827e-04
+    12    15.849   3.430e-05
+BER 1e-03: Q argument = 3.090, SNR = 9.55 = 9.80 dB
+BER 1e-06: Q argument = 4.753, SNR = 22.60 = 13.54 dB
+6 dB: simulated BER = 0.0228 (400000 bits); Q(sqrt(SNR)) = 0.0230
+R = 50 ohm, B = 1 MHz, T = 290 K: open-circuit rms noise = 0.895 uV; delivered to a matched load vn^2/(4R) = 4.004e-15 W = k T B = 4.004e-15 W = -113.98 dBm
+sum of 12 uniforms - 6: mean = +0.0000, std = 1.0000; fraction within 1 = 0.6789 (Gaussian: 0.6827)
+Rayleigh: P(R <= 0.5) = 0.1175
+Rayleigh: P(R <= 1.0) = 0.3935
+Rayleigh: P(R <= 2.0) = 0.8647
+power 10 dB below its mean: simulated 0.0948; 1 - e^-0.1 = 0.0952
+power 20 dB below its mean: simulated 0.0101; 1 - e^-0.01 = 0.0100
+16-QAM / QPSK minimum distance at equal energy: 0.4472 = -6.99 dB
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Independent, direction-free errors force $f(x)\propto e^{-\alpha x^{2}}$; the ring trick gives $C=\sqrt{\alpha/\pi}$ and $\alpha=1/(2\sigma^{2})$.
+    \item $\Prob(X>a)=Q((a-\mu)/\sigma)$, $Q(x)=\tfrac12\mathrm{erfc}(x/\sqrt2)$, $Q(x)<e^{-x^{2}/2}/(x\sqrt{2\pi})$.
+    \item $68$--$95$--$99.7$ rule: $0.6827$, $0.9545$, $0.9973$.
+    \item Thermal noise is Gaussian (CLT) with power $kTB$, about $-174$ dBm/Hz.
+    \item Antipodal signalling: $\mathrm{BER}=Q(\sqrt{\mathrm{SNR}})$; $10^{-3}$ needs $9.80$ dB.
+    \item Rayleigh fading: $F(r)=1-e^{-r^{2}/(2\sigma^{2})}$, and $\Prob(\text{power}\le x\,\text{mean})=1-e^{-x}$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] For a standard Gaussian, find $\Prob(Z>1)$ and $\Prob(Z>2)$ from the lab table.
+
+\exercise[Calculation] $X\sim\mathcal N(10,4)$. Find $\Prob(X>12)$.
+
+\exercise[Calculation] What is the BER at $\mathrm{SNR}=8$ dB for antipodal signalling?
+
+\exercise[Calculation] What SNR in dB gives $\mathrm{BER}=10^{-3}$, and what does a $10^{-6}$ target add?
+
+\exercise[Calculation] Find the thermal noise power $kTB$ for $B=10$ MHz at $T=290$ K, in watts and dBm.
+
+\exercise[Calculation] Find the rms open-circuit noise voltage of a $50\ \Omega$ resistor in $20$ MHz at $290$ K.
+
+\exercise[Calculation] A Rayleigh envelope has $\sigma=1$. Find $\Prob(R\le1)$ and the probability that the power is $30$ dB below its mean.
+
+\exercise[Calculation] Find $\mathrm{BER}$ if $A/\sigma=1.5$ and if $A/\sigma=2.5$.
+
+\exercise[Concept] Why does the CLT explain that receiver noise is Gaussian even though each electron's motion is not?
+
+\exercise[Lab] Compute $Q(2)$ from \cref{eq:ga-erfc} and compare with the BER at the SNR that gives $A/\sigma=2$ ($\mathrm{SNR}=4$, about $6.02$ dB), and with the simulated BER at $6$ dB in the lab.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{19.1:} $Q(1)=0.1587$, $Q(2)=0.02275$.
+
+\textbf{19.2:} $\sigma=2$, so $\Prob(X>12)=Q(1)=0.1587$.
+
+\textbf{19.3:} $6.004\times10^{-3}$.
+
+\textbf{19.4:} $9.80$ dB for $10^{-3}$; $13.54$ dB for $10^{-6}$, i.e.\ $3.74$ dB more.
+
+\textbf{19.5:} $kTB=4.004\times10^{-14}$ W $=-103.98$ dBm (ten times the $1$ MHz value).
+
+\textbf{19.6:} $0.895\ \mu\mathrm{V}\times\sqrt{20}=4.00\ \mu$V.
+
+\textbf{19.7:} $1-e^{-1/2}=0.3935$; $1-e^{-0.001}=0.0010$.
+
+\textbf{19.8:} $Q(1.5)=0.0668$; $Q(2.5)=0.00621$.
+
+\textbf{19.9:} Each electron contributes a tiny independent term; the sum of very many such terms is close to Gaussian by the CLT, regardless of the shape of the individual terms.
+
+\textbf{19.10:} $Q(2)=\tfrac12\mathrm{erfc}(\sqrt2)=0.02275$. At $6.02$ dB the BER is $0.02275$; at $6$ dB the theory gives $0.0230$ and the simulation $0.0228$, all within rounding of each other.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Thermal noise is described in \citet{johnson1928} and \citet{nyquist1928thermal}; detection in Gaussian noise and the function $Q$ are standard in \citet{proakis2007} and \citet{haykin2001}. Chapter~20 begins the physics of the channel itself.

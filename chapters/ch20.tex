@@ -1,0 +1,290 @@
+\chapter{Electromagnetism Fundamentals}
+\label{ch:em-fundamentals}
+
+\begin{prerequisites}
+Chapter~\ref{ch:algebra-equations} (algebra, rearranging formulas), Chapter~\ref{ch:vectors-coordinates} (vectors and the cross product), Chapter~\ref{ch:differentiation} (rate of change) and Chapter~\ref{ch:integration} (integration). No prior physics is assumed.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item State Coulomb's law and explain the inverse-square law with the area of a sphere.
+    \item Define electric field, voltage, current, resistance and power, and use them in simple circuits.
+    \item Derive the capacitance of a parallel-plate capacitor and the energy stored in a capacitor and in an inductor.
+    \item Use $\mathbf F=q\,\mathbf v\times\mathbf B$ to find the direction and size of the magnetic force, and the radius of a charge's circular path.
+    \item Explain why these ideas lead to radio waves (a preview of Chapters~21--23).
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Why a Communication Engineer Needs Physics}
+\label{sec:em-why}
+
+\paragraph{The problem it solves.} Everything in this book so far has been mathematics applied to bits and symbols. But the bits must travel as something physical. In a cable they are voltages and currents; in the air they are electromagnetic waves. To understand antennas, path loss and thermal noise, we need a small set of physical ideas about electric charge and its forces. This chapter introduces them one at a time, with intuition before equations. Volume~1 stated several of these results (the inverse-square spreading of signal power, for example) without explanation; here and in Chapters~21--25 we pay that debt.
+
+\begin{chemlens}
+Think of electrical quantities as the flow of a fluid in pipes. Voltage is like pressure, current like flow rate, a resistor like a narrow pipe with friction, a capacitor like an elastic tank, an inductor like a heavy flywheel in the flow (it resists changes in speed). We return to this picture below and say where it fails.
+\end{chemlens}
+
+\section{Electric Charge and Coulomb's Law}
+\label{sec:em-coulomb}
+
+\begin{definition}[Charge]
+\emph{Electric charge} $q$ is a property of matter, measured in coulombs (C). It comes in two kinds, called positive and negative. An electron has charge $-e$ with $e=1.602\times10^{-19}$ C, and a proton has $+e$.
+\end{definition}
+
+Experiment shows that like charges repel and unlike charges attract. \emph{Coulomb's law} gives the size of the force between two small charges $q_{1}$ and $q_{2}$ a distance $r$ apart in vacuum:
+\begin{equation}
+  F=\frac{1}{4\pi\varepsilon_{0}}\,\frac{q_{1}q_{2}}{r^{2}}=k_{\mathrm e}\frac{q_{1}q_{2}}{r^{2}},\qquad k_{\mathrm e}=\frac1{4\pi\varepsilon_{0}}=8.9876\times10^{9}\ \mathrm{N\,m^{2}/C^{2}}.
+  \label{eq:em-coulomb}
+\end{equation}
+Here $\varepsilon_{0}=8.854\times10^{-12}$ F/m is the \emph{permittivity of free space}, a constant of nature that sets the strength of the electric force. The newton (N) is the unit of force.
+
+\paragraph{Tiny numerical example (lab).} Two charges of $1\ \mu$C each: at $1$ m the force is $8.9876\times10^{-3}$ N; at $2$ m it is $2.2469\times10^{-3}$ N; at $0.5$ m it is $3.5950\times10^{-2}$ N. Doubling the distance divides the force by $4$ ($2.2469/8.9876=0.25$), and halving it multiplies by $4$. \emph{This is the inverse-square law.}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth,height=5.2cm,xlabel={distance $r$ (m)},ylabel={force $F$ (mN)},
+  xmin=0,xmax=2.2,ymin=0,ymax=40,samples=60,domain=0.4:2.2]
+\addplot[thick,blue!70!black] {8.9876/(x^2)};
+\addplot[only marks,mark=*,red!70!black] coordinates {(0.5,35.950) (1,8.9876) (2,2.2469)};
+\end{axis}
+\end{tikzpicture}
+\caption{Coulomb force between two $1\ \mu$C charges. The dots are the lab values at $0.5$, $1$ and $2$ m. The force falls very quickly with distance.}
+\label{fig:em-coulomb}
+\end{figure}
+
+\subsection{Why inverse square? The sphere}
+Imagine a point charge, or a small radio source, spreading its influence equally in all directions. At distance $r$ the influence is spread over a sphere of area $4\pi r^{2}$. If the total amount is fixed, the share per unit area is its total divided by $4\pi r^{2}$: the inverse-square law, with no further physics. At $2r$ the sphere has $4$ times the area, so each square metre gets a quarter. The lab applies this to a source radiating $1$ W equally in all directions (an \emph{isotropic} radiator): the power per unit area is $7.9577\times10^{-6}$ W/m$^{2}$ at $100$ m, $7.9577\times10^{-8}$ at $1000$ m (a factor $100$ less for $10$ times the distance) and $1.9894\times10^{-8}$ at $2000$ m (a quarter of the $1000$ m value). Check: $1/(4\pi\cdot100^{2})=7.9577\times10^{-6}$, as printed. \emph{Agreed.} This is the geometric heart of the path-loss formula quoted in Volume~1; Chapter~25 completes the argument for radio waves.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\fill[red!60!black] (0,0) circle (0.12);
+\foreach \r/\lab in {1.2/{$r$},2.4/{$2r$}} {
+  \draw[thick,blue!70!black] (0,0) circle (\r);
+}
+\foreach \a in {0,45,...,315} {
+  \draw[->,gray] (\a:0.2) -- (\a:2.8);
+}
+\node[font=\small,anchor=west,fill=white,inner sep=1pt] at (-0.9,-0.6) {$A=4\pi r^{2}$};
+\node[font=\small,anchor=west,fill=white,inner sep=1pt] at (2.9,0.0) {area $4A$};
+\end{tikzpicture}
+\caption{Spreading over spheres. The same total passes through the sphere of radius $r$ and the sphere of radius $2r$, whose area is four times larger, so the amount per unit area is four times smaller.}
+\label{fig:em-spheres}
+\end{figure}
+
+\begin{keyresult}
+\textbf{Coulomb's law.} $F=k_{\mathrm e}q_{1}q_{2}/r^{2}$ with $k_{\mathrm e}=8.9876\times10^{9}$ N\,m$^{2}$/C$^{2}$. Anything spreading evenly from a point falls as $1/r^{2}$ because a sphere's area is $4\pi r^{2}$.
+\end{keyresult}
+
+\section{Electric Field and Voltage}
+\label{sec:em-field}
+
+\paragraph{The problem it solves.} Coulomb's law involves two charges. Often we want to describe the effect of one charge (or a whole antenna) on \emph{any} other charge that might be placed nearby.
+
+\begin{definition}[Electric field]
+The \emph{electric field} $E$ at a point is the force per unit charge that a small test charge $q$ placed there would feel: $E=F/q$. Its unit is newton per coulomb, equivalently volt per metre.
+\end{definition}
+
+For a point charge $Q$, combine \cref{eq:em-coulomb} with $E=F/q$:
+\begin{equation}
+  E=k_{\mathrm e}\frac{Q}{r^{2}}.
+  \label{eq:em-efield}
+\end{equation}
+Lab, $Q=1$ nC: $E=898.76$ V/m at $0.1$ m, $224.69$ at $0.2$ m, $56.17$ at $0.4$ m. The force on a charge $q$ in a field $E$ is $F=qE$; for an electron in $898.8$ V/m this is $1.440\times10^{-16}$ N, giving (Newton's second law, $a=F/m$ with $m=9.109\times10^{-31}$ kg) an acceleration of $1.581\times10^{14}$ m/s$^{2}$. Even a modest field accelerates an electron enormously, because the electron is so light. Field lines and their pictures follow in Chapter~21.
+
+\paragraph{Voltage.} The \emph{voltage} (potential difference) between two points is the work done per unit charge in moving a charge between them. If the field $E$ is uniform over a distance $d$, the work per unit charge is $Ed$, so $V=Ed$, i.e.\ $E=V/d$. Lab: $12$ V across $1$ mm gives $E=12\,000$ V/m. This is the field strength between two plates a millimetre apart with a $12$ V battery connected.
+
+\section{Current, Resistance and Power}
+\label{sec:em-circuit}
+
+\begin{definition}[Current, resistance, power]
+\emph{Current} is the rate of flow of charge, $I=\dfrac{\mathrm dQ}{\mathrm dt}$ (amperes, A, are coulombs per second). \emph{Resistance} $R$ (ohms, $\Omega$) is the ratio of voltage to current in a resistor (Ohm's law). \emph{Power} is the rate of energy transfer.
+\end{definition}
+
+\begin{equation}
+  V=IR,\qquad P=VI=I^{2}R=\frac{V^{2}}{R}.
+  \label{eq:em-ohm}
+\end{equation}
+\emph{Derivation of $P$:} moving charge $\mathrm dQ$ through a voltage $V$ transfers energy $\mathrm dW=V\,\mathrm dQ$; dividing by $\mathrm dt$ gives $P=V\,\mathrm dQ/\mathrm dt=VI$. Substituting Ohm's law gives the other two forms. Lab: a steady $2$ mC moving in $0.5$ s is $I=4.0$ mA; a $5$ mA current through $2\ \mathrm{k}\Omega$ drops $V=10.0$ V and dissipates $P=50.0$ mW as heat. The same expression $P=V^{2}/R$ is what Chapter~\ref{ch:integration} used for average signal power.
+
+\begin{chemlens}
+Voltage as pressure and current as flow rate: a pipe's friction makes pressure drop proportional to flow, Ohm's law. \emph{Where the analogy fails:} real fluids need not obey a linear law (turbulent flow has pressure drop $\propto$ flow$^{2}$), and charge is conserved without any ``tank'' unless a capacitor provides one; also, the fluid picture gives no hint of radiation, the ability of accelerating charge to launch waves into empty space.
+\end{chemlens}
+
+\section{Capacitors}
+\label{sec:em-capacitor}
+
+\paragraph{The problem it solves.} Charge can be stored, and time-varying signals can be passed or blocked using a stored-charge device. A \emph{capacitor} stores charge on two conductors separated by a gap.
+
+\paragraph{Parallel plates.} Two flat plates of area $A$ a distance $d$ apart carry charges $+Q$ and $-Q$. A result from Coulomb's law (due to Gauss, taken here without proof, and derived in later physics courses) is that the field between the plates is uniform, $E=Q/(\varepsilon_{0}A)$. The voltage across the gap is $V=Ed=Qd/(\varepsilon_{0}A)$. The \emph{capacitance} $C$ is defined as charge per volt, $C=Q/V$, so
+\begin{equation}
+  C=\frac{\varepsilon_{0}A}{d}.
+  \label{eq:em-cap}
+\end{equation}
+Units: farad (F) $=$ C/V. Lab, $A=1\ \mathrm{cm}^{2}$, $d=1$ mm: $C=0.8854$ pF (picofarad, $10^{-12}$ F); at $12$ V the stored charge is $Q=CV=10.625$ pC. Halving the gap doubles the capacitance to $1.7708$ pF, as \cref{eq:em-cap} predicts. \emph{Agreed.}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth]
+\draw[very thick,red!70!black] (0,1.2) -- (4,1.2) node[right,font=\small]{$+Q$};
+\draw[very thick,blue!70!black] (0,0) -- (4,0) node[right,font=\small]{$-Q$};
+\foreach \x in {0.5,1.25,2,2.75,3.5} {
+  \draw[->,gray] (\x,1.15) -- (\x,0.05);
+}
+\draw[<->] (-0.4,0) -- (-0.4,1.2) node[midway,left,font=\small]{$d$};
+\node[font=\small] at (2,1.55) {area $A$};
+\node[font=\small,gray!50!black] at (2,0.6) {$E$};
+\end{tikzpicture}
+\caption{A parallel-plate capacitor. The electric field (arrows) points from the positive to the negative plate and is uniform between them.}
+\label{fig:em-capacitor}
+\end{figure}
+
+\paragraph{Energy stored.} To charge the capacitor we move charge $\mathrm dq$ through the present voltage $v=q/C$, costing energy $\mathrm dW=v\,\mathrm dq=(q/C)\,\mathrm dq$. Adding up from $0$ to $Q$:
+\begin{equation}
+  W=\int_{0}^{Q}\frac qC\dd q=\frac{Q^{2}}{2C}=\tfrac12CV^{2}.
+  \label{eq:em-capenergy}
+\end{equation}
+Lab: at $12$ V the energy is $63.750$ pJ; check $\tfrac12(0.8854\ \mathrm{pF})(12)^{2}=63.75$ pJ. \emph{Agreed.} The elastic-tank picture works: the tank stores energy like a stretched membrane.
+
+\subsection{Inductors}
+\paragraph{The problem it solves.} A changing magnetic effect opposes changes in current. An \emph{inductor} (a coil) has the property that its voltage is proportional to the \emph{rate of change} of its current, with the \emph{inductance} $L$ (henry, H) as the constant:
+\begin{equation}
+  v=L\,\frac{\mathrm di}{\mathrm dt}.
+  \label{eq:em-inductor}
+\end{equation}
+(Why: a changing current changes the magnetic field, and a changing magnetic field induces a voltage that opposes the change; the induction law appears in Chapter~22.) Lab: $L=10\ \mu$H and a current rising at $1$ A per microsecond give $v=10\times10^{-6}\times10^{6}=10.0$ V. The energy to raise the current to $I$: $\mathrm dW=vi\,\mathrm dt=Li\,\mathrm di$, so $W=\int_0^{I}Li\dd i=\tfrac12LI^{2}$; at $2$ A this is $20.0\ \mu$J (lab). The flywheel picture fits: kinetic energy $\tfrac12mv^{2}$ becomes $\tfrac12LI^{2}$ with $L$ playing the role of mass and current that of velocity.
+
+\begin{keyresult}
+\textbf{Circuit quantities.} $V=IR$; $P=VI$; capacitor $C=\varepsilon_{0}A/d$ with energy $\tfrac12CV^{2}$; inductor $v=L\,\mathrm di/\mathrm dt$ with energy $\tfrac12LI^{2}$.
+\end{keyresult}
+
+\section{Magnetic Force on a Moving Charge}
+\label{sec:em-magnetic}
+
+\paragraph{The problem it solves.} Moving charges (currents) feel a force that depends on their velocity. This is the origin of motors, of the field around a wire, and eventually (Chapter~22) of the link between electric and magnetic fields that makes radio waves possible.
+
+A charge $q$ moving with velocity $\mathbf v$ in a magnetic field $\mathbf B$ (unit tesla, T) feels the force
+\begin{equation}
+  \mathbf F=q\,\mathbf v\times\mathbf B,\qquad |\mathbf F|=|q|\,v\,B\sin\theta,
+  \label{eq:em-lorentz}
+\end{equation}
+where $\times$ is the cross product of Chapter~\ref{ch:vectors-coordinates} and $\theta$ is the angle between $\mathbf v$ and $\mathbf B$. The force is perpendicular to both $\mathbf v$ and $\mathbf B$. Because it is perpendicular to the velocity, it changes the direction of motion but never the speed.
+
+\paragraph{Examples (lab).} An electron at $10^{6}$ m/s across a $1$ T field ($\theta=90^{\circ}$): $F=e\,v\,B=1.602\times10^{-13}$ N. With $\mathbf v$ along $+x$ and $\mathbf B$ along $+z$: $\mathbf v\times\mathbf B$ points along $-y$ (right-hand rule), and since the electron's charge is negative, the force is along $+y$, with the lab giving $(0,\ 1.602\times10^{-13},\ 0)$ N. If $\mathbf v$ and $\mathbf B$ are parallel, $\sin\theta=0$ and the force is zero (the lab's cross product returns the zero vector). \emph{Both limiting cases agree with \cref{eq:em-lorentz}.}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,x={(1cm,0cm)},y={(0.55cm,0.45cm)},z={(0cm,1cm)}]
+\draw[->,thick] (0,0,0) -- (3,0,0) node[right]{$x$};
+\draw[->,thick] (0,0,0) -- (0,3,0) node[above right]{$y$};
+\draw[->,thick] (0,0,0) -- (0,0,3) node[above]{$z$};
+\draw[->,very thick,blue!70!black] (0,0,0) -- (2.4,0,0) node[below right,font=\small]{$\mathbf v$};
+\draw[->,very thick,green!50!black] (0,0,0) -- (0,0,2.2) node[left,font=\small]{$\mathbf B$};
+\draw[->,very thick,red!70!black] (0,0,0) -- (0,2.4,0) node[above,font=\small]{$\mathbf F$};
+\end{tikzpicture}
+\caption{Velocity along $+x$, magnetic field along $+z$. For an electron (negative charge) the force $\mathbf F=q\mathbf v\times\mathbf B$ points along $+y$. For a positive charge it would point along $-y$.}
+\label{fig:em-lorentz}
+\end{figure}
+
+\paragraph{Circular motion.} Since the force is perpendicular to the velocity and has constant size, the charge moves in a circle; the magnetic force supplies the centripetal force $mv^{2}/r$. Setting $evB=mv^{2}/r$ and solving for $r$,
+\begin{equation}
+  r=\frac{mv}{eB}.
+  \label{eq:em-cyclotron}
+\end{equation}
+Lab: the electron above circles with $r=5.686\ \mu$m. Check by units and limiting cases: a larger $B$ or charge bends the path more (smaller $r$); a heavier or faster particle bends less. \emph{Agreed.}
+
+\section{Where This Leads: Waves}
+\label{sec:em-preview}
+
+Three facts from this chapter will combine into radio. Charges create electric fields that spread over spheres (Sections~\ref{sec:em-coulomb}--\ref{sec:em-field}); moving charges (currents) create magnetic fields and feel magnetic forces (\cref{eq:em-lorentz}); and changing currents interact with changing fields through inductance (\cref{eq:em-inductor}). Chapter~22 shows that a changing electric field makes a magnetic field and vice versa, so a pattern can travel through empty space. An antenna is a structure designed to start such a pattern from a current in a conductor. The spreading over spheres in \cref{fig:em-spheres} will then give the $1/r^{2}$ fall of received power that Volume~1 used.
+
+\section{A Short Computer Lab}
+\label{sec:em-lab}
+
+\lstinputlisting[caption={Coulomb's law, fields, capacitors, inductors and the magnetic force.},label={lst:em-basics}]{code/ch20_em_basics.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+k = 1/(4 pi eps0) = 8.9876e+09 N m^2/C^2
+two 1 uC charges 1.0 m apart: F = 8.9876e-03 N
+two 1 uC charges 2.0 m apart: F = 2.2469e-03 N
+two 1 uC charges 0.5 m apart: F = 3.5950e-02 N
+1 nC: E at 0.1 m = 898.76 V/m
+1 nC: E at 0.2 m = 224.69 V/m
+1 nC: E at 0.4 m = 56.17 V/m
+force on an electron in 898.8 V/m: 1.440e-16 N; acceleration 1.581e+14 m/s^2
+isotropic 1 W at    100 m: power per unit area = 7.9577e-06 W/m^2
+isotropic 1 W at   1000 m: power per unit area = 7.9577e-08 W/m^2
+isotropic 1 W at   2000 m: power per unit area = 1.9894e-08 W/m^2
+field between plates: 12 V across 1 mm -> E = 12000 V/m
+charge 2 mC in 0.5 s: current = 4.0 mA; 5 mA through 2 kohm: V = 10.0 V, P = 50.0 mW
+plates 1 cm^2, 1 mm apart: C = 0.8854 pF; at 12 V: Q = 10.625 pC; energy 1/2 C V^2 = 63.750 pJ
+halving the gap: C = 1.7708 pF
+L = 10 uH, current changing 1 A per microsecond: v = 10.0 V; energy at 2 A = 20.0 uJ
+electron at 1e6 m/s across B = 1 T: F = q v B = 1.602e-13 N
+electron, v along +x, B along +z: F = (0.0e+00, 1.602e-13, 0.0e+00) N (along +y)
+parallel v and B: F = (0, 0.0, 0.0)
+circular path radius m v/(q B) = 5.686 um
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Coulomb: $F=k_{\mathrm e}q_{1}q_{2}/r^{2}$; $E=F/q$; spreading over a sphere explains $1/r^{2}$.
+    \item $I=\mathrm dQ/\mathrm dt$, $V=IR$, $P=VI$.
+    \item Capacitor: $C=\varepsilon_{0}A/d$, energy $\tfrac12CV^{2}$. Inductor: $v=L\,\mathrm di/\mathrm dt$, energy $\tfrac12LI^{2}$.
+    \item Magnetic force: $\mathbf F=q\mathbf v\times\mathbf B$, perpendicular to $\mathbf v$; circular radius $r=mv/(eB)$.
+    \item Chapters~21--23 turn these into fields and waves.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Two charges of $2\ \mu$C are $3$ m apart. Find the force.
+
+\exercise[Calculation] Find the field at $0.5$ m from a $2$ nC point charge.
+
+\exercise[Calculation] An isotropic transmitter radiates $10$ W. Find the power per unit area at $500$ m.
+
+\exercise[Calculation] $6$ mC passes a point in $3$ s. Find the current. A $3$ mA current flows through $4\ \mathrm{k}\Omega$: find the voltage and the power.
+
+\exercise[Calculation] A parallel-plate capacitor has $A=4\ \mathrm{cm}^{2}$ and $d=0.5$ mm. Find $C$ and the energy stored at $5$ V.
+
+\exercise[Calculation] An inductor $L=2\ \mu$H has its current rising at $3$ A/$\mu$s. Find $v$. Find the energy at $1.5$ A.
+
+\exercise[Calculation] An electron moves at $2\times10^{6}$ m/s perpendicular to a $0.5$ T field. Find the force and the radius of its path.
+
+\exercise[Calculation] A positive charge moves along $+y$ in a field along $+z$. Which way is the force?
+
+\exercise[Concept] Explain, using the area of a sphere, why the field of a point charge falls as $1/r^{2}$ rather than $1/r$.
+
+\exercise[Lab] By what factor does the force in the lab change when the distance goes from $1$ m to $2$ m? Compute it from the printed values and compare with the inverse-square prediction.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{20.1:} $F=k_{\mathrm e}(2\times10^{-6})^{2}/3^{2}=3.994\times10^{-3}$ N.
+
+\textbf{20.2:} $E=k_{\mathrm e}(2\times10^{-9})/0.25=71.9$ V/m.
+
+\textbf{20.3:} $10/(4\pi\cdot500^{2})=3.183\times10^{-6}$ W/m$^{2}$.
+
+\textbf{20.4:} $I=6\ \mathrm{mC}/3\ \mathrm s=2$ mA; $V=3\ \mathrm{mA}\times4\ \mathrm{k}\Omega=12$ V; $P=VI=36$ mW.
+
+\textbf{20.5:} $C=\varepsilon_{0}(4\times10^{-4})/(5\times10^{-4})=7.083$ pF; $W=\tfrac12CV^{2}=88.5$ pJ.
+
+\textbf{20.6:} $v=L\,\mathrm di/\mathrm dt=2\times10^{-6}\times3\times10^{6}=6$ V; $W=\tfrac12(2\ \mu\mathrm H)(1.5)^{2}=2.25\ \mu$J.
+
+\textbf{20.7:} $F=evB=1.602\times10^{-19}\times2\times10^{6}\times0.5=1.602\times10^{-13}$ N; $r=mv/(eB)=22.7\ \mu$m.
+
+\textbf{20.8:} $\hat{\mathbf y}\times\hat{\mathbf z}=\hat{\mathbf x}$, so the force is along $+x$.
+
+\textbf{20.9:} The total influence through a sphere of any radius is the same, and the sphere's area is $4\pi r^{2}$, so the amount per unit area is the total over $4\pi r^{2}$. Spreading in a plane (a circle of circumference $2\pi r$) would give $1/r$.
+
+\textbf{20.10:} $2.2469\times10^{-3}/8.9876\times10^{-3}=0.2500=1/2^{2}$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Electricity and magnetism from first principles are in \citet{kreyszig2011} (the mathematics) and, for the historical formulation that culminates in Maxwell's equations, \citet{maxwell1865}. Chapter~21 draws the pictures of these fields.

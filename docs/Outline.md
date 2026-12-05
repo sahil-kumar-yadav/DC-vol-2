@@ -24,11 +24,11 @@ Writing batches: 1-5, 6-10, 11-15, 16-20, 21-26.
 | 13 | Differential Equations | Draft |
 | 14 | Matrices and Linear Algebra | Draft |
 | 15 | Eigenvalues, Eigenvectors and Matrix Decomposition | Draft |
-| 16 | Introduction to Probability | Planned |
-| 17 | Random Variables and Probability Distributions | Planned |
-| 18 | Expectation, Variance and Covariance | Planned |
-| 19 | Gaussian and Other Important Distributions | Planned |
-| 20 | Electromagnetism Fundamentals | Planned |
+| 16 | Introduction to Probability | Draft |
+| 17 | Random Variables and Probability Distributions | Draft |
+| 18 | Expectation, Variance and Covariance | Draft |
+| 19 | Gaussian and Other Important Distributions | Draft |
+| 20 | Electromagnetism Fundamentals | Draft |
 | 21 | Electric and Magnetic Fields | Planned |
 | 22 | Maxwell's Equations: An Intuitive Introduction | Planned |
 | 23 | Electromagnetic Wave Generation and Propagation | Planned |

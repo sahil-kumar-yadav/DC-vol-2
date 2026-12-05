@@ -1,0 +1,252 @@
+\chapter{Random Variables and Probability Distributions}
+\label{ch:random-variables}
+
+\begin{prerequisites}
+Chapter~\ref{ch:probability-intro} (events, independence, $\binom nk$), Chapter~\ref{ch:differentiation} (derivative as a rate) and Chapter~\ref{ch:integration} (the integral as area).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Explain what a random variable is and describe it by a PMF and a CDF.
+    \item Derive the binomial distribution and use it for errors in a block of bits.
+    \item Use the geometric distribution for the number of transmissions until success.
+    \item Explain why a continuous variable needs a density (PDF), and relate PDF and CDF by integration and differentiation.
+    \item Work with the uniform and exponential distributions, and prove the memoryless property.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{From Outcomes to Numbers}
+\label{sec:rv-why}
+
+\paragraph{The problem it solves.} Outcomes such as ``the third bit was flipped'' are awkward to compute with. We usually want a number: how many bits in the packet were wrong, how long until the acknowledgement arrives, what the noise voltage is right now. Attaching a number to every outcome lets us use algebra and calculus.
+
+\begin{definition}[Random variable]
+A \emph{random variable} $X$ is a rule that assigns a number to each outcome of an experiment. We write $X=x$ for the event ``the number assigned is $x$''. $X$ is \emph{discrete} if it takes separate values ($0,1,2,\dots$) and \emph{continuous} if it can take any value in an interval.
+\end{definition}
+
+Example: send $8$ bits through a channel and let $K$ be the number of bits received in error. $K$ is a discrete random variable with values $0,1,\dots,8$.
+
+\section{Discrete Distributions}
+\label{sec:rv-discrete}
+
+\begin{definition}[PMF and CDF]
+The \emph{probability mass function} (PMF) of a discrete $X$ is $P_X(x)=\Prob(X=x)$. The \emph{cumulative distribution function} (CDF) is $F_X(x)=\Prob(X\le x)$, the sum of the PMF up to $x$.
+\end{definition}
+
+Since some value must occur, $\sum_x P_X(x)=1$. The CDF never decreases, starts at $0$ and ends at $1$.
+
+\subsection{The binomial distribution, derived}
+\paragraph{The problem it solves.} A block of $n$ bits, each flipped independently with probability $p$: what is the chance that exactly $k$ are wrong?
+
+\paragraph{Derivation.} Fix one particular pattern with $k$ errors in specified places, for example errors in the first $k$ positions. By independence (\cref{eq:pr-indep}) its probability is $p^{k}$ (the $k$ flipped bits) times $(1-p)^{n-k}$ (the rest correct). Every other pattern with $k$ errors has the same probability, only the places differ. By \cref{eq:pr-comb} there are $\binom nk$ such patterns, and they cannot occur together, so their probabilities add:
+\begin{equation}
+  \Prob(K=k)=\binom nk\,p^{k}(1-p)^{n-k},\qquad k=0,1,\dots,n.
+  \label{eq:rv-binom}
+\end{equation}
+This is the \emph{binomial} distribution. Sanity check: summing over $k$ gives $\bigl(p+(1-p)\bigr)^{n}=1$ by the binomial theorem of Chapter~\ref{ch:algebra-equations}. \emph{Agreed} (lab: the PMF sums to $1.000000$).
+
+\paragraph{Tiny example.} $n=8$, $p=0.1$. The lab gives, for $k=0,\dots,5$:
+\begin{align*}
+  \text{PMF:}\quad & 0.4305,\ 0.3826,\ 0.1488,\ 0.0331,\ 0.0046,\ 0.0004,\\
+  \text{CDF:}\quad & 0.4305,\ 0.8131,\ 0.9619,\ 0.9950,\ 0.9996,\ 1.0000.
+\end{align*}
+The first value is $0.9^{8}=0.4305$, matching Chapter~\ref{ch:probability-intro}. So $0.8131$ of the bytes have at most one error.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=0.8\textwidth,height=5.2cm,bar width=14pt,
+  xlabel={$k$ (bits in error)},ylabel={$\Prob(K=k)$},
+  xtick={0,1,2,3,4,5,6,7,8},ymin=0,ymax=0.5,
+  enlarge x limits=0.1,nodes near coords,/pgf/number format/fixed,/pgf/number format/precision=4,
+  every node near coord/.append style={font=\scriptsize}]
+\addplot[fill=blue!35] coordinates {(0,0.4305) (1,0.3826) (2,0.1488) (3,0.0331) (4,0.0046) (5,0.0004)};
+\end{axis}
+\end{tikzpicture}
+\caption{PMF of the number of bit errors in $8$ bits with $p=0.1$ (values $k=6,7,8$ are below $10^{-4}$). Most of the probability sits at small $k$.}
+\label{fig:rv-binom}
+\end{figure}
+
+\paragraph{Long packets and rare errors.} For $n=1000$ and $p=10^{-3}$ the lab finds $\Prob(K=k)=0.3677,\ 0.3681,\ 0.1840,\ 0.0613$ for $k=0..3$, close to $e^{-1}/k!=0.3679,\ 0.3679,\ 0.1839,\ 0.0613$. (This is the Poisson limit, valid for large $n$ and small $p$ with $np=1$; Volume~5 uses it.) The probability of three or more errors is $0.0802$.
+
+\begin{keyresult}
+\textbf{Binomial.} The number of errors in $n$ independent bits with error probability $p$ has $\Prob(K=k)=\binom nk p^{k}(1-p)^{n-k}$.
+\end{keyresult}
+
+\subsection{The geometric distribution}
+\paragraph{The problem it solves.} A packet is retransmitted until it gets through. Each attempt succeeds independently with probability $p$. How many attempts are needed?
+
+\paragraph{Derivation.} The first success occurs on try $k$ only if the first $k-1$ tries fail and try $k$ succeeds. By independence,
+\begin{equation}
+  \Prob(N=k)=(1-p)^{k-1}\,p,\qquad k=1,2,\dots
+  \label{eq:rv-geom}
+\end{equation}
+With $p=0.8$ the lab gives $0.8,\ 0.16,\ 0.032,\ 0.0064$ for $k=1..4$. More than $3$ tries are needed with probability $(1-p)^{3}=0.2^{3}=0.0080$. Check: the probabilities form a geometric series with sum $p/(1-(1-p))=1$. \emph{Agreed.}
+
+\section{Continuous Distributions}
+\label{sec:rv-continuous}
+
+\paragraph{The problem it solves.} Noise voltage, signal phase and waiting time can take any value in an interval. There are infinitely many values, so each single value has probability zero: the chance that a phase is exactly $1.000000\ldots$ rad is $0$. We assign probability to \emph{intervals}.
+
+\begin{definition}[PDF]
+A continuous random variable $X$ has a \emph{probability density function} (PDF) $f_X(x)\ge0$ such that for any $a\le b$
+\begin{equation}
+  \Prob(a\le X\le b)=\int_{a}^{b}f_X(x)\dd x,\qquad \int_{-\infty}^{\infty}f_X(x)\dd x=1.
+  \label{eq:rv-pdf}
+\end{equation}
+\end{definition}
+
+The density is \emph{probability per unit length}, exactly as mass density is mass per unit volume: a small interval of width $\Delta x$ near $x$ has probability about $f_X(x)\Delta x$. A density can exceed $1$; only its area is a probability. The CDF is $F_X(x)=\int_{-\infty}^{x}f_X(t)\dd t$ and, by the fundamental theorem of calculus (Chapter~\ref{ch:integration}),
+\begin{equation}
+  f_X(x)=\frac{\mathrm{d}F_X(x)}{\mathrm{d}x}.
+  \label{eq:rv-cdfpdf}
+\end{equation}
+Lab check at $x=0.7$ for the exponential density below: the slope of the CDF is $0.493194$ and $f(0.7)=0.493194$. \emph{Agreed.}
+
+\subsection{Uniform distribution}
+A \emph{uniform} variable on $[a,b]$ has constant density $f=1/(b-a)$ (so the area is $1$). A carrier phase unknown to the receiver is modelled as uniform on $[0,2\pi)$. Then $\Prob(0\le\Theta\le\pi/2)=\tfrac{\pi/2}{2\pi}=0.2500$ (lab): a quarter of the circle.
+
+\subsection{Exponential distribution, and the memoryless property}
+\paragraph{The problem it solves.} Waiting times for random arrivals, such as packets at a router or calls at a base station, are often modelled by the \emph{exponential} density with rate $\lambda>0$:
+\begin{equation}
+  f(x)=\lambda e^{-\lambda x}\ (x\ge0),\qquad F(x)=1-e^{-\lambda x}.
+  \label{eq:rv-exp}
+\end{equation}
+\emph{Derivation of $F$:} $F(x)=\int_{0}^{x}\lambda e^{-\lambda t}\dd t=\bigl[-e^{-\lambda t}\bigr]_{0}^{x}=1-e^{-\lambda x}$, using $\tfrac{\mathrm d}{\mathrm dt}\bigl(-e^{-\lambda t}\bigr)=\lambda e^{-\lambda t}$ (Chapter~\ref{ch:differentiation}). As $x\to\infty$, $F\to1$, so the area is $1$ as required.
+
+Numbers with $\lambda=2$ (lab): the numerical integral from $0$ to $20$ is $1.000000$; $\Prob(X\le1)=0.864665=1-e^{-2}$; $\Prob(0.5\le X\le1.5)=0.318092=e^{-1}-e^{-3}$. Two methods agree.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth,height=5.2cm,xlabel={$x$},ylabel={$f(x)$},
+  domain=0:3,xmin=0,xmax=3,ymin=0,ymax=2.2,samples=60]
+\addplot[name path=f,thick,blue!70!black] {2*exp(-2*x)};
+\path[name path=axis] (axis cs:0,0) -- (axis cs:3,0);
+\addplot[blue!25] fill between[of=f and axis,soft clip={domain=0.5:1.5}];
+\node[font=\small] at (axis cs:1.5,0.75) {area $=0.318$};
+\draw[dashed] (axis cs:0.5,0) -- (axis cs:0.5,0.7358);
+\draw[dashed] (axis cs:1.5,0) -- (axis cs:1.5,0.0996);
+\end{axis}
+\end{tikzpicture}
+\caption{Exponential density with $\lambda=2$. The shaded area is $\Prob(0.5\le X\le1.5)=0.318$.}
+\label{fig:rv-exp}
+\end{figure}
+
+\paragraph{Memoryless property.} For $s,t>0$, using $\Prob(X>x)=e^{-\lambda x}$ and the definition of conditional probability \cref{eq:pr-cond},
+\begin{equation}
+  \Prob(X>s+t\mid X>s)=\frac{\Prob(X>s+t)}{\Prob(X>s)}=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=\Prob(X>t).
+  \label{eq:rv-memoryless}
+\end{equation}
+The first step holds because $X>s+t$ already implies $X>s$. In words: having waited $s$ already tells us nothing about the remaining wait. Lab, $\lambda=2$, $s=0.5$, $t=1$: both sides equal $0.135335$. \emph{Agreed.}
+
+\begin{keyresult}
+\textbf{Continuous variables.} Probability is the area under the PDF: $\Prob(a\le X\le b)=\int_a^b f$. $f=F'$. Exponential: $F=1-e^{-\lambda x}$, memoryless.
+\end{keyresult}
+
+\begin{commonmistake}
+A PDF value is not a probability: $f(x)$ can be larger than $1$ (an exponential with $\lambda=2$ has $f(0)=2$). Only areas are probabilities, and $\Prob(X=x)=0$ for every single $x$.
+\end{commonmistake}
+
+\begin{chemlens}
+A binomial count is like the number of defective pellets in a sample, and the exponential waiting time is like the time between random molecular collisions or between radioactive decays. \emph{Where the analogy fails:} an aging component (a pump wearing out) is \emph{not} memoryless, because the longer it has run the more likely it is to fail; the exponential model suits events with no wear.
+\end{chemlens}
+
+\section{A Short Computer Lab}
+\label{sec:rv-lab}
+
+\lstinputlisting[caption={Binomial, geometric, uniform and exponential distributions.},label={lst:rv-distributions}]{code/ch17_random_variables.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+k   P(K=k)   F(k)
+0   0.4305   0.4305
+1   0.3826   0.8131
+2   0.1488   0.9619
+3   0.0331   0.9950
+4   0.0046   0.9996
+5   0.0004   1.0000
+6   0.0000   1.0000
+7   0.0000   1.0000
+8   0.0000   1.0000
+sum of the PMF = 1.000000
+P(0 errors) = 0.3677   e^-1/k! = 0.3679
+P(1 errors) = 0.3681   e^-1/k! = 0.3679
+P(2 errors) = 0.1840   e^-1/k! = 0.1839
+P(3 errors) = 0.0613   e^-1/k! = 0.0613
+P(at least 3 errors) = 0.0802
+P(first success on try k), p = 0.8: [0.8, 0.16, 0.032, 0.0064]  P(more than 3 tries) = 0.0080
+phase uniform on [0, 2 pi): P(0 <= phase <= pi/2) = 0.2500
+integral of f from 0 to 20 = 1.000000
+P(X <= 1) = 0.864665; 1 - e^-lam = 0.864665
+P(0.5 <= X <= 1.5) = 0.318092; e^-1 - e^-3 = 0.318092
+memoryless: P(X > s+t | X > s) = 0.135335; P(X > t) = 0.135335
+k  simulated  exact
+0  0.4311     0.4305
+1  0.3835     0.3826
+2  0.1482     0.1488
+3  0.0327     0.0331
+(F(0.7 + h) - F(0.7 - h)) / 2h = 0.493194; f(0.7) = 0.493194
+\end{lstlisting}
+
+The simulated frequencies (seed $7$) are within $0.001$ of the exact PMF.
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A random variable turns outcomes into numbers; discrete ones have a PMF, continuous ones a PDF; the CDF is $\Prob(X\le x)$.
+    \item Binomial: $\binom nk p^{k}(1-p)^{n-k}$ errors in $n$ bits. Geometric: $(1-p)^{k-1}p$ tries.
+    \item PDF is probability per unit length; probability is area; $f=F'$.
+    \item Exponential: $F=1-e^{-\lambda x}$ and $\Prob(X>s+t\mid X>s)=\Prob(X>t)$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] A fair coin is tossed three times. Write the PMF of the number of heads.
+
+\exercise[Calculation] Bits are flipped independently with $p=0.05$. Find the probability that a byte has no errors.
+
+\exercise[Calculation] A binomial variable has $n=4$, $p=0.5$. Find $\Prob(K=2)$.
+
+\exercise[Calculation] For $n=8$, $p=0.1$, find $\Prob(K\ge2)$ using the CDF values in this chapter.
+
+\exercise[Calculation] A retransmission succeeds with $p=0.5$. Find $\Prob(N=4)$ and $\Prob(N>3)$.
+
+\exercise[Calculation] $X$ is uniform on $[0,10]$. Find $\Prob(2\le X\le5)$.
+
+\exercise[Calculation] $f(x)=cx$ on $[0,2]$ and $0$ elsewhere. Find $c$ and $\Prob(X\le1)$.
+
+\exercise[Calculation] A waiting time is exponential with $\lambda=0.5$. Find $\Prob(X>4)$.
+
+\exercise[Concept] With $\lambda=1$, a call has already lasted $2$ minutes. What is the probability that it lasts more than $3$ minutes in total? Explain the answer.
+
+\exercise[Lab] A $1000$-bit packet has BER $10^{-3}$. Using \cref{eq:rv-binom}, find $\Prob(K\ge1)$ and compare with Chapter~\ref{ch:probability-intro}.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{17.1:} $\Prob(K=0,1,2,3)=\tfrac18,\tfrac38,\tfrac38,\tfrac18$.
+
+\textbf{17.2:} $0.95^{8}=0.6634$.
+
+\textbf{17.3:} $\binom42(0.5)^{2}(0.5)^{2}=6/16=0.375$.
+
+\textbf{17.4:} $1-0.4305-0.3826=0.1869$.
+
+\textbf{17.5:} $\Prob(N=4)=0.5^{3}\cdot0.5=0.0625$; $\Prob(N>3)=0.5^{3}=0.125$.
+
+\textbf{17.6:} $(5-2)/10=0.3$.
+
+\textbf{17.7:} $\int_0^2cx\dd x=2c=1$, so $c=\tfrac12$; $\Prob(X\le1)=\int_0^1\tfrac x2\dd x=\tfrac14$.
+
+\textbf{17.8:} $e^{-0.5\times4}=e^{-2}=0.1353$.
+
+\textbf{17.9:} By memorylessness it equals $\Prob(X>1)=e^{-1}=0.3679$: the two minutes already elapsed carry no information.
+
+\textbf{17.10:} $\Prob(K\ge1)=1-0.999^{1000}=0.6323$, the same as the packet error rate of Chapter~\ref{ch:probability-intro}; the binomial route gives $1-\Prob(K=0)=1-0.3677=0.6323$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Standard treatments are in \citet{kreyszig2011} and, for communication systems, \citet{proakis2007} and \citet{haykin2001}. Chapter~18 summarises a distribution by its mean and variance.
