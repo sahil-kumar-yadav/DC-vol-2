@@ -1,0 +1,239 @@
+\chapter{Maxwell's Equations: An Intuitive Introduction}
+\label{ch:maxwell}
+
+\begin{prerequisites}
+Chapter~\ref{ch:electric-magnetic-fields} (flux, field lines, wire and loop fields), Chapter~\ref{ch:differentiation} (rate of change) and Chapter~\ref{ch:integration} (integral as a sum).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Explain divergence (outflow per unit volume) and curl (circulation per unit area) with a water picture.
+    \item State the four Maxwell equations in words and in integral form, and say what each symbol means.
+    \item Use Faraday's law to find the voltage induced in a loop by a changing magnetic field.
+    \item Explain the displacement current and why it lets a capacitor carry alternating current.
+    \item Explain why the last two laws together allow fields to travel through empty space.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Four Statements That Explain Radio}
+
+\label{sec:mw-why}
+
+\paragraph{The problem it solves.} Chapters~20 and~21 treated electricity and magnetism separately and for steady situations. Radio is neither: fields change in time and travel. In the 1860s James Clerk Maxwell gathered all the known laws into four equations and added one missing term \citep{maxwell1865}. The result predicted that electric and magnetic fields can sustain each other and move through empty space at a speed computed from two constants. This chapter explains those four equations with pictures first, and in a form a non-physicist can read. Volume~1 used the wave speed $c$ without explanation. Here we start to pay that debt, and Chapter~23 completes it.
+
+\begin{chemlens}
+Think of a field as a velocity field of water in a tank. The two ideas needed here, \emph{divergence} and \emph{curl}, are exactly those used for flow in fluid mechanics: a source or sink (water appearing or disappearing) and a whirlpool (water circulating).
+\end{chemlens}
+
+\section{Two Ideas: Divergence and Curl}
+
+\label{sec:mw-divcurl}
+
+\paragraph{Flux revisited.} In Chapter~\ref{ch:electric-magnetic-fields} the flux of a field through a closed surface counted the lines passing out. Divide by the volume enclosed and shrink the surface to a point: the result is the \emph{divergence}, the outflow per unit volume. Positive divergence marks a source (like a positive charge for $\mathbf E$); zero divergence means whatever flows in also flows out.
+
+\paragraph{Circulation.} The \emph{circulation} of a field around a closed loop is the sum, around the loop, of the component of the field along the loop, times the step length: $\oint\mathbf F\cdot\mathrm d\boldsymbol\ell$ (the dot product of Chapter~\ref{ch:vectors-coordinates}). Divide by the area enclosed and shrink the loop: the result is the \emph{curl}, circulation per unit area. Positive curl marks a whirlpool.
+
+\paragraph{Two simple fields (lab).} Take the spreading flow $\mathbf F=(x,y)$ and the rotating flow $\mathbf F=(-y,x)$. On a tiny square of side $10^{-3}$, the net outflow of $(x,y)$ divided by the area is $2.0000$: divergence $=2$ (a source). The circulation of $(-y,x)$ divided by the area is $2.0000$: curl $=2$ (a whirlpool). The spreading flow has no circulation, and the rotating flow has no net outflow. \emph{Agreed with direct calculation:} $\partial_{x}x+\partial_{y}y=2$ and $\partial_{x}x-\partial_{y}(-y)=1+1=2$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth]
+\begin{scope}
+\foreach \x in {-1,0,1} \foreach \y in {-1,0,1} {
+  \draw[->,blue!70!black] (\x,\y) -- ++(0.35*\x,0.35*\y);
+}
+\node at (0,-1.8) {divergence: outflow};
+\end{scope}
+\begin{scope}[xshift=5cm]
+\foreach \x in {-1,0,1} \foreach \y in {-1,0,1} {
+  \draw[->,red!70!black] (\x,\y) -- ++(-0.35*\y,0.35*\x);
+}
+\node at (0,-1.8) {curl: circulation};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: the spreading field $(x,y)$ has divergence. Right: the rotating field $(-y,x)$ has curl. Arrow length is proportional to field strength.}
+\label{fig:mw-divcurl}
+\end{figure}
+
+\section{The Four Laws}
+
+\label{sec:mw-laws}
+
+\subsection{Law 1: Gauss's law for \texorpdfstring{$\mathbf E$}{E} (electric charges are sources)}
+\begin{equation}
+  \oint\mathbf E\cdot\mathrm d\mathbf A=\frac{Q_{\mathrm{enc}}}{\varepsilon_{0}}\qquad\left(\text{differentially: }\nabla\!\cdot\mathbf E=\frac{\rho}{\varepsilon_{0}}\right).
+  \label{eq:mw-1}
+\end{equation}
+Here $\mathrm d\mathbf A$ is a small piece of the closed surface with its outward direction, $Q_{\mathrm{enc}}$ the charge inside and $\rho$ the charge per unit volume. In words: electric lines start and end on charges. This is \cref{eq:fl-gauss}.
+
+\subsection{Law 2: Gauss's law for \texorpdfstring{$\mathbf B$}{B} (no magnetic charges)}
+\begin{equation}
+  \oint\mathbf B\cdot\mathrm d\mathbf A=0\qquad(\nabla\!\cdot\mathbf B=0).
+  \label{eq:mw-2}
+\end{equation}
+In words: magnetic lines have no start or end; they close.
+
+\subsection{Law 3: Faraday's law (a changing magnetic field makes an electric field)}
+
+\begin{equation}
+  \oint\mathbf E\cdot\mathrm d\boldsymbol\ell=-\frac{\mathrm d\Phi_{B}}{\mathrm dt}\qquad(\nabla\times\mathbf E=-\partial\mathbf B/\partial t).
+  \label{eq:mw-3}
+\end{equation}
+Here $\Phi_{B}=\int\mathbf B\cdot\mathrm d\mathbf A$ is the magnetic flux through the loop (field times area for a flat loop in a uniform field). The left side is the voltage around the loop, called the \emph{electromotive force} (emf). In words: a changing magnetic field creates a circulating electric field; the minus sign (\emph{Lenz's law}) says the induced effect opposes the change.
+
+\paragraph{Worked example (lab).} A loop of area $A=0.01\ \mathrm{m}^{2}$ ($100\ \mathrm{cm}^{2}$) sits in a field $B(t)=B_{0}\sin(2\pi ft)$ with $B_{0}=1$ mT and $f=1$ kHz. The flux is $\Phi_{B}=B_{0}A\sin(\omega t)$ with $\omega=2\pi f$, so
+\begin{equation}
+  \text{emf}=-\frac{\mathrm d\Phi_{B}}{\mathrm dt}=-\omega B_{0}A\cos\omega t,\qquad\text{peak }=\omega B_{0}A.
+  \label{eq:mw-emf}
+\end{equation}
+Numbers: peak $=2\pi(1000)(10^{-3})(0.01)=62.8319$ mV. The lab differentiates the flux numerically at $t=0$ and gets $-62.8319$ mV, the same. At $1$ MHz the peak is $62.8319$ V, a thousand times larger: the induced voltage is proportional to frequency. \emph{Agreed.}
+
+\subsection{Law 4: Ampere's law with Maxwell's addition}
+
+\paragraph{Ampere's law.} A current makes a circulating magnetic field: $\oint\mathbf B\cdot\mathrm d\boldsymbol\ell=\mu_{0}I$. For the wire of Chapter~\ref{ch:electric-magnetic-fields}, the circulation of $B=\mu_{0}I/(2\pi r)$ around a circle of length $2\pi r$ is $\mu_{0}I$. \emph{Agreed.}
+
+\paragraph{The problem Maxwell saw.} Charge a capacitor through a wire. Current $I$ flows in the wire, but no charge crosses the gap between the plates. Yet the circuit behaves as if current passes through the capacitor. Choose a loop around the wire and two surfaces bounded by it: a flat disc cut by the wire, or a bag that passes between the plates. Ampere's law would give $\mu_{0}I$ for one surface and $0$ for the other: a contradiction.
+
+\paragraph{The fix.} Between the plates the electric field changes, because the charge changes. Maxwell added a term to the current that is proportional to the \emph{rate of change of electric flux}:
+\begin{equation}
+  \oint\mathbf B\cdot\mathrm d\boldsymbol\ell=\mu_{0}\left(I+\varepsilon_{0}\frac{\mathrm d\Phi_{E}}{\mathrm dt}\right),\qquad\Phi_{E}=\int\mathbf E\cdot\mathrm d\mathbf A.
+  \label{eq:mw-4}
+\end{equation}
+The term $I_{d}=\varepsilon_{0}\,\mathrm d\Phi_{E}/\mathrm dt$ is the \emph{displacement current}. For the parallel-plate capacitor, $\Phi_{E}=EA=(V/d)A$, so with $C=\varepsilon_{0}A/d$ (Chapter~\ref{ch:em-fundamentals}),
+\[
+  I_{d}=\varepsilon_{0}A\frac{\mathrm dE}{\mathrm dt}=\frac{\varepsilon_{0}A}{d}\frac{\mathrm dV}{\mathrm dt}=C\frac{\mathrm dV}{\mathrm dt},
+\]
+which is exactly the conduction current $I=\mathrm dQ/\mathrm dt=C\,\mathrm dV/\mathrm dt$ in the wire. So the current is continuous: conduction in the wire, displacement across the gap. Lab: $C=0.8854$ pF (plates $1\ \mathrm{cm}^{2}$, $1$ mm), $\mathrm dV/\mathrm dt=10^{6}$ V/s gives $I=0.8854\ \mu$A, and $\varepsilon_{0}A\,\mathrm dE/\mathrm dt$ with $\mathrm dE/\mathrm dt=10^{9}$ V/(m\,s) also gives $0.8854\ \mu$A. \emph{Agreed (second method).} This displacement current makes a magnetic field too: at $r=5$ mm in a gap of plate radius $a=\sqrt{A/\pi}$, $B=\mu_{0}I_{d}r/(2\pi a^{2})=27.8$ pT (lab), tiny but real.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth]
+\draw[very thick] (0,-1) -- (0,1);
+\draw[very thick] (2,-1) -- (2,1);
+\draw[thick] (-2,0) -- (0,0);
+\draw[thick] (2,0) -- (4,0);
+\draw[->,thick,red!70!black] (-1.8,0.25) -- (-0.4,0.25) node[midway,above,font=\small]{$I$};
+\foreach \y in {-0.6,-0.2,0.2,0.6} \draw[->,blue!70!black] (0.2,\y) -- (1.8,\y);
+\node[font=\small,blue!70!black] at (1,1.35) {$\mathrm{d}E/\mathrm{d}t$ gives displacement current};
+\draw[->,thick,red!70!black] (2.4,0.25) -- (3.8,0.25) node[midway,above,font=\small]{$I$};
+\end{tikzpicture}
+\caption{Current $I$ flows through the wires into a charging capacitor. Between the plates the changing electric field (blue arrows) plays the role of a current: the displacement current has the same value $I$.}
+\label{fig:mw-displacement}
+\end{figure}
+
+\begin{keyresult}
+\textbf{Maxwell's four equations (integral form).}
+$\oint\mathbf E\cdot\mathrm d\mathbf A=Q/\varepsilon_{0}$;\quad
+$\oint\mathbf B\cdot\mathrm d\mathbf A=0$;\quad
+$\oint\mathbf E\cdot\mathrm d\boldsymbol\ell=-\mathrm d\Phi_{B}/\mathrm dt$;\quad
+$\oint\mathbf B\cdot\mathrm d\boldsymbol\ell=\mu_{0}(I+\varepsilon_{0}\mathrm d\Phi_{E}/\mathrm dt)$.
+\end{keyresult}
+
+\begin{commonmistake}
+The displacement current is not a flow of charge. It is the changing electric field itself, and it creates a magnetic field just as an ordinary current does. Also, do not forget the minus sign in Faraday's law: it fixes the direction of the induced effect, not its size.
+\end{commonmistake}
+
+\section{Why Waves Follow}
+
+\label{sec:mw-waves}
+
+Look at laws 3 and 4 side by side. A changing $\mathbf B$ makes a circulating $\mathbf E$ (law 3); a changing $\mathbf E$ makes a circulating $\mathbf B$ (law 4). In empty space there are no charges or currents, so each field is created only by the change of the other. A pulse of changing $\mathbf E$ creates a $\mathbf B$, whose change creates an $\mathbf E$ a little further on, and so on: a self-sustaining disturbance that moves outward. Chapter~23 derives its speed:
+\begin{equation}
+  c=\frac{1}{\sqrt{\mu_{0}\varepsilon_{0}}}.
+  \label{eq:mw-c}
+\end{equation}
+The two constants come from the two kinds of experiment in Chapter~\ref{ch:em-fundamentals} and Chapter~\ref{ch:electric-magnetic-fields} (forces between charges, forces between wires). The lab evaluates the expression: $2.997925\times10^{8}$ m/s, the measured speed of light. Maxwell recognised that light is an electromagnetic wave. In such a wave $|E|/|B|=c$: a $1$ V/m electric field goes with $B=E/c=3.3356$ nT (lab).
+
+\section{Communication Uses}
+
+\label{sec:mw-uses}
+
+\paragraph{Receiving.} A loop antenna in a radio wave sees a changing flux, so by \cref{eq:mw-emf} the emf grows in proportion to frequency, area and field strength. The loop in the lab, with the huge field of $1$ mT, is an unrealistically strong case: real radio fields are of the order of nanotesla or less (see Chapter~23).
+
+\paragraph{Transformers and coupling.} Two coils sharing flux transfer signals by Faraday's law; the same law explains unwanted pickup (crosstalk, interference) between nearby circuits.
+
+\paragraph{Capacitors at high frequency.} Since $I_{d}=C\,\mathrm dV/\mathrm dt$ grows with the rate of change, a capacitor passes high frequencies easily and blocks slow ones; this is the basis of the filters of Chapter~\ref{ch:differential-equations}.
+
+\paragraph{Antennas.} An oscillating current makes a changing $\mathbf B$, which makes a changing $\mathbf E$, and the pattern leaves the antenna as a wave carrying signal power across space.
+
+\section{A Short Computer Lab}
+
+\label{sec:mw-lab}
+
+\lstinputlisting[caption={Faraday's law, displacement current, the speed $1/\sqrt{\mu_0\varepsilon_0}$, divergence and curl.},label={lst:mw-maxwell}]{code/ch22_maxwell.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+1/sqrt(mu0 eps0) = 2.997925e+08 m/s
+B0 = 1 mT, f = 1 kHz, A = 100 cm^2: emf at t = 0 (numerical) = -62.8319 mV
+peak emf = w B0 A = 62.8319 mV
+peak emf at 1e+03 Hz = 0.0628 V
+peak emf at 1e+06 Hz = 62.8319 V
+capacitor C = 0.8854 pF, dv/dt = 1e6 V/s: conduction current C dv/dt = 0.8854 uA
+dE/dt = 1.0e+09 V/(m s); eps0 A dE/dt = 0.8854 uA
+B around the gap at r = 5 mm: mu0 Id r / (2 pi a^2) with a^2 = A/pi
+B = 27.8163 pT
+plane wave: E = 1 V/m gives B = E/c = 3.3356 nT
+rotating field (-y, x): circulation per unit area = 2.0000
+spreading field (x, y): outflow per unit area = 2.0000
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Divergence: outflow per unit volume. Curl: circulation per unit area.
+    \item Four laws: charges are sources of $\mathbf E$; no magnetic charges; a changing $\mathbf B$ makes $\mathbf E$ (emf $=-\mathrm d\Phi_{B}/\mathrm dt$); currents and changing $\mathbf E$ make $\mathbf B$.
+    \item Displacement current $\varepsilon_{0}\,\mathrm d\Phi_{E}/\mathrm dt$ equals $C\,\mathrm dV/\mathrm dt$ in a capacitor.
+    \item Laws 3 and 4 together allow self-sustaining waves with speed $1/\sqrt{\mu_{0}\varepsilon_{0}}=2.998\times10^{8}$ m/s.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] A loop has area $50\ \mathrm{cm}^{2}$ in a field $B_{0}\sin(2\pi\cdot500t)$ with $B_{0}=2$ mT. Find the peak emf.
+
+\exercise[Calculation] Repeat Exercise~22.1 at $5$ MHz.
+
+\exercise[Calculation] A $2$ pF capacitor has $\mathrm dV/\mathrm dt=5\times10^{6}$ V/s. Find the displacement current.
+
+\exercise[Calculation] What is the divergence of the field $(3x,0)$?
+
+\exercise[Calculation] What is the curl (the circulation per unit area) of $(-2y,2x)$?
+
+\exercise[Calculation] A wave has $E=5$ V/m. Find $B$.
+
+\exercise[Calculation] Compute $c=1/\sqrt{\mu_{0}\varepsilon_{0}}$ with $\mu_{0}=4\pi\times10^{-7}$ and $\varepsilon_{0}=8.854\times10^{-12}$.
+
+\exercise[Calculation] The flux of $\mathbf E$ through a closed surface is $226$ V\,m. How much charge is inside?
+
+\exercise[Concept] No current flows through empty space. Why can a magnetic field still be created there?
+
+\exercise[Lab] How does the peak emf of the lab loop change if the frequency doubles (from $1$ kHz to $2$ kHz)?
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{22.1:} $\omega B_{0}A=2\pi(500)(2\times10^{-3})(5\times10^{-3})=0.0314$ V.
+
+\textbf{22.2:} $2\pi(5\times10^{6})(2\times10^{-3})(5\times10^{-3})=314$ V (a factor $10^{4}$ larger).
+
+\textbf{22.3:} $I=C\,\mathrm dV/\mathrm dt=2\times10^{-12}\times5\times10^{6}=10\ \mu$A.
+
+\textbf{22.4:} $\partial_{x}(3x)=3$.
+
+\textbf{22.5:} $\partial_{x}(2x)-\partial_{y}(-2y)=2+2=4$.
+
+\textbf{22.6:} $B=E/c=5/(2.998\times10^{8})=16.68$ nT.
+
+\textbf{22.7:} $c=2.998\times10^{8}$ m/s.
+
+\textbf{22.8:} $Q=\varepsilon_{0}\times226=2.00\times10^{-9}$ C (2 nC).
+
+\textbf{22.9:} A changing electric field acts as a displacement current, which creates a circulating magnetic field (law 4), so no flow of charge is needed.
+
+\textbf{22.10:} It doubles, from $62.83$ mV to $125.66$ mV, because the emf is proportional to $\omega$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+The original statement of the electromagnetic theory is \citet{maxwell1865}; its mathematics (vector calculus) is covered in \citet{kreyszig2011}. Chapter~23 solves the equations for a wave.

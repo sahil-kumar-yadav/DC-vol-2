@@ -1,0 +1,235 @@
+\chapter{Antennas and Radiation Fundamentals}
+\label{ch:antennas}
+
+\begin{prerequisites}
+Chapter~\ref{ch:em-waves} (power density $S$, $1/r^{2}$ spreading), Chapter~\ref{ch:frequency-wavelength} ($\lambda=c/f$), Chapter~\ref{ch:logarithms-decibels} (decibels) and Chapter~\ref{ch:integration} (integration).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Describe an antenna by its radiation pattern, directivity and gain, and convert gain to dBi.
+    \item Derive the directivity $1.5$ of a short dipole and quote $1.64$ for a half-wave dipole.
+    \item Use the effective area $A_{e}=G\lambda^{2}/(4\pi)$ of a receiving antenna.
+    \item Derive the Friis transmission formula and the free-space path loss $(4\pi d/\lambda)^{2}$, and its decibel form.
+    \item Build a simple link budget and check it against the spreading-sphere argument.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{What an Antenna Does}
+\label{sec:an-why}
+
+\paragraph{The problem it solves.} A transmitter produces a current in a wire. To reach a distant receiver, that energy must be turned into a wave that propagates through space, and at the other end a wave must be turned back into a current. The antenna is that conversion. It does not create power; it decides \emph{where} the power goes. Volume~1 quoted a path-loss formula for the weakening of a signal with distance. In this chapter we derive it, and discover that the frequency dependence of that formula comes from the antenna rather than from the space itself.
+
+\section{Radiation Pattern, Directivity and Gain}
+\label{sec:an-pattern}
+
+\begin{definition}[Isotropic radiator, pattern, directivity, gain]
+An \emph{isotropic radiator} radiates equally in all directions (a convenient fiction; no real antenna is one). The \emph{radiation intensity} $U(\theta,\phi)$ is the power radiated per unit solid angle, in watts per steradian; a full sphere is $4\pi$ steradians (sr), so the total radiated power is $P_{\mathrm{rad}}=\oint U\,\mathrm d\Omega$. The \emph{pattern} is how $U$ varies with direction. The \emph{directivity} in a direction is
+\begin{equation}
+  D=\frac{U}{P_{\mathrm{rad}}/(4\pi)}=\frac{4\pi\,U}{P_{\mathrm{rad}}},
+  \label{eq:an-directivity}
+\end{equation}
+the intensity relative to that of an isotropic radiator with the same total power. The \emph{gain} $G$ is the directivity reduced by the antenna's efficiency $\eta$ (power lost as heat): $G=\eta D$.
+\end{definition}
+
+An isotropic radiator has $D=1$ ($0$ dBi, decibels relative to isotropic). Directivity above $1$ in some directions must be paid for by less power in others, because the total is fixed.
+
+\subsection{The short dipole, derived}
+Chapter~\ref{ch:em-waves} said that the radiated field of a short dipole (length $\ll\lambda$), oriented along $z$, varies with the angle $\theta$ from the $z$ axis as $\sin\theta$. Power density is proportional to $E^{2}$, so $U=U_{0}\sin^{2}\theta$. Then
+\[
+  P_{\mathrm{rad}}=\int_{0}^{2\pi}\!\!\int_{0}^{\pi}U_{0}\sin^{2}\theta\,\sin\theta\,\mathrm d\theta\,\mathrm d\phi=2\pi U_{0}\int_{0}^{\pi}\sin^{3}\theta\,\mathrm d\theta=2\pi U_{0}\cdot\frac43=\frac{8\pi}{3}U_{0},
+\]
+using $\mathrm d\Omega=\sin\theta\,\mathrm d\theta\,\mathrm d\phi$ and $\int_{0}^{\pi}\sin^{3}\theta\,\mathrm d\theta=\int(1-\cos^{2}\theta)\sin\theta\,\mathrm d\theta=\bigl[-\cos\theta+\tfrac13\cos^{3}\theta\bigr]_{0}^{\pi}=\tfrac43$. The maximum is $U_{0}$ (at $\theta=90^{\circ}$), so
+\begin{equation}
+  D_{\max}=\frac{4\pi U_{0}}{(8\pi/3)U_{0}}=\frac32=1.76\ \mathrm{dBi}.
+  \label{eq:an-dipoleD}
+\end{equation}
+Lab: numerical integration gives $D=1.5000=1.76$ dBi for the short dipole, and $1.0000$ ($0$ dBi) for the isotropic case; \emph{two methods agree.} For the half-wave dipole (length $\lambda/2$), whose pattern is $U\propto[\cos(\tfrac\pi2\cos\theta)/\sin\theta]^{2}$ (quoted from antenna theory), the lab gives $D=1.6409=2.15$ dBi and a half-power beam width of $78.08^{\circ}$. A half wavelength is $16.7$ cm at $900$ MHz (Chapter~\ref{ch:frequency-wavelength}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth]
+\draw[gray,very thin] (-3,0) -- (3,0);
+\draw[gray,very thin] (0,-3) -- (0,3);
+\draw[gray,very thin] (0,0) circle (2.5);
+\draw[thick,blue!70!black,domain=0.5:359.5,samples=360,smooth] plot ({\x}:{2.5*(cos(\x))^2});
+\draw[thick,red!70!black,dashed,domain=0.5:359.5,samples=360,smooth] plot ({\x}:{2.5*(cos(90*sin(\x))/cos(\x))^2});
+\node[font=\small,anchor=west] at (2.6,0.3) {max};
+\node[font=\small] at (0,3.3) {axis of the dipole ($z$): null};
+\node[font=\small,blue!70!black,anchor=south west] at (1.9,1.7) {short};
+\node[font=\small,red!70!black,anchor=north west] at (1.9,-1.7) {half-wave};
+\end{tikzpicture}
+\caption{Power pattern of a dipole in a plane containing its axis (vertical). Both patterns are doughnut slices with a null along the wire and the maximum at right angles to it. The half-wave dipole (dashed) is slightly narrower than the short dipole (solid), so its directivity is slightly higher ($1.64$ against $1.5$). Radius is proportional to power, relative to the maximum.}
+\label{fig:an-pattern}
+\end{figure}
+
+\paragraph{Pencil beams.} If an antenna concentrates all its power uniformly into a cone of solid angle $\Omega$ and none elsewhere, then $U=P_{\mathrm{rad}}/\Omega$ inside and $D=4\pi/\Omega$. For a cone of full opening angle $\vartheta$, $\Omega=2\pi(1-\cos(\vartheta/2))$. Lab: $60^{\circ}$: $\Omega=0.8418$ sr, $D=14.9=11.74$ dBi; $30^{\circ}$: $D=58.7=17.69$ dBi; $10^{\circ}$: $D=525.6=27.21$ dBi. A narrow beam means high gain. This is how base-station panels and dishes reach far, and why millimetre-wave systems use beam steering.
+
+\begin{keyresult}
+\textbf{Directivity.} $D=4\pi U/P_{\mathrm{rad}}$; $G=\eta D$. Short dipole: $D=1.5$ ($1.76$ dBi). Half-wave dipole: $D=1.64$ ($2.15$ dBi). Pencil beam: $D\approx4\pi/\Omega$.
+\end{keyresult}
+
+\begin{chemlens}
+An antenna's gain is like focusing a lamp with a reflector: the same total light, more of it in the useful direction, less elsewhere. \emph{Where the analogy fails:} a reflector's brightness is seen by the eye, while antenna gain is only meaningful relative to a reference (isotropic or dipole), which is why units carry the suffix dBi or dBd.
+\end{chemlens}
+
+\section{Receiving Antennas: Effective Area}
+\label{sec:an-area}
+
+\paragraph{The problem it solves.} A transmitting antenna is described by gain; a receiving antenna is described by how much power it collects from a wave of given power density. Imagine the antenna as capturing all the power falling on an imaginary area $A_{e}$ square metres:
+\begin{equation}
+  P_{r}=S\,A_{e},\qquad A_{e}=\frac{G\lambda^{2}}{4\pi}.
+  \label{eq:an-ae}
+\end{equation}
+The relation between $A_{e}$ and $G$ is the \emph{reciprocity} result: the same antenna has the same pattern for sending and receiving. We quote it (it follows from thermodynamic or reciprocity arguments in a full antenna course). Its content is that an isotropic antenna ($G=1$) has $A_{e}=\lambda^{2}/(4\pi)$, an area shrinking with the square of wavelength.
+
+Lab, $G=1.64$: $A_{e}=144.8$ cm$^{2}$ at $900$ MHz and $20.36$ cm$^{2}$ at $2.4$ GHz; for $G=100$ ($20$ dBi) at $28$ GHz, $A_{e}=9.12$ cm$^{2}$. For comparison, the isotropic area at $900$ MHz is $88.30$ cm$^{2}$ (lab). A handset antenna collects power from an area about the size of the palm of a hand.
+
+\section{The Friis Formula and Free-Space Path Loss}
+\label{sec:an-friis}
+
+\paragraph{Derivation.} A transmitter delivers power $P_{t}$ to an antenna of gain $G_{t}$. At distance $d$ in the direction of maximum gain, the power density is that of an isotropic radiator multiplied by the gain (Chapter~\ref{ch:em-fundamentals}, spreading over a sphere):
+\[
+  S=\frac{P_{t}G_{t}}{4\pi d^{2}}.
+\]
+A receiving antenna with gain $G_{r}$ has $A_{e}=G_{r}\lambda^{2}/(4\pi)$ by \cref{eq:an-ae}, so
+\begin{equation}
+  P_{r}=S\,A_{e}=P_{t}\,G_{t}\,G_{r}\left(\frac{\lambda}{4\pi d}\right)^{2}.
+  \label{eq:an-friis}
+\end{equation}
+This is the \emph{Friis transmission formula}. Writing $P_{r}=P_{t}G_{t}G_{r}/L$, the \emph{free-space path loss} is
+\begin{equation}
+  L=\left(\frac{4\pi d}{\lambda}\right)^{2}=\left(\frac{4\pi df}{c}\right)^{2}.
+  \label{eq:an-fspl}
+\end{equation}
+In decibels, $L_{\mathrm{dB}}=20\log_{10}d+20\log_{10}f+20\log_{10}(4\pi/c)$. With $d$ in km and $f$ in MHz the last term is the constant $20\log_{10}(4\pi\times10^{3}\times10^{6}/c)=32.448$ (lab), usually quoted as $32.45$, so
+\begin{equation}
+  L_{\mathrm{dB}}=32.45+20\log_{10}d_{\mathrm{km}}+20\log_{10}f_{\mathrm{MHz}}.
+  \label{eq:an-fspldb}
+\end{equation}
+Lab: $d=1$ km, $f=900$ MHz: $L=1.4232\times10^{9}=91.53$ dB, and \cref{eq:an-fspldb} gives $91.53$ dB. \emph{Agreed.} At $1$ km and $2.4$ GHz: $100.05$ dB; at $100$ m and $28$ GHz: $101.39$ dB. Doubling $d$ adds $20\log_{10}2=6.02$ dB (each doubling quarters the power); doubling $f$ also adds $6.02$ dB (lab).
+
+\paragraph{A subtle point.} The factor $\lambda^{2}$ in \cref{eq:an-friis} comes from the receiving antenna's area $A_{e}$, not from the wave: the wave itself spreads as $1/d^{2}$ at every frequency. If both antennas are chosen with the \emph{same physical area} rather than the same gain, then $G\propto A_{e}/\lambda^{2}$ and
+\[
+  P_{r}=\frac{P_{t}A_{t}A_{r}}{\lambda^{2}d^{2}},
+\]
+so the received power \emph{increases} with frequency. The path loss formula above is the loss between antennas of \emph{fixed gain}. A narrow beam at a high frequency from a dish of fixed size makes the link better, not worse; the price is pointing accuracy. This resolves a common puzzle about why mm-wave links lose $20\log_{10}f$ yet are still used with large arrays.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.8\textwidth,height=5.4cm,xlabel={distance $d$ (m)},ylabel={path loss (dB)},
+  xmin=10,xmax=10000,ymin=50,ymax=140,grid=both,legend pos=south east,samples=40]
+\addplot[thick,blue!70!black,domain=10:10000] {32.45+20*ln(x/1000)/ln(10)+20*ln(900)/ln(10)};
+\addplot[thick,red!70!black,dashed,domain=10:10000] {32.45+20*ln(x/1000)/ln(10)+20*ln(2400)/ln(10)};
+\addplot[thick,green!50!black,dotted,domain=10:10000] {32.45+20*ln(x/1000)/ln(10)+20*ln(28000)/ln(10)};
+\legend{900 MHz,2.4 GHz,28 GHz}
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Free-space path loss, \cref{eq:an-fspldb}, between fixed-gain antennas. Each curve rises $20$ dB per decade of distance; a higher frequency shifts the whole curve upward.}
+\label{fig:an-fspl}
+\end{figure}
+
+\begin{keyresult}
+\textbf{Friis.} $P_{r}=P_{t}G_{t}G_{r}(\lambda/4\pi d)^{2}$; $L_{\mathrm{dB}}=32.45+20\log_{10}d_{\mathrm{km}}+20\log_{10}f_{\mathrm{MHz}}$. Doubling the distance costs $6$ dB.
+\end{keyresult}
+
+\section{A Link Budget}
+\label{sec:an-budget}
+
+A \emph{link budget} adds gains and subtracts losses in decibels (Chapter~\ref{ch:logarithms-decibels}). Example (lab): transmitter $30$ dBm ($1$ W), transmit antenna $10$ dBi, receive antenna $3$ dBi, distance $5$ km at $900$ MHz. The path loss is $105.51$ dB, so
+\[
+  P_{r}=30+10+3-105.51=-62.51\ \mathrm{dBm}.
+\]
+Compare this with the noise floor: $-174$ dBm/Hz (Chapter~\ref{ch:gaussian-distributions}) $+\,10\log_{10}B$; for $B=1$ MHz that is $-114$ dBm, so the SNR would be about $51$ dB before the receiver's own noise (Chapter~26).
+
+\paragraph{Check against the sphere argument.} An isotropic $1$ W source at $1$ km gives $S=7.9577\times10^{-8}$ W/m$^{2}$. A receiving antenna with $G=1$ at $900$ MHz has $A_{e}=88.30$ cm$^{2}$, so $P_{r}=SA_{e}=7.0265\times10^{-10}$ W $=-61.53$ dBm. Friis, \cref{eq:an-friis}, gives the identical $7.0265\times10^{-10}$ W (lab), and $30-91.53=-61.53$ dBm. \emph{Agreed (two methods).} The path-loss expression of Volume~1 should agree with \cref{eq:an-fspl} when written in these terms, and this gives the reader a check, with the geometry now explained.
+
+\section{A Short Computer Lab}
+\label{sec:an-lab}
+
+\lstinputlisting[caption={Directivity, effective area, Friis and path loss.},label={lst:an-antennas}]{code/ch25_antennas.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+isotropic        : D = 1.0000 = 0.00 dBi
+short dipole     : D = 1.5000 = 1.76 dBi
+half-wave dipole : D = 1.6409 = 2.15 dBi
+cone of full width 60 deg: solid angle 0.8418 sr, D = 4 pi / omega = 14.9 = 11.74 dBi
+cone of full width 30 deg: solid angle 0.2141 sr, D = 4 pi / omega = 58.7 = 17.69 dBi
+cone of full width 10 deg: solid angle 0.0239 sr, D = 4 pi / omega = 525.6 = 27.21 dBi
+f = 9.00e+08 Hz, G = 1.64: Ae = G lambda^2 / (4 pi) = 144.8073 cm^2
+f = 2.40e+09 Hz, G = 1.64: Ae = G lambda^2 / (4 pi) = 20.3635 cm^2
+f = 2.80e+10 Hz, G = 100.0: Ae = G lambda^2 / (4 pi) = 9.1225 cm^2
+d =   1000 m, f = 9.00e+08 Hz: FSPL = 1.4232e+09 = 91.53 dB
+d =   1000 m, f = 2.40e+09 Hz: FSPL = 1.0120e+10 = 100.05 dB
+d =    100 m, f = 2.80e+10 Hz: FSPL = 1.3775e+10 = 101.39 dB
+constant 20 log10(4 pi 1e3 1e6 / c) = 32.448
+check: 32.448 + 20 log10(d_km) + 20 log10(f_MHz) = 91.53 dB
+doubling the distance adds 6.02 dB; doubling the frequency adds 6.02 dB
+Pt = 30 dBm, Gt = 10 dBi, Gr = 3 dBi, d = 5 km, 900 MHz: FSPL = 105.51 dB, Pr = -62.51 dBm
+isotropic 1 W, 1 km, 900 MHz: S = 7.9577e-08 W/m^2; Ae = 88.30 cm^2; Pr = S Ae = 7.0265e-10 W
+Friis: Pt (lambda / (4 pi d))^2 = 7.0265e-10 W
+half-wave dipole half-power beam width = 78.08 deg
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item $D=4\pi U/P_{\mathrm{rad}}$; short dipole $1.5$, half-wave dipole $1.64$ ($2.15$ dBi); beams: $D\approx4\pi/\Omega$.
+    \item $A_{e}=G\lambda^{2}/(4\pi)$.
+    \item Friis: $P_{r}=P_{t}G_{t}G_{r}(\lambda/4\pi d)^{2}$; $L=(4\pi d/\lambda)^{2}$; $L_{\mathrm{dB}}=32.45+20\log d_{\mathrm{km}}+20\log f_{\mathrm{MHz}}$.
+    \item The $\lambda^{2}$ in the formula comes from the receiving antenna's area; with fixed-area antennas, higher frequency gives more received power.
+    \item Link budget: add gains and subtract losses in dB.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Convert the short-dipole directivity $1.5$ to dBi.
+
+\exercise[Warm-up] Convert a gain of $100$ to dBi.
+
+\exercise[Calculation] Find the free-space path loss at $5.8$ GHz over $200$ m.
+
+\exercise[Calculation] A transmitter sends $20$ dBm with a $12$ dBi antenna to a $0$ dBi antenna $2$ km away at $2.4$ GHz. Find the received power.
+
+\exercise[Calculation] Find the effective area of a $10$ ($10$ dBi) gain antenna at $3.5$ GHz.
+
+\exercise[Calculation] Find the directivity of an ideal beam of full width $20^{\circ}$ (use $D=4\pi/\Omega$).
+
+\exercise[Calculation] By how many decibels does the path loss change if the distance increases tenfold?
+
+\exercise[Concept] Why can an antenna not have a gain above $1$ in all directions at once?
+
+\exercise[Concept] Starting from $P_{r}=P_{t}G_{t}G_{r}(\lambda/4\pi d)^{2}$ and $G=4\pi A_{e}/\lambda^{2}$, show that for fixed physical areas $P_{r}\propto f^{2}$. By how many dB does $P_{r}$ change when $f$ doubles?
+
+\exercise[Lab] An isotropic $1$ W source and an isotropic receiver are $1$ km apart at $900$ MHz. Express the received power in dBm using both the lab's $S\,A_{e}$ and $30\ \mathrm{dBm}-L_{\mathrm{dB}}$.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{25.1:} $10\log_{10}1.5=1.76$ dBi.
+
+\textbf{25.2:} $20$ dBi.
+
+\textbf{25.3:} $L=20\log_{10}(4\pi\cdot200\cdot5.8\times10^{9}/c)=93.74$ dB.
+
+\textbf{25.4:} $L=106.07$ dB; $P_{r}=20+12+0-106.07=-74.07$ dBm.
+
+\textbf{25.5:} $\lambda=8.565$ cm; $A_{e}=10\lambda^{2}/(4\pi)=58.4\ \mathrm{cm}^{2}$.
+
+\textbf{25.6:} $\Omega=2\pi(1-\cos10^{\circ})=0.0955$ sr; $D=131.6=21.19$ dBi.
+
+\textbf{25.7:} $20$ dB.
+
+\textbf{25.8:} The total power is fixed, so any gain above $1$ in one direction is balanced by less power elsewhere: the average of $D$ over the sphere is exactly $1$.
+
+\textbf{25.9:} $G_{t}G_{r}=16\pi^{2}A_{t}A_{r}/\lambda^{4}$, so $P_{r}=P_{t}\cdot16\pi^{2}A_{t}A_{r}\lambda^{2}/(\lambda^{4}\cdot16\pi^{2}d^{2})=P_{t}A_{t}A_{r}/(\lambda^{2}d^{2})\propto f^{2}$. Doubling $f$ multiplies $P_{r}$ by $4$: $+6.02$ dB.
+
+\textbf{25.10:} $7.0265\times10^{-10}$ W is $-61.53$ dBm, and $30-91.53=-61.53$ dBm. \emph{Agreed.}
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Antenna theory and the Friis formula are treated in the radio-communication texts \citet{proakis2007} and \citet{haykin2001}; the underlying field theory goes back to \citet{maxwell1865}. Chapter~26 follows the signal from the antenna into the receiver.

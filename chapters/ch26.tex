@@ -1,0 +1,252 @@
+\chapter{Introduction to RF Engineering}
+\label{ch:rf-engineering}
+
+\begin{prerequisites}
+Chapter~\ref{ch:logarithms-decibels} (decibels, dBm), Chapter~\ref{ch:trigonometry-angles} (product-to-sum identity), Chapter~\ref{ch:gaussian-distributions} (thermal noise $kTB$, BER) and Chapter~\ref{ch:antennas} (Friis, link budget).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Name the blocks of a radio transmitter and receiver and say what each does.
+    \item Explain frequency conversion by a mixer and compute the intermediate and image frequencies.
+    \item Define noise figure, derive the cascade (Friis) noise formula, and explain why the first stage matters most.
+    \item Compute receiver sensitivity from bandwidth, noise figure and the required SNR.
+    \item Derive the reflection coefficient at a mismatch and compute VSWR, return loss and mismatch loss.
+    \item Explain gain compression and the $1$ dB compression point.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{From the Antenna to the Bits}
+\label{sec:rf-why}
+
+\paragraph{The problem it solves.} Chapter~25 ended with a received power of $-62.5$ dBm at the antenna terminals. That is about a tenth of a nanowatt, far too small for a decoder. Between the antenna and the bits lies an \emph{RF chain}: components that select the wanted band, amplify without adding much noise, shift the frequency to one where processing is easy, and deliver a clean signal to the converter (Volume~4). RF engineering is the discipline of making that chain: the choices determine the noise, the range and the distortion. This chapter gives the minimum vocabulary and calculations.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,node distance=6mm,
+  blk/.style={draw,thick,minimum height=9mm,minimum width=15mm,font=\small,align=center}]
+\node[blk] (ant) {antenna};
+\node[blk,right=of ant] (bpf) {band-pass\\filter};
+\node[blk,right=of bpf] (lna) {LNA};
+\node[blk,right=of lna] (mix) {mixer};
+\node[blk,right=of mix] (if) {IF filter\\and amp};
+\node[blk,right=of if] (adc) {to ADC};
+\node[blk,below=8mm of mix] (lo) {local\\oscillator};
+\draw[->] (ant) -- (bpf);
+\draw[->] (bpf) -- (lna);
+\draw[->] (lna) -- (mix);
+\draw[->] (mix) -- (if);
+\draw[->] (if) -- (adc);
+\draw[->] (lo) -- (mix);
+\end{tikzpicture}
+\caption{A superheterodyne receiver. The filter selects the band, the low-noise amplifier (LNA) boosts the weak signal, the mixer and local oscillator shift it to a fixed intermediate frequency (IF), and the IF stages filter and amplify it before conversion to digital.}
+\label{fig:rf-chain}
+\end{figure}
+
+The transmitter is the chain run backwards: converter, mixer up to the carrier, power amplifier (PA), filter, antenna. The key difference is the power level. Receivers fight noise; transmitters fight distortion and efficiency.
+
+\section{Frequency Conversion}
+\label{sec:rf-mixer}
+
+\paragraph{The problem it solves.} Filters and amplifiers are much easier to build at one fixed, moderate frequency than at the varying carrier. A \emph{mixer} multiplies the incoming signal by a sinusoid from a \emph{local oscillator} (LO) and thereby moves the signal in frequency.
+
+\paragraph{Derivation.} By the product-to-sum identity (Chapter~\ref{ch:trigonometry-angles}),
+\begin{equation}
+  \cos(\omega_{RF}t)\cos(\omega_{LO}t)=\tfrac12\cos\bigl((\omega_{RF}-\omega_{LO})t\bigr)+\tfrac12\cos\bigl((\omega_{RF}+\omega_{LO})t\bigr).
+  \label{eq:rf-mixer}
+\end{equation}
+So the output has two components, at the difference and the sum frequencies. A filter keeps the difference, the \emph{intermediate frequency} (IF). Lab: RF $=910$ MHz, LO $=900$ MHz gives IF $=10$ MHz and a sum at $1810$ MHz, which is filtered away.
+
+\paragraph{The image.} A signal at $890$ MHz, the same distance below the LO as the wanted one is above it, produces the same IF, $|890-900|=10$ MHz. This is the \emph{image frequency}, $f_{LO}-(f_{RF}-f_{LO})=890$ MHz in the lab. The band-pass filter before the mixer must reject it; otherwise an unwanted signal lands on top of the wanted one. In phasor language (Chapter~\ref{ch:euler-phasors}) the mixer shifts both $e^{\pm j\omega t}$ components, and a real signal has both signs.
+
+\section{Noise Figure and the Cascade}
+\label{sec:rf-noise}
+
+\paragraph{The problem it solves.} Every amplifier adds noise of its own. We need one number saying how much worse the SNR gets, and a rule for chains of amplifiers.
+
+\begin{definition}[Noise figure]
+The \emph{noise factor} is $F=\mathrm{SNR}_{\mathrm{in}}/\mathrm{SNR}_{\mathrm{out}}$, measured with the input noise at the reference temperature $T_{0}=290$ K (that is, $kT_{0}B$). The \emph{noise figure} is $\mathrm{NF}=10\log_{10}F$ dB. Equivalently the stage adds noise as if it had an \emph{equivalent noise temperature} $T_{e}=T_{0}(F-1)$.
+\end{definition}
+
+An ideal noiseless stage has $F=1$ ($0$ dB, $T_{e}=0$). Lab: $\mathrm{NF}=1,\ 3,\ 6$ dB give $F=1.2589,\ 1.9953,\ 3.9811$ and $T_{e}=75.09,\ 288.63,\ 864.51$ K. A $3$ dB noise figure doubles the noise.
+
+\paragraph{Passive losses.} A lossy cable or filter at $T_{0}$ with loss $L$ ($L>1$) reduces the signal by $L$ but its output noise is still $kT_{0}B$, the same as the input (thermal equilibrium). So $\mathrm{SNR}$ falls by exactly $L$: $F=L$, and the noise figure of a passive loss equals its loss in dB. Lab: $1$ dB loss gives $\mathrm{NF}=1.0$ dB and $F=1.2589$; $3$ dB gives $3.0$ dB. \emph{Agreed with the definition.}
+
+\subsection{Cascade formula, derived}
+Two stages in series with noise temperatures $T_{1},T_{2}$ and power gains $G_{1},G_{2}$. Referred to the input, stage 1 adds $kT_{1}B$. Stage 2 adds $kT_{2}B$ at \emph{its} input, which is the output of stage 1; dividing by $G_{1}$ refers it back to the input of stage 1. So the total equivalent input noise temperature is $T_{e}=T_{1}+T_{2}/G_{1}$. Converting with $F=1+T_{e}/T_{0}$:
+\begin{equation}
+  F=F_{1}+\frac{F_{2}-1}{G_{1}},\qquad\text{and for more stages}\quad F=F_{1}+\frac{F_{2}-1}{G_{1}}+\frac{F_{3}-1}{G_{1}G_{2}}+\cdots
+  \label{eq:rf-friisnoise}
+\end{equation}
+The later stages are divided by the total gain before them: if the first stage has high gain, the later noise hardly matters. \emph{Sanity check:} if $G_{1}=1$ ($0$ dB) and $F_{1}=1$, $F=F_{2}$: the noise of stage 2 is fully counted. \emph{Agreed.}
+
+\paragraph{Why the order matters (lab).} A low-noise amplifier (NF $1.5$ dB, gain $20$ dB) and a mixer (NF $8$ dB, loss $7$ dB, so gain $-7$ dB): LNA first gives total $\mathrm{NF}=1.660$ dB; mixer first gives $9.231$ dB. The same two parts differ by $7.6$ dB depending on order! For the full receiver of the lab (LNA $1.5$ dB/$20$ dB, mixer $8$ dB/$-7$ dB, IF amp $4$ dB/$30$ dB) the total is $\mathrm{NF}=1.879$ dB with $43.0$ dB of gain; the first stage dominates. Also a lossy cable before the LNA is costly: a $2$ dB cable followed by a $2$ dB-NF, $20$ dB-gain LNA gives $\mathrm{NF}=4.00$ dB, twice the LNA's own noise figure in dB. This is why the LNA is placed at the antenna.
+
+\begin{keyresult}
+\textbf{Noise cascade.} $F=F_{1}+(F_{2}-1)/G_{1}+(F_{3}-1)/(G_{1}G_{2})+\cdots$; passive loss $L$ has $F=L$; $T_{e}=290(F-1)$. The first stage dominates.
+\end{keyresult}
+
+\section{Receiver Sensitivity}
+\label{sec:rf-sensitivity}
+
+\paragraph{Derivation.} The noise at the receiver input, referred to the antenna terminals, is the thermal power $kT_{0}B$ (Chapter~\ref{ch:gaussian-distributions}) multiplied by the noise factor. In dBm,
+\begin{equation}
+  N=-174+10\log_{10}B+\mathrm{NF}\quad\text{dBm},\qquad
+  S_{\min}=N+\mathrm{SNR}_{\min}.
+  \label{eq:rf-sensitivity}
+\end{equation}
+Here $B$ is in Hz and $\mathrm{SNR}_{\min}$ is the SNR needed to reach the target error rate (for antipodal signalling $9.8$ dB gives a BER of $10^{-3}$, Chapter~\ref{ch:gaussian-distributions}). $S_{\min}$ is the \emph{sensitivity}: the weakest signal that can be received. Lab: $B=1$ MHz, $\mathrm{NF}=6$ dB, $\mathrm{SNR}_{\min}=10$ dB: noise floor $-108.00$ dBm, sensitivity $-98.00$ dBm. $B=20$ MHz, $\mathrm{NF}=8$ dB, $10$ dB: $-92.99$ and $-82.99$ dBm. $B=100$ MHz, $7$ dB, $15$ dB: $-87.00$ and $-72.00$ dBm. Every tenfold increase in bandwidth costs $10$ dB of sensitivity.
+
+\paragraph{Closing the link.} The antenna delivers $-62.51$ dBm (Chapter~\ref{ch:antennas}), the sensitivity of the first case is $-98.00$ dBm, so the \emph{link margin} is $-62.51-(-98.00)=35.49$ dB: the path could lose $35$ dB more before the link fails. This is the calculation that decides how far a transmitter reaches.
+
+\section{Matching and Reflections}
+\label{sec:rf-match}
+
+\paragraph{The problem it solves.} A signal on a cable or between circuit blocks carries a voltage wave and a current wave whose ratio, for a wave moving in one direction, is the \emph{characteristic impedance} $Z_{0}$ (typically $50\ \Omega$ in RF work). When the wave arrives at a load $Z_{L}\neq Z_{0}$, part of it is reflected.
+
+\paragraph{Derivation.} At the load write the voltage as an incident plus a reflected wave, $V=V^{+}+V^{-}$, and the current $I=(V^{+}-V^{-})/Z_{0}$ (the reflected wave runs the other way, so its current has the opposite sign). The load demands $V/I=Z_{L}$:
+\[
+  Z_{L}(V^{+}-V^{-})=Z_{0}(V^{+}+V^{-})\ \Longrightarrow\ \Gamma=\frac{V^{-}}{V^{+}}=\frac{Z_{L}-Z_{0}}{Z_{L}+Z_{0}}.
+\]
+The fraction of power reflected is $|\Gamma|^{2}$; the rest, $1-|\Gamma|^{2}$, is delivered. Related measures:
+\begin{equation}
+  \mathrm{VSWR}=\frac{1+|\Gamma|}{1-|\Gamma|},\qquad
+  \mathrm{RL}=-10\log_{10}|\Gamma|^{2},\qquad
+  \mathrm{ML}=-10\log_{10}\bigl(1-|\Gamma|^{2}\bigr).
+  \label{eq:rf-match}
+\end{equation}
+VSWR is the voltage standing-wave ratio (maximum over minimum voltage on the line, from incident and reflected waves adding and subtracting); RL the return loss; ML the \emph{mismatch loss}, the power lost through reflection. This is the same formula as for a wave meeting a boundary (Chapter~\ref{ch:em-waves}) with impedances in place of media.
+
+\paragraph{Lab ($Z_{0}=50\ \Omega$).}
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$Z_{L}$ ($\Omega$) & $\Gamma$ & VSWR & RL (dB) & ML (dB)\\
+\midrule
+$50$ & $0$ & $1.000$ & $\infty$ & $0.0000$\\
+$75$ & $+0.2000$ & $1.500$ & $13.98$ & $0.1773$\\
+$100$ & $+0.3333$ & $2.000$ & $9.54$ & $0.5115$\\
+$25$ & $-0.3333$ & $2.000$ & $9.54$ & $0.5115$\\
+$10$ & $-0.6667$ & $5.000$ & $3.52$ & $2.5527$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Check: $100\ \Omega$ and $25\ \Omega$ are a factor $2$ above and below $50$, and give the same $|\Gamma|$, VSWR and losses. A perfect match gives zero reflection. \emph{Agreed with limits.}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth,height=5.2cm,xmode=log,xlabel={$Z_{L}/Z_{0}$},ylabel={mismatch loss (dB)},
+  xmin=0.1,xmax=10,ymin=0,ymax=5,samples=80,domain=0.1:10,grid=both]
+\addplot[thick,blue!70!black] {-10*ln(1-((x-1)/(x+1))^2)/ln(10)};
+\addplot[only marks,mark=*,red!70!black] coordinates {(1.5,0.1773) (2,0.5115) (0.5,0.5115) (0.2,2.5527)};
+\end{axis}
+\end{tikzpicture}
+\caption{Mismatch loss against $Z_{L}/Z_{0}$. It is symmetric about $1$ on this logarithmic axis, and zero only at a perfect match. The dots are the lab values.}
+\label{fig:rf-mismatch}
+\end{figure}
+
+\begin{keyresult}
+\textbf{Mismatch.} $\Gamma=(Z_{L}-Z_{0})/(Z_{L}+Z_{0})$; reflected power $|\Gamma|^{2}$; $\mathrm{VSWR}=(1+|\Gamma|)/(1-|\Gamma|)$; $\mathrm{ML}=-10\log_{10}(1-|\Gamma|^{2})$.
+\end{keyresult}
+
+\section{Nonlinearity: Gain Compression}
+\label{sec:rf-compress}
+
+\paragraph{The problem it solves.} Chapters~\ref{ch:intro-calculus}--\ref{ch:differential-equations} treated circuits as linear: output $=$ gain $\times$ input. Real amplifiers saturate. The \emph{$1$ dB compression point} (P1dB) is the output power at which the gain has dropped by $1$ dB from its small-signal value. Lab: an amplifier of gain $20$ dB with an output P1dB of $10$ dBm reaches that point at an input of $10+1-20=-9$ dBm. Beyond it, extra input produces little extra output, and the waveform is distorted. For a modulation with varying amplitude (Volume~8 meets OFDM), the peaks must stay below the compression point, which forces the power amplifier to be ``backed off'' and be less efficient. dBm arithmetic (lab): $0$ dBm is $1$ mW; $30$ dBm is $1$ W; $20$ dBm is $0.100$ W; two equal $0$ dBm signals add in power to $3.01$ dBm.
+
+\begin{chemlens}
+Noise figure is like contamination in a process line: each stage adds impurities, and impurities added at the first stage are amplified by all that follow, so the first stage is the one to make clean. \emph{Where the analogy fails:} thermal noise is not an impurity that can be filtered out; it sets a fundamental floor, $kTB$, below which no stage can go.
+\end{chemlens}
+
+\section{A Short Computer Lab}
+\label{sec:rf-lab}
+
+\lstinputlisting[caption={Noise figure, cascades, sensitivity, mismatch and compression.},label={lst:rf-rf}]{code/ch26_rf.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+NF = 1.0 dB: F = 1.2589; Te = 290 (F - 1) = 75.09 K
+NF = 3.0 dB: F = 1.9953; Te = 290 (F - 1) = 288.63 K
+NF = 6.0 dB: F = 3.9811; Te = 290 (F - 1) = 864.51 K
+LNA 1.5 dB/20 dB, mixer 8 dB/-7 dB, IF amp 4 dB/30 dB: total F = 1.5414, NF = 1.879 dB, gain = 43.0 dB
+mixer first, then LNA: NF = 9.231 dB
+LNA first, then mixer: NF = 1.660 dB
+cable loss 1 dB at 290 K: NF = 1.0 dB (F = 1.2589)
+cable loss 3 dB at 290 K: NF = 3.0 dB (F = 1.9953)
+2 dB cable then 2 dB LNA (gain 20 dB): total NF = 4.00 dB
+B = 1e+06 Hz, NF = 6 dB, SNR_min = 10 dB: noise floor -108.00 dBm, sensitivity -98.00 dBm
+B = 2e+07 Hz, NF = 8 dB, SNR_min = 10 dB: noise floor -92.99 dBm, sensitivity -82.99 dBm
+B = 1e+08 Hz, NF = 7 dB, SNR_min = 15 dB: noise floor -87.00 dBm, sensitivity -72.00 dBm
+ZL =  50.0 ohm: Gamma = +0.0000; VSWR = 1.000; return loss = inf dB; mismatch loss = 0.0000 dB
+ZL =  75.0 ohm: Gamma = +0.2000; VSWR = 1.500; return loss = 13.98 dB; mismatch loss = 0.1773 dB
+ZL = 100.0 ohm: Gamma = +0.3333; VSWR = 2.000; return loss = 9.54 dB; mismatch loss = 0.5115 dB
+ZL =  25.0 ohm: Gamma = -0.3333; VSWR = 2.000; return loss = 9.54 dB; mismatch loss = 0.5115 dB
+ZL =  10.0 ohm: Gamma = -0.6667; VSWR = 5.000; return loss = 3.52 dB; mismatch loss = 2.5527 dB
+1 mW = 0.0 dBm; 1 W = 30.0 dBm; 20 dBm = 0.100 W
+two 0 dBm signals add (in power) to 3.01 dBm
+amp gain 20 dB, P1dB(out) = 10 dBm: input for 1 dB compression = -9.0 dBm
+mixer: RF 910 MHz, LO 900 MHz -> IF 10 MHz and 1810 MHz; image at 890 MHz
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item The receive chain: filter, LNA, mixer with local oscillator, IF stages, converter. The mixer gives sum and difference frequencies; an image frequency must be filtered out.
+    \item $F=\mathrm{SNR}_{\mathrm{in}}/\mathrm{SNR}_{\mathrm{out}}$; $T_{e}=290(F-1)$; a passive loss has $F=L$.
+    \item Cascade: $F=F_{1}+(F_{2}-1)/G_{1}+\cdots$; put the LNA first.
+    \item Sensitivity $=-174+10\log_{10}B+\mathrm{NF}+\mathrm{SNR}_{\min}$ dBm; link margin is received power minus sensitivity.
+    \item $\Gamma=(Z_{L}-Z_{0})/(Z_{L}+Z_{0})$; mismatch loss $-10\log_{10}(1-\Gamma^{2})$.
+    \item Amplifiers compress: the P1dB point limits the signal peaks.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] An amplifier has $\mathrm{NF}=2$ dB. Find $F$ and $T_{e}$.
+
+\exercise[Calculation] An LNA with $\mathrm{NF}=1$ dB and gain $25$ dB is followed by a stage with $\mathrm{NF}=10$ dB. Find the total noise figure.
+
+\exercise[Calculation] A $0.5$ dB cable precedes an LNA with $\mathrm{NF}=1$ dB and gain $20$ dB. Find the total noise figure.
+
+\exercise[Calculation] Find the sensitivity for $B=5$ MHz, $\mathrm{NF}=7$ dB and $\mathrm{SNR}_{\min}=12$ dB.
+
+\exercise[Calculation] A $200\ \Omega$ load on a $50\ \Omega$ line: find $\Gamma$, VSWR, return loss and mismatch loss.
+
+\exercise[Calculation] A mixer with LO $2.35$ GHz receives RF $2.4$ GHz. Find the IF, the sum frequency and the image.
+
+\exercise[Calculation] Express $23$ dBm in watts.
+
+\exercise[Concept] Why is the LNA placed as close to the antenna as possible?
+
+\exercise[Concept] Why does a $0.18$ dB mismatch loss at $\mathrm{VSWR}=1.5$ correspond to only $4\%$ of the power being reflected?
+
+\exercise[Lab] The antenna delivers $-62.51$ dBm. With the first sensitivity of the lab ($-98.00$ dBm), what is the link margin?
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{26.1:} $F=1.585$; $T_{e}=290(0.585)=169.6$ K.
+
+\textbf{26.2:} $F=1.2589+(10-1)/316.2=1.2874$, i.e.\ $1.097$ dB.
+
+\textbf{26.3:} $F=1.122+(1.2589-1)/0.891=1.4125$, i.e.\ $1.50$ dB (the $0.5$ dB cable adds $0.5$ dB).
+
+\textbf{26.4:} $-174+10\log_{10}(5\times10^{6})+7+12=-88.01$ dBm.
+
+\textbf{26.5:} $\Gamma=150/250=0.6$; VSWR $=1.6/0.4=4.0$; RL $=4.44$ dB; ML $=1.94$ dB.
+
+\textbf{26.6:} IF $=50$ MHz; sum $=4.75$ GHz; image $=2.35-0.05=2.30$ GHz.
+
+\textbf{26.7:} $10^{2.3}\ \mathrm{mW}=199.5$ mW $\approx0.200$ W.
+
+\textbf{26.8:} The noise of everything after it is divided by its gain, and any loss before it adds directly to the noise figure.
+
+\textbf{26.9:} $|\Gamma|=0.2$, so reflected power $=0.04$; delivered $0.96$, i.e.\ $-10\log_{10}0.96=0.177$ dB.
+
+\textbf{26.10:} $-62.51+98.00=35.49$ dB.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Receiver structure, noise and sensitivity are treated in \citet{proakis2007} and \citet{haykin2001}; thermal noise goes back to \citet{johnson1928} and \citet{nyquist1928thermal}. Later volumes use these building blocks for cellular systems.

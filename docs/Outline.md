@@ -29,9 +29,9 @@ Writing batches: 1-5, 6-10, 11-15, 16-20, 21-26.
 | 18 | Expectation, Variance and Covariance | Draft |
 | 19 | Gaussian and Other Important Distributions | Draft |
 | 20 | Electromagnetism Fundamentals | Draft |
-| 21 | Electric and Magnetic Fields | Planned |
-| 22 | Maxwell's Equations: An Intuitive Introduction | Planned |
-| 23 | Electromagnetic Wave Generation and Propagation | Planned |
-| 24 | Frequency, Wavelength, Phase and Velocity | Planned |
-| 25 | Antennas and Radiation Fundamentals | Planned |
-| 26 | Introduction to RF Engineering | Planned |
+| 21 | Electric and Magnetic Fields | Draft |
+| 22 | Maxwell's Equations: An Intuitive Introduction | Draft |
+| 23 | Electromagnetic Wave Generation and Propagation | Draft |
+| 24 | Frequency, Wavelength, Phase and Velocity | Draft |
+| 25 | Antennas and Radiation Fundamentals | Draft |
+| 26 | Introduction to RF Engineering | Draft |

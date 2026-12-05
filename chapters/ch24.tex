@@ -1,0 +1,233 @@
+\chapter{Frequency, Wavelength, Phase and Velocity}
+\label{ch:frequency-wavelength}
+
+\begin{prerequisites}
+Chapter~\ref{ch:trigonometry-angles} (sinusoids, radians), Chapter~\ref{ch:euler-phasors} (phasors) and Chapter~\ref{ch:em-waves} (the travelling wave $f(z-ct)$ and $c$).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Describe a sinusoidal wave $\cos(\omega t-kz)$ by its period, frequency, wavelength, wave number and phase.
+    \item Derive $c=f\lambda$ and compute wavelengths for typical radio carriers.
+    \item Convert a path length or a time delay into a phase shift, and explain why they are the same thing.
+    \item Derive the Doppler shift $f_{d}=vf/c$ and compute it for mobile users.
+    \item Compute the speed and wavelength of a wave in a dielectric medium, and distinguish phase velocity from group velocity.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{One Wave, Two Ways to Look at It}
+\label{sec:fw-why}
+
+\paragraph{The problem it solves.} A radio wave has a pattern in space and a pattern in time at once. A receiver sits at a fixed place and sees the time pattern (a signal with a frequency); a surveyor walking through the field at one instant sees the space pattern (a length scale). The wavelength connects the two. Everything in link design depends on it: antenna sizes, path loss, fading speed, multipath phase. Volume~1 wrote $c=f\lambda$ without explanation; here we derive it.
+
+\section{The Sinusoidal Travelling Wave}
+\label{sec:fw-wave}
+
+From Chapter~\ref{ch:em-waves}, a pattern $f(z-ct)$ moves at speed $c$. Choose a sinusoidal pattern:
+\begin{equation}
+  E(z,t)=E_{0}\cos(\omega t-kz+\varphi_{0}).
+  \label{eq:fw-wave}
+\end{equation}
+Terms, each defined once:
+\begin{itemize}
+    \item \emph{Period} $T$: time for one full cycle at a fixed place; \emph{frequency} $f=1/T$ in hertz (cycles per second); \emph{angular frequency} $\omega=2\pi f$ in rad/s (Chapter~\ref{ch:trigonometry-angles}).
+    \item \emph{Wavelength} $\lambda$: distance for one full cycle at a fixed time; \emph{wave number} $k=2\pi/\lambda$ in rad/m.
+    \item The whole argument $\omega t-kz+\varphi_{0}$ is the \emph{phase} (in radians); $\varphi_{0}$ is the phase at $z=0$, $t=0$.
+\end{itemize}
+
+\paragraph{Derivation of $c=f\lambda$.} A crest is a point of constant phase: $\omega t-kz=\text{const}$. Differentiating with respect to $t$ gives $\omega-k\,\dfrac{\mathrm dz}{\mathrm dt}=0$, so the crest moves at the \emph{phase velocity}
+\begin{equation}
+  v_{p}=\frac{\omega}{k}=\frac{2\pi f}{2\pi/\lambda}=f\lambda.
+  \label{eq:fw-vp}
+\end{equation}
+In free space $v_{p}=c$, so $c=f\lambda$. Intuition: in one period $T$ the pattern moves $cT$, and it has to move exactly one wavelength to look the same, so $\lambda=cT=c/f$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=a,width=0.47\textwidth,height=4.6cm,xlabel={$z$ (fixed time)},ylabel={$E$},
+  domain=0:12.6,xmin=0,xmax=12.6,ymin=-1.5,ymax=2.2,samples=80,xtick=\empty,ytick={-1,0,1}]
+\addplot[thick,blue!70!black] {cos(deg(x))};
+\draw[<->] (axis cs:0,1.25) -- (axis cs:6.283,1.25) node[midway,above,font=\small]{$\lambda$};
+\end{axis}
+\begin{axis}[at={(a.east)},anchor=west,xshift=1.3cm,width=0.47\textwidth,height=4.6cm,xlabel={$t$ (fixed place)},
+  domain=0:12.6,xmin=0,xmax=12.6,ymin=-1.5,ymax=2.2,samples=80,xtick=\empty,ytick={-1,0,1}]
+\addplot[thick,red!70!black] {cos(deg(x))};
+\draw[<->] (axis cs:0,1.25) -- (axis cs:6.283,1.25) node[midway,above,font=\small]{$T$};
+\end{axis}
+\end{tikzpicture}
+\caption{The same wave seen two ways. Left: a snapshot in space, whose repeat length is the wavelength $\lambda$. Right: a recording at one place, whose repeat time is the period $T$. They are linked by $\lambda=cT$.}
+\label{fig:fw-two}
+\end{figure}
+
+\paragraph{Wavelengths of common carriers (lab).} With $c=299\,792\,458$ m/s:
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Carrier & $f$ & $\lambda$\\
+\midrule
+AM radio & $1$ MHz & $299.79$ m\\
+FM radio & $100$ MHz & $2.998$ m\\
+Cellular & $900$ MHz & $33.31$ cm\\
+Wi-Fi & $2.4$ GHz & $12.49$ cm\\
+Mid-band 5G (example) & $3.5$ GHz & $8.57$ cm\\
+Millimetre-wave 5G (example) & $28$ GHz & $1.07$ cm\\
+\bottomrule
+\end{tabular}
+\end{center}
+Multiplying $f$ by $10$ divides $\lambda$ by $10$. At $900$ MHz a half-wavelength is $16.7$ cm, which is why a handset can contain a resonant antenna; at $1$ MHz a half wavelength is $150$ m, which is why AM stations need masts and towers. For the common radio bands the standard names are HF ($3$--$30$ MHz), VHF ($30$--$300$ MHz), UHF ($300$ MHz--$3$ GHz), SHF ($3$--$30$ GHz) and EHF ($30$--$300$ GHz).
+
+\begin{techstatus}
+Which frequencies a given mobile network uses varies by country and by release. The $3.5$ GHz and $28$ GHz carriers here are examples chosen for their different wavelengths, not a statement of any particular licence.
+\end{techstatus}
+
+\begin{keyresult}
+\textbf{Wave relations.} $f=1/T$, $\omega=2\pi f$, $k=2\pi/\lambda$, $v_{p}=\omega/k=f\lambda$; in free space $\lambda=c/f$ ($\lambda\approx0.3\ \mathrm{m}\times(1\ \mathrm{GHz}/f)$).
+\end{keyresult}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=0.8\textwidth,height=5.2cm,xlabel={$f$ (Hz)},ylabel={$\lambda$ (m)},
+  xmin=5e5,xmax=5e10,ymin=5e-3,ymax=1e3,grid=both]
+\addplot[only marks,mark=*,blue!70!black] coordinates {(1e6,299.7925) (1e8,2.9979) (9e8,0.3331) (2.4e9,0.1249) (3.5e9,0.0857) (2.8e10,0.0107)};
+\addplot[thick,red!70!black,dashed,domain=5e5:5e10] {299792458/x};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{$\lambda=c/f$ on logarithmic axes is a straight line of slope $-1$. The dots are the lab values of the table above.}
+\label{fig:fw-lambda}
+\end{figure}
+
+\section{Phase, Distance and Delay}
+\label{sec:fw-phase}
+
+\paragraph{The problem it solves.} A signal that has travelled farther is delayed, and a sinusoid that is delayed is phase-shifted. Receivers care about both.
+
+\paragraph{Derivation.} The phase at a distance $d$ lags the phase at $z=0$ by $kd=2\pi d/\lambda$: each wavelength adds $2\pi$. Equivalently, the signal at $d$ is the signal at $0$ delayed by $\tau=d/c$, and delaying a sinusoid by $\tau$ lags its phase by $\omega\tau=2\pi f\tau$. These are equal because
+\begin{equation}
+  \omega\tau=2\pi f\frac dc=\frac{2\pi d}{\lambda}=kd.
+  \label{eq:fw-delayphase}
+\end{equation}
+Lab: at $900$ MHz ($k=18.8626$ rad/m), $d=0.1$ m gives $1.8863$ rad $=108.07^{\circ}$ $=0.3002$ cycles; $d=0.5$ m gives $9.4313$ rad ($1.5010$ cycles); $d=1$ m gives $18.8626$ rad ($3.0021$ cycles). For a $30$ m path the delay is $100.0692$ ns and $2\pi f\tau=565.8782$ rad $=kd=565.8782$ rad: \emph{two methods agree.} At $2.4$ GHz the same delay produces $1509.0084$ rad. Small changes in distance create large phase swings, which is why phase is hard to track over a path.
+
+\paragraph{Two paths, revisited.} If the wave also arrives over a path longer by $\Delta d$, the two phasors (Chapter~\ref{ch:euler-phasors}) add: $1+e^{-jk\Delta d}$. Lab: $\Delta d=0$ gives magnitude $2.0000$ (add in phase); $\Delta d=\lambda/2$ gives $0.0000$ (cancel); $\Delta d=\lambda$ gives $2.0000$ again. Moving the receiver a half wavelength can switch from a peak to a null: at $900$ MHz that is $16.7$ cm, at $28$ GHz it is $5.3$ mm. This is the spatial scale of fast fading (Chapter~\ref{ch:gaussian-distributions}).
+
+\paragraph{Delay and symbols.} A symbol of $1\ \mu$s sees a path difference of $c\times1\ \mu\mathrm{s}=299.79$ m. An echo from a reflector $1500$ m away arrives after a round trip of $10.0069\ \mu$s, ten symbols later. Multipath spread in time is a central problem for wideband links (Volume~8).
+
+\section{Doppler Shift}
+\label{sec:fw-doppler}
+
+\paragraph{The problem it solves.} A moving receiver sees the frequency shifted.
+
+\paragraph{Derivation.} A receiver moving towards a transmitter at speed $v$ meets crests that are $\lambda$ apart. Relative to the wave, the receiver moves an extra $v\,\Delta t$ in time $\Delta t$, so it passes an extra $v\Delta t/\lambda$ crests: an extra $v/\lambda$ crests per second. The received frequency is $f+f_{d}$ with
+\begin{equation}
+  f_{d}=\frac v\lambda=\frac{vf}{c}\qquad(v\ll c).
+  \label{eq:fw-doppler}
+\end{equation}
+Moving away gives $-f_{d}$; movement at an angle $\theta$ to the line of sight gives $f_{d}\cos\theta$. Lab, $v=120$ km/h $=33.333$ m/s: $f_{d}=100.07$ Hz at $900$ MHz, $389.16$ Hz at $3.5$ GHz, $3113.26$ Hz at $28$ GHz. The shift is proportional to $f$ (tenfold for tenfold $f$) and tiny compared with the carrier ($100$ Hz in $900$ MHz is about $10^{-7}$), but not tiny compared with the subcarrier spacings of an OFDM system (Volume~8), which is why it matters.
+
+\section{Waves in Media; Phase and Group Velocity}
+\label{sec:fw-media}
+
+In a dielectric of relative permittivity $\varepsilon_{r}$ (with $\mu_{r}=1$), $c=1/\sqrt{\mu_{0}\varepsilon_{0}}$ becomes $v=1/\sqrt{\mu_{0}\varepsilon_{0}\varepsilon_{r}}=c/\sqrt{\varepsilon_{r}}$. The frequency stays the same (it is set by the source), so $\lambda=v/f$ shrinks. Lab at $1$ GHz: $\varepsilon_{r}=1$: $29.98$ cm; $2.25$: $v=1.9986\times10^{8}$ m/s, $\lambda=19.99$ cm; $4$: $14.99$ cm; $81$ (water-like): $v=3.3310\times10^{7}$ m/s, $\lambda=3.33$ cm. A cable's signal speed (about $2\times10^{8}$ m/s) is lower than $c$ for the same reason.
+
+\paragraph{Phase velocity and group velocity.} The phase velocity $\omega/k$ is the speed of a crest. A signal needs variation, formed by combining nearby frequencies, and the speed of the envelope of such a combination is the \emph{group velocity} $\mathrm d\omega/\mathrm dk$. In free space $\omega=ck$ so both equal $c$ (lab: $\mathrm d\omega/\mathrm dk=2.997925\times10^{8}$ m/s). In a dispersive medium (one in which $\omega/k$ depends on $\omega$) they differ, and it is the group velocity at which information travels; Volume~3 returns to this with the Fourier transform.
+
+\begin{chemlens}
+Wavelength and frequency are like the wavelength and period of waves on a rope or on water: shake faster and the waves are shorter at fixed speed. \emph{Where the analogy fails:} water waves are dispersive (long waves travel faster than short ones) while radio waves in vacuum are not, which is why a radio pulse does not smear out in free space.
+\end{chemlens}
+
+\section{A Short Computer Lab}
+\label{sec:fw-lab}
+
+\lstinputlisting[caption={Wavelength, phase, delay, Doppler and media.},label={lst:fw-frequency}]{code/ch24_frequency_wavelength.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+AM radio 1 MHz         f = 1.000e+06 Hz   wavelength =   299.7925 m =   29979.25 cm
+FM radio 100 MHz       f = 1.000e+08 Hz   wavelength =     2.9979 m =     299.79 cm
+cellular 900 MHz       f = 9.000e+08 Hz   wavelength =     0.3331 m =      33.31 cm
+Wi-Fi 2.4 GHz          f = 2.400e+09 Hz   wavelength =     0.1249 m =      12.49 cm
+5G mid-band 3.5 GHz    f = 3.500e+09 Hz   wavelength =     0.0857 m =       8.57 cm
+5G mmWave 28 GHz       f = 2.800e+10 Hz   wavelength =     0.0107 m =       1.07 cm
+900 MHz: k = 2 pi / lambda = 18.8626 rad/m
+distance 0.1 m: phase delay k d = 1.8863 rad = 108.07 deg = 0.3002 cycles
+distance 0.5 m: phase delay k d = 9.4313 rad = 540.37 deg = 1.5010 cycles
+distance 1.0 m: phase delay k d = 18.8626 rad = 1080.75 deg = 3.0021 cycles
+30 m path: delay = 100.0692 ns; 2 pi f tau = 565.8782 rad = k d = 565.8782 rad
+same delay at 2.4 GHz: 1509.0084 rad
+extra path 0.0 lambda: |1 + e^(-j k d)| = 2.0000
+extra path 0.5 lambda: |1 + e^(-j k d)| = 0.0000
+extra path 1.0 lambda: |1 + e^(-j k d)| = 2.0000
+v = 120 km/h = 33.333 m/s, f = 9.00e+08 Hz: Doppler max = v f / c = 100.07 Hz
+v = 120 km/h = 33.333 m/s, f = 3.50e+09 Hz: Doppler max = v f / c = 389.16 Hz
+v = 120 km/h = 33.333 m/s, f = 2.80e+10 Hz: Doppler max = v f / c = 3113.26 Hz
+eps_r =  1.00: speed = 2.9979e+08 m/s; wavelength at 1 GHz = 29.98 cm
+eps_r =  2.25: speed = 1.9986e+08 m/s; wavelength at 1 GHz = 19.99 cm
+eps_r =  4.00: speed = 1.4990e+08 m/s; wavelength at 1 GHz = 14.99 cm
+eps_r = 81.00: speed = 3.3310e+07 m/s; wavelength at 1 GHz = 3.33 cm
+free space: dw / dk = 2.997925e+08 m/s (equals c)
+echo from 1500 m: round-trip delay = 10.0069 us
+one symbol of 1 us covers 299.79 m of path
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item $\omega=2\pi f$, $k=2\pi/\lambda$, $v_{p}=\omega/k=f\lambda=c$ in free space; $\lambda\approx30\ \mathrm{cm}$ at $1$ GHz.
+    \item Path $d$ gives delay $d/c$ and phase lag $kd$: the same thing.
+    \item Half a wavelength of extra path turns constructive addition into cancellation.
+    \item Doppler shift $f_{d}=vf/c$, proportional to speed and carrier.
+    \item In a dielectric $v=c/\sqrt{\varepsilon_{r}}$ and $\lambda$ shrinks; information travels at the group velocity $\mathrm d\omega/\mathrm dk$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Find the wavelength at $5.8$ GHz.
+
+\exercise[Warm-up] What frequency has a wavelength of $3$ m?
+
+\exercise[Calculation] At $2.4$ GHz, find the phase lag over $2$ m.
+
+\exercise[Calculation] A vehicle moves at $90$ km/h. Find the maximum Doppler shift at $2.4$ GHz.
+
+\exercise[Calculation] Find the wavelength at $2$ GHz in a medium with $\varepsilon_{r}=2.25$.
+
+\exercise[Calculation] How long does a signal take to travel $150$ m in free space?
+
+\exercise[Calculation] Two equal paths differ by $\lambda/4$. Find the magnitude of $1+e^{-jk\Delta d}$.
+
+\exercise[Concept] Why does the Doppler shift matter more at millimetre-wave frequencies than at $900$ MHz for the same speed?
+
+\exercise[Concept] Use the period $T$ to explain $\lambda=cT$.
+
+\exercise[Lab] At $900$ MHz, how far must a receiver move for the phase to change by $2\pi$? Compare with the lab's $k$.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{24.1:} $c/f=5.169$ cm.
+
+\textbf{24.2:} $f=c/\lambda=99.93$ MHz.
+
+\textbf{24.3:} $k=2\pi/0.12491=50.30$ rad/m; $kd=100.6$ rad.
+
+\textbf{24.4:} $v=25$ m/s; $f_{d}=vf/c=200.1$ Hz.
+
+\textbf{24.5:} $v=c/1.5=1.9986\times10^{8}$ m/s; $\lambda=v/f=9.993$ cm.
+
+\textbf{24.6:} $150/c=500.3$ ns.
+
+\textbf{24.7:} $\Delta d=\lambda/4$ gives $e^{-j\pi/2}=-j$; $|1-j|=\sqrt2=1.414$.
+
+\textbf{24.8:} $f_{d}=vf/c$ is proportional to $f$, so the same speed gives a shift $28/0.9=31$ times larger.
+
+\textbf{24.9:} In one period the pattern moves $cT$ and must move one wavelength to repeat, so $\lambda=cT=c/f$.
+
+\textbf{24.10:} One wavelength, $\lambda=33.31$ cm; $k\lambda=18.8626\times0.3331=6.283=2\pi$. \emph{Agreed.}
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Waves and their description are covered in \citet{kreyszig2011}; their role in communication links is developed in \citet{proakis2007} and \citet{haykin2001}. Chapter~25 turns to the devices that launch and collect them.

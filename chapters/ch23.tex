@@ -1,0 +1,213 @@
+\chapter{Electromagnetic Wave Generation and Propagation}
+\label{ch:em-waves}
+
+\begin{prerequisites}
+Chapter~\ref{ch:maxwell} (Maxwell's laws 3 and 4), Chapter~\ref{ch:differentiation} (partial rates of change are explained when they appear) and Chapter~\ref{ch:trigonometry-angles} (sinusoids).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Derive the wave equation from Faraday's and Ampere--Maxwell's laws for a plane wave.
+    \item Show that $f(z-ct)$ solves it and that the speed is $c=1/\sqrt{\mu_{0}\varepsilon_{0}}$.
+    \item Explain why $E/B=c$, why the electric and magnetic energies are equal, and derive the power density $S=E^{2}/\eta_{0}$.
+    \item Explain how accelerating charge radiates and why the radiated field falls as $1/r$.
+    \item Compute the reflection coefficient at a boundary between two media.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{From Equations to a Travelling Disturbance}
+
+\label{sec:wv-why}
+
+\paragraph{The problem it solves.} Chapter~\ref{ch:maxwell} argued in words that a changing $\mathbf E$ and a changing $\mathbf B$ can sustain each other. Now we make that precise and obtain the speed, the relation between $E$ and $B$, and the power carried. These are the facts behind path loss (Chapter~25) and behind the quantity $c=f\lambda$ that Volume~1 used.
+
+\section{The Wave Equation}
+
+\label{sec:wv-derive}
+
+Consider empty space ($\rho=0$, $I=0$). Let the electric field point along $x$ and depend only on the distance $z$ and the time $t$: $\mathbf E=(E_{x}(z,t),0,0)$. We then expect the magnetic field to point along $y$: $\mathbf B=(0,B_{y}(z,t),0)$. A field depending on $z$ and $t$ alone is called a \emph{plane wave}; it is the same over every plane perpendicular to $z$. We write $\partial E/\partial z$ for the rate of change of $E$ with $z$ at fixed $t$ (a \emph{partial derivative}), and $\partial E/\partial t$ for the rate of change with $t$ at fixed $z$.
+
+\paragraph{Law 3 on a small rectangle.} Take a thin rectangular loop of width $\Delta x$ along $x$ and height $\Delta z$ along $z$, at position $z$. Only the sides along $x$ contribute to the circulation of $\mathbf E$ (the field has no $z$ component). The two sides see $E_{x}(z)$ and $E_{x}(z+\Delta z)$ and run in opposite directions, so the circulation is $\bigl[E_{x}(z+\Delta z)-E_{x}(z)\bigr]\Delta x\approx\dfrac{\partial E_{x}}{\partial z}\Delta z\,\Delta x$ (taking the orientation that goes with $\mathbf B$ along $+y$). The flux of $\mathbf B$ through the loop is $B_{y}\Delta x\,\Delta z$. Faraday's law, \cref{eq:mw-3}, gives
+\begin{equation}
+  \frac{\partial E_{x}}{\partial z}=-\frac{\partial B_{y}}{\partial t}.
+  \label{eq:wv-faraday}
+\end{equation}
+
+\paragraph{Law 4 on a small rectangle.} The same construction in the plane of $y$ and $z$ for the circulation of $\mathbf B$ and the flux of $\mathbf E$ in empty space, \cref{eq:mw-4} with $I=0$, gives
+\begin{equation}
+  \frac{\partial B_{y}}{\partial z}=-\mu_{0}\varepsilon_{0}\frac{\partial E_{x}}{\partial t}.
+  \label{eq:wv-ampere}
+\end{equation}
+(The minus sign is the one that goes with a wave moving towards $+z$; the geometry fixes it, and the derivation below checks it by giving a real speed.)
+
+\paragraph{Eliminate $B$.} Differentiate \cref{eq:wv-faraday} with respect to $z$, and use the fact that the order of differentiation does not matter:
+\[
+  \frac{\partial^{2}E_{x}}{\partial z^{2}}=-\frac{\partial}{\partial t}\frac{\partial B_{y}}{\partial z}=-\frac{\partial}{\partial t}\left(-\mu_{0}\varepsilon_{0}\frac{\partial E_{x}}{\partial t}\right).
+\]
+Therefore
+\begin{equation}
+  \frac{\partial^{2}E_{x}}{\partial z^{2}}=\mu_{0}\varepsilon_{0}\,\frac{\partial^{2}E_{x}}{\partial t^{2}}.
+  \label{eq:wv-wave}
+\end{equation}
+This is the \emph{wave equation}. (The same steps give the same equation for $B_{y}$.)
+
+\subsection{Solution and speed}
+
+Try $E_{x}=f(z-ct)$ for any smooth function $f$ and a constant $c$. By the chain rule (Chapter~\ref{ch:differentiation}), $\partial E/\partial z=f'$, $\partial^{2}E/\partial z^{2}=f''$, and $\partial E/\partial t=-cf'$, $\partial^{2}E/\partial t^{2}=c^{2}f''$. Substituting into \cref{eq:wv-wave}: $f''=\mu_{0}\varepsilon_{0}c^{2}f''$, which holds for every $f$ only if
+\begin{equation}
+  c=\frac{1}{\sqrt{\mu_{0}\varepsilon_{0}}}=2.997925\times10^{8}\ \mathrm{m/s}.
+  \label{eq:wv-c}
+\end{equation}
+The shape $f(z-ct)$ is the shape $f(z)$ moved by $ct$ towards $+z$: a pattern travelling without change at speed $c$. Lab: $c=2.997925\times10^{8}$ m/s. Check with a sinusoid $E=\cos(\omega t-kz)$, $\omega=2\pi\cdot10^{6}$, $k=\omega/c=0.020958$ rad/m, evaluated at $z=100$ m, $t=3\times10^{-7}$ s: second derivative in $z$ is $-0.000430$ and $(1/c^{2})$ times the second derivative in $t$ is $-0.000430$ (lab, finite differences). They match, and also equal $-k^{2}\cos(\omega t-kz)=-(0.000439)(0.9778)=-0.000430$. \emph{Agreed (three ways).} The crest of the wave at $z=0$, $t=0$ has moved $299.792$ m after $1\ \mu$s, and $\cos(\omega t-kz)=1.000000$ there. Chapter~24 gives the wavelength: here $2\pi/k=299.792$ m.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth,height=5cm,xlabel={$z$},ylabel={$E_x$},domain=0:12.5,
+  xmin=0,xmax=12.5,ymin=-1.4,ymax=1.4,samples=100,xtick=\empty,ytick={-1,0,1}]
+\addplot[thick,blue!70!black] {cos(deg(x))};
+\addplot[thick,red!70!black,dashed] {cos(deg(x-1.2))};
+\draw[->,thick] (axis cs:2.9,1.15) -- (axis cs:4.1,1.15);
+\node[font=\small,anchor=west] at (axis cs:4.3,1.15) {$ct$};
+\end{axis}
+\end{tikzpicture}
+\caption{A travelling wave. The solid curve is the field at one instant; the dashed curve is the same shape a moment later, shifted to the right by $ct$. Nothing moves except the pattern.}
+\label{fig:wv-travel}
+\end{figure}
+
+\begin{keyresult}
+\textbf{Wave equation.} Maxwell's laws in empty space give $\partial^{2}E/\partial z^{2}=\mu_{0}\varepsilon_{0}\,\partial^{2}E/\partial t^{2}$, whose solutions $f(z-ct)$ travel at $c=1/\sqrt{\mu_{0}\varepsilon_{0}}$.
+\end{keyresult}
+
+\section{Relation of \texorpdfstring{$E$}{E} to \texorpdfstring{$B$}{B}, and the Energy Carried}
+\label{sec:wv-energy}
+
+\paragraph{Ratio.} For $E=E_{0}f(z-ct)$, \cref{eq:wv-faraday} gives $E_{0}f'=-\partial B/\partial t$. If $B=B_{0}f(z-ct)$ then $-\partial B/\partial t=cB_{0}f'$, so $E_{0}=cB_{0}$: $E=cB$. The two fields rise and fall together and $|E|/|B|=c$. Lab: $E=1$ V/m goes with $B=3.3356$ nT.
+
+\paragraph{Energy density.} The energy stored per unit volume in an electric field is $\tfrac12\varepsilon_{0}E^{2}$ (the capacitor energy of Chapter~\ref{ch:em-fundamentals} per unit volume) and in a magnetic field $B^{2}/(2\mu_{0})$ (similarly from the inductor). With $B=E/c$ and $c^{2}=1/(\mu_{0}\varepsilon_{0})$ the magnetic energy is $\dfrac{E^{2}}{2\mu_{0}c^{2}}=\tfrac12\varepsilon_{0}E^{2}$: \emph{equal} to the electric energy. Lab, $E=1$ V/m: both are $4.4271\times10^{-12}$ J/m$^{3}$. \emph{Agreed.} The total is $u=\varepsilon_{0}E^{2}$.
+
+\paragraph{Power density, derived.} This energy moves with the wave at speed $c$. In one second, the energy in a column of length $c$ and cross-section $1\ \mathrm{m}^{2}$ crosses a square metre. So the power per unit area (the \emph{Poynting flux}, $S$) is $S=cu=c\varepsilon_{0}E^{2}$. Since $c\varepsilon_{0}=\sqrt{\varepsilon_{0}/\mu_{0}}$,
+\begin{equation}
+  S=\frac{E^{2}}{\eta_{0}},\qquad\eta_{0}=\sqrt{\frac{\mu_{0}}{\varepsilon_{0}}}=376.73\ \Omega\approx120\pi\ \Omega.
+  \label{eq:wv-poynting}
+\end{equation}
+Here $\eta_{0}$ is the \emph{impedance of free space}, with units of ohms because $E/H$ (volts per metre over amps per metre) is a resistance; compare $P=V^{2}/R$. With $E$ the rms value this gives the average power density; for a peak value $E_{0}$ the average is $E_{0}^{2}/(2\eta_{0})$. Lab: $E_{0}=1$ V/m $\Rightarrow\ S=1.3272\times10^{-3}$ W/m$^{2}$; $E_{0}=10$ V/m $\Rightarrow\ 1.3272\times10^{-1}$ W/m$^{2}$ (a factor $100$ for a factor $10$ in $E$, as $S\propto E^{2}$). \emph{Agreed.}
+
+\begin{keyresult}
+\textbf{Plane-wave facts.} $E=cB$; electric and magnetic energy densities are equal; $S=E_{\mathrm{rms}}^{2}/\eta_{0}$ with $\eta_{0}=\sqrt{\mu_{0}/\varepsilon_{0}}=376.73\ \Omega$.
+\end{keyresult}
+
+\section{How Antennas Launch Waves}
+
+\label{sec:wv-generate}
+
+\paragraph{The problem it solves.} Waves exist on paper; how does a transmitter make one? A steady current makes a steady magnetic field and static charges make a steady electric field, with no propagation. Waves need \emph{change}. In more detail: when a charge is accelerated, the field it made earlier cannot change everywhere at once, because information about the change travels at $c$. Beyond a distance $ct$ the field is still that of the old position; inside, it is that of the new position; the transition region is a thin shell moving outward at $c$, and it carries a kink in the field, a pulse of radiation. An oscillating current is a charge continually accelerating, so it sends out a continuous wave, with the same frequency as the current.
+
+\paragraph{Dipole radiation.} The simplest radiator is the oscillating dipole of Chapter~\ref{ch:electric-magnetic-fields}: charge sloshing back and forth along a short wire. Close to it, the dipole field falls as $1/r^{3}$ (the \emph{near field}), but at distances much greater than the wavelength a second part dominates, the \emph{radiated} (far) field, which falls only as $1/r$. The reason is energy conservation. The radiated power is spread over spheres of area $4\pi r^{2}$, so the power density falls as $1/r^{2}$; since $S\propto E^{2}$, $E$ falls as $1/r$. If instead $E$ fell as $1/r^{3}$, the power through a sphere would be $\propto r^{2}/r^{6}\to0$ and nothing would reach a distant receiver.
+
+\paragraph{Field strength at a distance (lab).} An isotropic radiator of $1$ W gives, at $1000$ m, $S=7.9577\times10^{-8}$ W/m$^{2}$ (Chapter~\ref{ch:em-fundamentals}). Then $E_{\mathrm{rms}}=\sqrt{S\eta_{0}}=5.475$ mV/m. Using $S=P/(4\pi r^{2})$ and $\eta_{0}\approx120\pi$ this is $E_{\mathrm{rms}}=\sqrt{30P}/r$, which gives $5.477$ mV/m (rounding of $\eta_{0}$). At $2000$ m: $2.739$ mV/m, exactly half. \emph{Agreed.}
+
+\begin{chemlens}
+A wave is like a pressure pulse travelling down a long full pipe: the water moves only a little but the disturbance runs at the speed of sound in the water. \emph{Where the analogy fails:} the pipe wave needs a medium and the electromagnetic wave does not; its ``springs'' are the changing electric and magnetic fields themselves.
+\end{chemlens}
+
+\section{Media and Boundaries}
+
+\label{sec:wv-boundary}
+
+\paragraph{The problem it solves.} Signals pass through walls, windows, water and the ground. A wave entering a medium with relative permittivity $\varepsilon_{r}$ (and $\mu_{r}=1$) has impedance $\eta=\eta_{0}/\sqrt{\varepsilon_{r}}$. At a flat boundary, at normal incidence, part of the wave reflects, with the same form as the transmission-line reflection of Chapter~26:
+\begin{equation}
+  \Gamma=\frac{\eta_{2}-\eta_{1}}{\eta_{2}+\eta_{1}},\qquad\text{reflected power fraction}=\Gamma^{2}.
+  \label{eq:wv-reflect}
+\end{equation}
+(We quote this result; it follows from requiring $E$ and $H$ to be continuous at the boundary.) Lab, air to $\varepsilon_{r}=4$: $\eta=188.37\ \Omega$, $\Gamma=-0.3333$, reflected power $0.1111$. Air to $\varepsilon_{r}=9$: $\eta=125.58\ \Omega$, $\Gamma=-0.5000$, reflected power $0.2500$. Air to air ($\varepsilon_{r}=1$): $\Gamma=0$. Limits: no difference in impedance gives no reflection; a large difference gives strong reflection. Chapter~24 gives the speed and wavelength in such a medium.
+
+\section{Communication Uses}
+
+\label{sec:wv-uses}
+
+The $1/r$ field and $1/r^{2}$ power density are the origin of free-space path loss. Reflections off buildings and the ground create multipath (Chapter~\ref{ch:euler-phasors}), whose statistics gave the Rayleigh distribution of Chapter~\ref{ch:gaussian-distributions}. The reflection coefficient \cref{eq:wv-reflect} explains why radio waves reflect strongly from conductors and water but pass through dry walls with modest loss. The polarisation (the direction of $\mathbf E$) matters for antennas: a receiving dipole must be aligned with the field to pick up the full signal.
+
+\section{A Short Computer Lab}
+
+\label{sec:wv-lab}
+
+\lstinputlisting[caption={The wave equation numerically, $E$ and $B$, power density, field strength and reflection.},label={lst:wv-waves}]{code/ch23_waves.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+c = 2.997925e+08 m/s; eta0 = sqrt(mu0/eps0) = 376.730 ohm
+d2E/dz^2 = -0.000430; (1/c^2) d2E/dt^2 = -0.000430
+k = w/c = 0.020958 rad/m; wavelength = 299.792 m
+crest at t = 0: z = 0; at t = 1 us: z = 299.792 m; cos(w t - k z) there = 1.000000
+E peak 1 V/m: S = E0^2/(2 eta0) = 1.3272e-03 W/m^2; B0 = 3.3356 nT
+E peak 10 V/m: S = E0^2/(2 eta0) = 1.3272e-01 W/m^2; B0 = 33.3564 nT
+isotropic 1 W at 1000 m: S = 7.9577e-08 W/m^2; E rms = sqrt(S eta0) = 5.475 mV/m
+E rms from the 1/r law: sqrt(30 P)/r = 5.477 mV/m
+E rms at 1000 m = 5.477 mV/m
+E rms at 2000 m = 2.739 mV/m
+energy densities: electric 4.4271e-12, magnetic 4.4271e-12 J/m^3
+air to eps_r = 1: eta = 376.73 ohm; reflection coefficient = +0.0000; reflected power = 0.0000
+air to eps_r = 4: eta = 188.37 ohm; reflection coefficient = -0.3333; reflected power = 0.1111
+air to eps_r = 9: eta = 125.58 ohm; reflection coefficient = -0.5000; reflected power = 0.2500
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item Laws 3 and 4 give $\partial^{2}E/\partial z^{2}=\mu_{0}\varepsilon_{0}\,\partial^{2}E/\partial t^{2}$; $f(z-ct)$ solves it, with $c=1/\sqrt{\mu_{0}\varepsilon_{0}}$.
+    \item $E=cB$; equal electric and magnetic energy; $S=E_{\mathrm{rms}}^{2}/\eta_{0}$ with $\eta_{0}=376.73\ \Omega$.
+    \item Accelerating charge radiates; the radiated $E$ falls as $1/r$ so that power density falls as $1/r^{2}$; $E_{\mathrm{rms}}=\sqrt{30P}/r$ for an isotropic source.
+    \item At a boundary $\Gamma=(\eta_{2}-\eta_{1})/(\eta_{2}+\eta_{1})$ and the reflected power is $\Gamma^{2}$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Find the power density of a wave with $E_{\mathrm{rms}}=10$ V/m.
+
+\exercise[Calculation] A wave has power density $1$ mW/m$^{2}$. Find $E_{\mathrm{rms}}$.
+
+\exercise[Calculation] An isotropic $100$ W transmitter: find $E_{\mathrm{rms}}$ at $5$ km.
+
+\exercise[Calculation] A wave in air hits a medium with $\varepsilon_{r}=81$ at normal incidence. Find $\eta$, $\Gamma$ and the reflected power fraction.
+
+\exercise[Calculation] A wave has peak $E=20$ V/m. Find the peak $B$.
+
+\exercise[Calculation] Find the electric energy density at $E=10$ V/m.
+
+\exercise[Calculation] If the distance from a source doubles, by what factors do $E$ and $S$ change?
+
+\exercise[Concept] Show that $E=f(z-ct)$ moves towards $+z$ by describing where the crest is at two times.
+
+\exercise[Concept] Explain why a field that fell as $1/r^{3}$ could not carry power to a distant receiver.
+
+\exercise[Lab] Evaluate $-k^{2}\cos(\omega t-kz)$ for the lab's wave and compare with the printed second derivatives.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{23.1:} $S=E^{2}/\eta_{0}=100/376.73=0.2654$ W/m$^{2}$.
+
+\textbf{23.2:} $E=\sqrt{S\eta_{0}}=\sqrt{10^{-3}\times376.73}=0.614$ V/m.
+
+\textbf{23.3:} $\sqrt{30\times100}/5000=10.95$ mV/m.
+
+\textbf{23.4:} $\eta=376.73/9=41.86\ \Omega$; $\Gamma=(41.86-376.73)/(41.86+376.73)=-0.800$; reflected power $0.640$.
+
+\textbf{23.5:} $B=E/c=20/(2.998\times10^{8})=66.7$ nT.
+
+\textbf{23.6:} $\tfrac12\varepsilon_{0}E^{2}=4.43\times10^{-10}$ J/m$^{3}$.
+
+\textbf{23.7:} $E$ halves, $S$ falls to a quarter.
+
+\textbf{23.8:} A crest satisfies $z-ct=\text{const}$, so $z=ct+\text{const}$: at later $t$ the crest is at larger $z$.
+
+\textbf{23.9:} Power through a sphere is $S\cdot4\pi r^{2}\propto E^{2}r^{2}$; for $E\propto1/r^{3}$ this falls as $1/r^{4}$ and vanishes at large $r$; for $E\propto1/r$ it is constant.
+
+\textbf{23.10:} $-k^{2}\cos(\omega t-kz)=-(4.3926\times10^{-4})(0.97785)=-4.295\times10^{-4}\approx-0.000430$, in agreement with both printed values.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Maxwell's original derivation is \citet{maxwell1865}; the mathematics of the wave equation is treated in \citet{kreyszig2011}. Chapter~24 describes waves by frequency, wavelength, phase and velocity.
