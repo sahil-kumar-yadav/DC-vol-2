@@ -1,0 +1,369 @@
+\chapter{Differential Equations}
+\label{ch:differential-equations}
+
+\begin{prerequisites}
+Chapters~\ref{ch:complex-numbers} and~\ref{ch:euler-phasors} (complex numbers, phasors), \ref{ch:differentiation} (derivatives of $e^{kt}$, $\sin$, $\cos$) and~\ref{ch:integration} (integration, $\int_{0}^{\infty}e^{-t/\tau}dt=\tau$), and the quadratic formula of Chapter~\ref{ch:algebra-equations}.
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Explain what a differential equation is and check a proposed solution by substitution.
+    \item Solve the first-order equation $\tau\,dy/dt+y=y_{\infty}$ and interpret the time constant $\tau$.
+    \item Derive the RC step response, its rise time, and the same behaviour in a mixing tank.
+    \item Use phasors to find the sinusoidal response of an RC low-pass filter and its $3\ \mathrm{dB}$ frequency.
+    \item Solve the second-order equation using the characteristic equation, and classify the damping.
+    \item Compute the resonant frequency and quality factor of a series RLC circuit.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Laws That Relate a Quantity to Its Rate}
+\label{sec:de-why}
+
+Physical laws rarely state a quantity directly. They state how it \emph{changes}: a capacitor's voltage changes at a rate set by the current; a tank's concentration changes at a rate set by the difference between inlet and tank. Such a relation between a quantity and its derivatives is a \emph{differential equation}. Solving it means finding the function itself. Differential equations explain why a signal in a circuit rises gradually instead of jumping, why filters pass slow signals and block fast ones, and why a tuned circuit rings at one frequency, the starting point of every radio receiver. Volume~3 builds the theory of signals and systems on these two simple cases.
+
+\section{What a Differential Equation Is}
+\label{sec:de-def}
+
+\begin{definition}[Differential equation]
+A \emph{differential equation} is an equation containing a function $y(t)$ and one or more of its derivatives. Its \emph{order} is the highest derivative that appears. A \emph{solution} is a function that satisfies it for all $t$; an \emph{initial condition} such as $y(0)=y_{0}$ picks one solution out of the family.
+\end{definition}
+
+To check a candidate solution, substitute it. Example: does $y=e^{-t/\tau}$ solve $\tau\dfrac{dy}{dt}+y=0$? By \cref{eq:df-exp}, $\dfrac{dy}{dt}=-\dfrac1\tau e^{-t/\tau}$, so $\tau y'+y=-e^{-t/\tau}+e^{-t/\tau}=0$. \emph{Yes.} The equation is first-order because only $y'$ appears.
+
+\section{First-Order Equations and the Time Constant}
+\label{sec:de-first}
+
+\paragraph{The problem it solves.} A quantity that moves towards a target at a rate proportional to the gap, such as a capacitor charging, a tank mixing, or a temperature settling, obeys the same equation. We need its solution once, for all of them.
+
+\paragraph{Decay, derived by separation of variables.} Start with $\dfrac{dy}{dt}=-\dfrac{y}{\tau}$. Move all $y$ to one side and all $t$ to the other, then integrate both sides (Chapter~\ref{ch:integration}):
+\begin{align*}
+  \int\frac{dy}{y}&=-\frac1\tau\int dt &&\text{(separate the variables)}\\
+  \ln|y|&=-\frac t\tau+c &&\text{(antiderivatives of $1/y$ and $1$)}\\
+  y&=e^{c}\,e^{-t/\tau}=y_{0}\,e^{-t/\tau}. &&\text{(exponentiate; $y_{0}=y(0)$)}
+\end{align*}
+Here $\tau>0$ is the \emph{time constant}. The quantity falls by the factor $e^{-1}=0.368$ every $\tau$ seconds:
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$t$ & $\tau$ & $2\tau$ & $3\tau$ & $5\tau$\\
+\midrule
+$e^{-t/\tau}$ & $0.368$ & $0.135$ & $0.050$ & $0.0067$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Approach to a target.} Many systems obey
+\begin{equation}
+  \tau\frac{dy}{dt}+y=y_{\infty},
+  \label{eq:de-first}
+\end{equation}
+where $y_{\infty}$ is a constant target. Let $z=y-y_{\infty}$. Then $z'=y'$ and \cref{eq:de-first} becomes $\tau z'+z=0$, the decay equation, so $z=z_{0}e^{-t/\tau}$ with $z_{0}=y(0)-y_{\infty}$. Therefore
+\begin{equation}
+  y(t)=y_{\infty}+\bigl(y(0)-y_{\infty}\bigr)\,e^{-t/\tau}.
+  \label{eq:de-first-sol}
+\end{equation}
+The gap to the target shrinks as $e^{-t/\tau}$. The slope at $t=0$ is $(y_{\infty}-y(0))/\tau$: if the initial speed continued, the target would be reached at $t=\tau$ (\cref{fig:de-rc}).
+
+\section{The RC Circuit}
+\label{sec:de-rc}
+
+\paragraph{Derivation.} A voltage source $V$ is switched on across a resistor $R$ in series with a capacitor $C$. Kirchhoff's voltage law says the source voltage equals the voltage drop across $R$ plus the voltage $v$ across $C$: $V=iR+v$. The capacitor current is $i=C\,dv/dt$ (Chapter~\ref{ch:differentiation}). Substituting,
+\[
+  V=RC\frac{dv}{dt}+v\quad\Longleftrightarrow\quad \tau\frac{dv}{dt}+v=V,\qquad \tau=RC.
+\]
+This is \cref{eq:de-first} with $y_{\infty}=V$. With the capacitor initially empty, $v(0)=0$, \cref{eq:de-first-sol} gives the \emph{step response}
+\begin{equation}
+  v(t)=V\bigl(1-e^{-t/\tau}\bigr).
+  \label{eq:de-rc}
+\end{equation}
+For $R=1\ \mathrm{k\Omega}$ and $C=1\ \mu\mathrm{F}$, $\tau=RC=1.000\ \mathrm{ms}$. With $V=5\ \mathrm{V}$ the lab gives
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$t$ & $\tau$ & $2\tau$ & $3\tau$ & $5\tau$\\
+\midrule
+$v$ (V) & $3.1606$ & $4.3233$ & $4.7511$ & $4.9663$\\
+fraction of $V$ & $63.2\%$ & $86.5\%$ & $95.0\%$ & $99.3\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+After about $5\tau$ the circuit is effectively settled.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=6cm,xlabel={$t/\tau$},ylabel={$v/V$},xmin=0,xmax=5,ymin=0,ymax=1.1,
+  xtick={0,1,2,3,4,5},ytick={0,0.632,1},yticklabels={$0$,$0.632$,$1$},grid=both,legend pos=south east,legend style={font=\small}]
+\addplot[blue!70!black,very thick,domain=0:5,samples=80] {1-exp(-x)};
+\addlegendentry{$1-e^{-t/\tau}$}
+\addplot[red!70!black,thick,dashed,domain=0:1] {x};
+\addlegendentry{initial slope}
+\addplot[only marks,mark=*,black] coordinates {(1,0.632)};
+\end{axis}
+\end{tikzpicture}
+\caption{RC step response. After one time constant the output has covered $63.2\%$ of the way. The initial slope would reach the final value at $t=\tau$.}
+\label{fig:de-rc}
+\end{figure}
+
+\paragraph{Rise time, derived.} The \emph{10--90\% rise time} is the time to go from $0.1V$ to $0.9V$. From \cref{eq:de-rc}, $v=0.1V$ when $e^{-t/\tau}=0.9$, i.e.\ $t_{10}=-\tau\ln0.9=0.1054\tau$, and $v=0.9V$ when $e^{-t/\tau}=0.1$, i.e.\ $t_{90}=-\tau\ln0.1=2.3026\tau$. So
+\begin{equation}
+  t_{r}=t_{90}-t_{10}=\tau\ln\frac{0.9}{0.1}=\tau\ln9=2.197\,\tau.
+  \label{eq:de-rise}
+\end{equation}
+The lab agrees: $\ln9=2.1972$. A circuit with $\tau=1\ \mathrm{ms}$ cannot make a signal swing faster than about $2.2\ \mathrm{ms}$; this is the limit on bit rate for a circuit of this kind.
+
+\paragraph{Small steps give the same answer.} Rather than solving, a computer can march forward in small time steps $h$, using the slope given by the equation: $v_{n+1}=v_{n}+h\,(V-v_{n})/\tau$. Starting from $0$ and stopping at $3\tau$, the lab finds $4.78804\ \mathrm{V}$ for $h=\tau/10$, $4.75480\ \mathrm{V}$ for $h=\tau/100$ and $4.75144\ \mathrm{V}$ for $h=\tau/1000$, against the exact $4.75106\ \mathrm{V}$. The errors ($3.7\times10^{-2}$, $3.7\times10^{-3}$, $3.7\times10^{-4}$) shrink in proportion to $h$. \emph{Agreed.} This idea, \emph{numerical integration of a differential equation}, is how most real systems are simulated.
+
+\begin{chemlens}
+A well-stirred tank of volume $V_{t}$ with flow $F$ in and out, where the inlet concentration jumps to $c_{\mathrm{in}}$, obeys $V_{t}\,dc/dt=F(c_{\mathrm{in}}-c)$, i.e.\ \cref{eq:de-first} with $\tau=V_{t}/F$ (the residence time). For $V_{t}=100\ \mathrm{L}$ and $F=5\ \mathrm{L/s}$, $\tau=20\ \mathrm{s}$, and after $60\ \mathrm{s}$ the outlet reaches $1-e^{-3}=95.02\%$ of the inlet concentration (lab). The tank is the ``RC circuit'' of chemical engineering. \emph{Where the analogy fails:} a real tank is only approximately well mixed; dead zones and short-circuiting flows make the response differ from a single exponential.
+\end{chemlens}
+
+\begin{sanitycheck}
+Check \cref{eq:de-rc} against the equation. At $t=0$: $v=0$, and the slope is $V/\tau$, so $\tau v'=V=V-v$. \emph{Agreed.} As $t\to\infty$: $v\to V$ and $v'\to0$, so $\tau v'+v=V$. \emph{Agreed.} The area under the gap $V-v$ is $V\tau$ by \cref{eq:in-tau}, which is why $\tau$ is the natural time scale.
+\end{sanitycheck}
+
+\begin{keyresult}
+\textbf{First-order system.} $\tau y'+y=y_{\infty}$ has the solution $y=y_{\infty}+(y(0)-y_{\infty})e^{-t/\tau}$. For an RC circuit $\tau=RC$: $63.2\%$ after $\tau$, $99.3\%$ after $5\tau$, rise time $2.2\tau$.
+\end{keyresult}
+
+\section{Sinusoidal Steady State: the Low-Pass Filter}
+\label{sec:de-filter}
+
+\paragraph{The problem it solves.} What does an RC circuit do to a sinusoid? After the start-up effects (the $e^{-t/\tau}$ terms) have died away, the output is a sinusoid of the same frequency, with a different amplitude and phase. Phasors (Chapter~\ref{ch:euler-phasors}) give both in one step.
+
+\paragraph{Derivation.} Write the input as $\operatorname{Re}[V_{i}e^{j\omega t}]$ and the output as $\operatorname{Re}[V_{o}e^{j\omega t}]$ with complex phasors $V_{i}$ and $V_{o}$. The derivative of $e^{j\omega t}$ is $j\omega e^{j\omega t}$ (\cref{eq:df-exp} with $k=j\omega$), so differentiating a sinusoid just multiplies its phasor by $j\omega$. The equation $RC\,dv/dt+v=v_{i}$ becomes
+\[
+  RC\,(j\omega)\,V_{o}+V_{o}=V_{i}\quad\Longrightarrow\quad H(j\omega)\equiv\frac{V_{o}}{V_{i}}=\frac{1}{1+j\omega RC}.
+\]
+$H$ is the \emph{frequency response}: its magnitude is the gain and its angle is the phase shift. Using $|a+jb|=\sqrt{a^{2}+b^{2}}$ and $\arg$ from Chapter~\ref{ch:complex-numbers},
+\begin{equation}
+  |H|=\frac{1}{\sqrt{1+(\omega RC)^{2}}},\qquad\arg H=-\arctan(\omega RC).
+  \label{eq:de-H}
+\end{equation}
+
+\paragraph{The $3\ \mathrm{dB}$ frequency.} At $\omega RC=1$, $|H|=1/\sqrt2=0.7071$: the output power is half the input power, $10\log_{10}\tfrac12=-3.01\ \mathrm{dB}$ (Chapter~\ref{ch:logarithms-decibels}), and the phase is $-45^{\circ}$. This defines the \emph{cut-off frequency}
+\begin{equation}
+  f_{c}=\frac{1}{2\pi RC}.
+  \label{eq:de-fc}
+\end{equation}
+For $R=1\ \mathrm{k\Omega}$ and $C=1\ \mu\mathrm{F}$, $f_{c}=159.15\ \mathrm{Hz}$. The lab evaluates \cref{eq:de-H} at four frequencies:
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$f$ & $|H|$ & Gain (dB) & Phase\\
+\midrule
+$0.1f_{c}$ & $0.9950$ & $-0.04$ & $-5.71^{\circ}$\\
+$f_{c}$ & $0.7071$ & $-3.01$ & $-45.00^{\circ}$\\
+$10f_{c}$ & $0.0995$ & $-20.04$ & $-84.29^{\circ}$\\
+$100f_{c}$ & $0.0100$ & $-40.00$ & $-89.43^{\circ}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Well above $f_{c}$ the gain falls by $20\ \mathrm{dB}$ for every factor of $10$ in frequency: slow signals pass, fast signals are attenuated. This is a \emph{low-pass filter}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.5cm,xmode=log,xlabel={$f/f_{c}$},ylabel={gain (dB)},xmin=0.01,xmax=100,ymin=-42,ymax=3,
+  xtick={0.01,0.1,1,10,100},ytick={0,-3,-20,-40},grid=both,legend pos=south west,legend style={font=\small}]
+\addplot[blue!70!black,very thick,domain=0.01:100,samples=100] {-10*ln(1+x^2)/ln(10)};
+\addlegendentry{$20\log_{10}|H|$}
+\addplot[red!70!black,thick,dashed,domain=1:100,samples=2] {-20*ln(x)/ln(10)};
+\addlegendentry{$-20$ dB/decade}
+\addplot[only marks,mark=*,black] coordinates {(1,-3.0103)};
+\end{axis}
+\end{tikzpicture}
+\caption{Gain of the RC low-pass filter. It is flat at low frequency, $-3\ \mathrm{dB}$ at $f_{c}$ (dot), and falls at $20\ \mathrm{dB}$ per decade above it.}
+\label{fig:de-bode}
+\end{figure}
+
+\begin{sanitycheck}
+Limiting cases of \cref{eq:de-H}: $\omega\to0$ gives $|H|=1$ and phase $0$ (a very slow signal is passed unchanged: the capacitor charges fully). $\omega\to\infty$ gives $|H|\approx1/(\omega RC)\to0$ and phase $-90^{\circ}$ (the capacitor cannot follow). \emph{Agreed.} A second method for the rate: for $\omega RC\gg1$, $|H|\approx1/(\omega RC)$, so multiplying $f$ by $10$ divides $|H|$ by $10$, i.e.\ $-20\ \mathrm{dB}$. \emph{Agreed with the table.}
+\end{sanitycheck}
+
+\paragraph{Communication use.} Every receiver and every data converter contains filters. A low-pass filter removes the fast fluctuations of noise while keeping a slowly varying message; its $f_{c}$ sets how much bandwidth is passed (Volume~3 treats filters properly, Volume~4 uses them before sampling). The same equation also limits how fast a logic gate or a cable can switch, through the $2.2\tau$ rise time.
+
+\begin{keyresult}
+\textbf{RC low-pass filter.} $H(j\omega)=1/(1+j\omega RC)$; $f_{c}=1/(2\pi RC)$ is the frequency at which gain is $-3\ \mathrm{dB}$ and phase is $-45^{\circ}$; beyond $f_{c}$ the gain falls at $20\ \mathrm{dB/decade}$.
+\end{keyresult}
+
+\section{Second-Order Systems: Damping and Ringing}
+\label{sec:de-second}
+
+\paragraph{The problem it solves.} Two storage elements that exchange energy, such as an inductor and a capacitor, or a mass and a spring, give oscillation. A series circuit of resistance $R$, inductance $L$ and capacitance $C$, with charge $q$ on the capacitor, obeys (voltage drops add to zero) $L\ddot q+R\dot q+q/C=0$, where dots mean derivatives with respect to $t$. Divide by $L$:
+\begin{equation}
+  \ddot y+2\zeta\omega_{0}\,\dot y+\omega_{0}^{2}\,y=0,\qquad\omega_{0}=\frac{1}{\sqrt{LC}},\quad\zeta=\frac R2\sqrt{\frac CL}.
+  \label{eq:de-second}
+\end{equation}
+Here $\omega_{0}$ is the \emph{natural angular frequency} and $\zeta$ the \emph{damping ratio} (both defined by matching to $\ddot y+(R/L)\dot y+y/(LC)=0$: $2\zeta\omega_{0}=R/L$ and $\omega_{0}^{2}=1/(LC)$).
+
+\paragraph{Characteristic equation, derived.} Try $y=e^{st}$ with a constant $s$ to be found. Since $\dot y=se^{st}$ and $\ddot y=s^{2}e^{st}$,
+\[
+  \bigl(s^{2}+2\zeta\omega_{0}s+\omega_{0}^{2}\bigr)e^{st}=0.
+\]
+The exponential is never zero, so the bracket must vanish: the \emph{characteristic equation}. By the quadratic formula (Chapter~\ref{ch:algebra-equations}),
+\begin{equation}
+  s=-\zeta\omega_{0}\pm\omega_{0}\sqrt{\zeta^{2}-1}.
+  \label{eq:de-roots}
+\end{equation}
+Three cases follow, depending on the sign of the discriminant $\zeta^{2}-1$ (compare $\Delta_{q}$ in Chapter~\ref{ch:algebra-equations}):
+\begin{itemize}
+    \item \emph{Overdamped}, $\zeta>1$: two real negative roots; the response is a sum of two decaying exponentials, with no oscillation.
+    \item \emph{Critically damped}, $\zeta=1$: a repeated root $s=-\omega_{0}$; the fastest decay without oscillation, with solution $(c_{1}+c_{2}t)e^{-\omega_{0}t}$.
+    \item \emph{Underdamped}, $\zeta<1$: a complex pair $s=-\sigma\pm j\omega_{d}$ with $\sigma=\zeta\omega_{0}$ and $\omega_{d}=\omega_{0}\sqrt{1-\zeta^{2}}$; the response oscillates inside a decaying envelope.
+\end{itemize}
+For $\omega_{0}=1000\ \mathrm{rad/s}$ the lab gives the roots
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+$\zeta$ & Roots $s$ (1/s)\\
+\midrule
+$2$ & $-267.95$ and $-3732.05$\\
+$1$ & $-1000.00$ (repeated)\\
+$0.2$ & $-200.00\pm979.80j$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The underdamped solution, derived.} Combining the pair $e^{(-\sigma\pm j\omega_{d})t}=e^{-\sigma t}(\cos\omega_{d}t\pm j\sin\omega_{d}t)$ by Euler's formula gives real solutions $y=e^{-\sigma t}(A\cos\omega_{d}t+B\sin\omega_{d}t)$. For the initial conditions $y(0)=1$ and $\dot y(0)=0$: $y(0)=A=1$, and, by the product rule, $\dot y(0)=-\sigma A+\omega_{d}B=0$, so $B=\sigma/\omega_{d}$:
+\begin{equation}
+  y(t)=e^{-\sigma t}\Bigl(\cos\omega_{d}t+\frac{\sigma}{\omega_{d}}\sin\omega_{d}t\Bigr).
+  \label{eq:de-under}
+\end{equation}
+For $\zeta=0.2$, $\omega_{0}=1000$: $\sigma=200\ \mathrm{s^{-1}}$, $\omega_{d}=979.80\ \mathrm{rad/s}$. At $t=2,4,8\ \mathrm{ms}$, \cref{eq:de-under} gives $-0.1275,\ -0.3845,\ +0.0444$. The lab marches the equation forward in $1\ \mu\mathrm{s}$ steps and gets $-0.1279,\ -0.3842,\ +0.0441$: close, with the small differences due to the step size. \emph{Agreed.} The envelope $e^{-\sigma t}$ has fallen to $0.2019$ by $8\ \mathrm{ms}$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth,height=6cm,xlabel={$t$ (ms)},ylabel={$y(t)$},xmin=0,xmax=12,ymin=-0.6,ymax=1.1,
+  grid=both,legend pos=north east,legend style={font=\small}]
+\addplot[red!70!black,very thick,domain=0:12,samples=240] {exp(-0.2*x)*(cos(deg(0.9798*x))+0.20412*sin(deg(0.9798*x)))};
+\addlegendentry{$\zeta=0.2$}
+\addplot[green!40!black,thick,dashed,domain=0:12,samples=120] {(1+x)*exp(-x)};
+\addlegendentry{$\zeta=1$}
+\addplot[blue!70!black,thick,domain=0:12,samples=120] {(-3.73205*exp(-0.26795*x)+0.26795*exp(-3.73205*x))/(-3.73205+0.26795)};
+\addlegendentry{$\zeta=2$}
+\end{axis}
+\end{tikzpicture}
+\caption{Free response with $y(0)=1$, $\dot y(0)=0$ and $\omega_{0}=1000\ \mathrm{rad/s}$ for three damping ratios. Underdamped: rings; critically damped: fastest return without overshoot; overdamped: slow return.}
+\label{fig:de-damping}
+\end{figure}
+
+\begin{sanitycheck}
+Check \cref{eq:de-under} at $t=0$ against the equation: $y=1$, $\dot y=0$, and $\ddot y=-2\zeta\omega_{0}\dot y-\omega_{0}^{2}y=-\omega_{0}^{2}$, so the curve starts curving downwards. \emph{Agreed with the figure.} As $\zeta\to0$ the envelope does not decay and $\omega_{d}\to\omega_{0}$: a pure oscillation, as expected without resistance. \emph{Agreed.} The critically damped curve $(1+\omega_{0}t)e^{-\omega_{0}t}$ has $y(0)=1$ and $\dot y(0)=\omega_{0}-\omega_{0}=0$. \emph{Agreed.}
+\end{sanitycheck}
+
+\section{Resonance: the Tuned Circuit}
+\label{sec:de-resonance}
+
+In a series RLC circuit the natural frequency is $f_{0}=\omega_{0}/2\pi=1/(2\pi\sqrt{LC})$. For $L=1\ \mu\mathrm{H}$ and $C=10\ \mathrm{pF}$ the lab gives $f_{0}=50.33\ \mathrm{MHz}$: a radio frequency. Changing $C$ retunes the circuit, which is how a radio selects a station.
+
+The \emph{quality factor} $Q$ measures how long the ringing lasts and how sharply the circuit prefers $f_{0}$. For the series circuit $Q=\omega_{0}L/R$, which equals $1/(2\zeta)$ by \cref{eq:de-second} (since $\zeta=\tfrac R2\sqrt{C/L}$ and $\omega_{0}=1/\sqrt{LC}$ give $\zeta=\dfrac{R}{2\omega_{0}L}$). With $R=5\ \Omega$: $Q=63.25$, $\zeta=0.0079$ (the lab checks $1/(2Q)=0.0079$). The circuit is very lightly damped, and rings for many cycles. As a \emph{preview}, a high-$Q$ circuit responds strongly only within a band of width $f_{0}/Q$ around $f_{0}$, here $0.796\ \mathrm{MHz}$; the proof comes with the frequency-response tools of Volume~3. Narrow bands select one channel and reject neighbours, but a very high $Q$ also rings long after the signal stops, which smears the next symbol.
+
+\begin{commonmistake}
+Mixing up $\omega_{0}$ and $f_{0}$. In \cref{eq:de-second} the frequency is in \emph{radians} per second; $f_{0}=\omega_{0}/2\pi$ in hertz. A circuit with $\omega_{0}=1000\ \mathrm{rad/s}$ rings at only $159\ \mathrm{Hz}$. Also, the ringing frequency $\omega_{d}$ is slightly below $\omega_{0}$ when damping is present.
+\end{commonmistake}
+
+\begin{keyresult}
+\textbf{Second-order system.} $\ddot y+2\zeta\omega_{0}\dot y+\omega_{0}^{2}y=0$ has $s=-\zeta\omega_{0}\pm\omega_{0}\sqrt{\zeta^{2}-1}$: overdamped ($\zeta>1$), critical ($\zeta=1$), underdamped ($\zeta<1$: ringing at $\omega_{d}=\omega_{0}\sqrt{1-\zeta^{2}}$ with decay $e^{-\zeta\omega_{0}t}$). Series RLC: $f_{0}=1/(2\pi\sqrt{LC})$, $Q=\omega_{0}L/R=1/(2\zeta)$.
+\end{keyresult}
+
+\begin{techstatus}
+Real radios use many filters whose response is set by first- and second-order sections like these, often integrated on a chip; RC and LC circuits also model the connections inside a chip and the antennas of Chapter~25. Volume~3 gives the systematic theory.
+\end{techstatus}
+
+\section{A Short Computer Lab}
+\label{sec:de-lab}
+
+\lstinputlisting[caption={RC response, low-pass filter, second-order roots and resonance.},label={lst:de-diffeq}]{code/ch13_diffeq.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+R = 1 kohm, C = 1 uF: tau = 1.000 ms
+  t = 1 tau: v = 3.1606 V = 63.2 % of final value
+  t = 2 tau: v = 4.3233 V = 86.5 % of final value
+  t = 3 tau: v = 4.7511 V = 95.0 % of final value
+  t = 5 tau: v = 4.9663 V = 99.3 % of final value
+10-90 % rise time = tau ln 9 = 2.1972 tau
+  step h = tau/10   v(3 tau) = 4.78804 V, exact 4.75106 V, error 3.7e-02
+  step h = tau/100  v(3 tau) = 4.75480 V, exact 4.75106 V, error 3.7e-03
+  step h = tau/1000 v(3 tau) = 4.75144 V, exact 4.75106 V, error 3.7e-04
+tank 100 L, flow 5 L/s: tau = 20 s; after 60 s the outlet is 95.02 % of the inlet concentration
+cut-off frequency 1/(2 pi RC) = 159.15 Hz
+  f =   0.1 fc: |H| = 0.9950 =   -0.04 dB, phase =   -5.71 deg
+  f =   1.0 fc: |H| = 0.7071 =   -3.01 dB, phase =  -45.00 deg
+  f =  10.0 fc: |H| = 0.0995 =  -20.04 dB, phase =  -84.29 deg
+  f = 100.0 fc: |H| = 0.0100 =  -40.00 dB, phase =  -89.43 deg
+s^2 + 2 zeta w0 s + w0^2 = 0, w0 = 1000 rad/s
+  zeta = 2.0: roots -267.95+0.00j, -3732.05+0.00j
+  zeta = 1.0: roots -1000.00+0.00j, -1000.00+0.00j
+  zeta = 0.2: roots -200.00+979.80j, -200.00-979.80j
+underdamped: sigma = 200.0 1/s, wd = 979.80 rad/s
+  t = 2 ms: simulated -0.1279, formula -0.1275
+  t = 4 ms: simulated -0.3842, formula -0.3845
+  t = 8 ms: simulated +0.0441, formula +0.0444
+  envelope e^(-sigma t) at 8 ms = 0.2019
+L = 1 uH, C = 10 pF, R = 5 ohm: f0 = 50.33 MHz, Q = 63.25, zeta = 0.0079 (1/(2Q) = 0.0079), bandwidth f0/Q = 0.796 MHz
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A differential equation relates a function to its derivatives; check a solution by substitution.
+    \item $\tau y'+y=y_{\infty}$ gives $y=y_{\infty}+(y(0)-y_{\infty})e^{-t/\tau}$; RC circuit: $\tau=RC$, $63.2\%$ at $\tau$, rise time $2.2\tau$; a stirred tank has $\tau=V_{t}/F$.
+    \item With phasors, $d/dt\to j\omega$; the RC low-pass filter has $H=1/(1+j\omega RC)$ and $f_{c}=1/(2\pi RC)$ at $-3$ dB.
+    \item Second order: try $e^{st}$; roots $-\zeta\omega_{0}\pm\omega_{0}\sqrt{\zeta^{2}-1}$ give overdamped, critical or underdamped (ringing) behaviour.
+    \item A series RLC circuit resonates at $f_{0}=1/(2\pi\sqrt{LC})$ with $Q=\omega_{0}L/R=1/(2\zeta)$.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Find the time constant of an RC circuit with $R=10\ \mathrm{k\Omega}$ and $C=100\ \mathrm{nF}$.
+
+\exercise[Warm-up] For $\tau=1\ \mathrm{ms}$ and $V=5\ \mathrm{V}$, find the capacitor voltage at $t=2\ \mathrm{ms}$.
+
+\exercise[Calculation] How long, in units of $\tau$, does the step response take to reach $90\%$ of its final value?
+
+\exercise[Calculation] A tank of $200\ \mathrm{L}$ has an inflow and outflow of $10\ \mathrm{L/s}$. What fraction of a step change in inlet concentration appears at the outlet after $40\ \mathrm{s}$?
+
+\exercise[Calculation] Find $f_{c}$ for $R=1.6\ \mathrm{k\Omega}$ and $C=100\ \mathrm{nF}$.
+
+\exercise[Calculation] For the RC low-pass filter, find the gain $|H|$ and gain in dB at $f=5f_{c}$.
+
+\exercise[Calculation] Find the roots of the characteristic equation for $\omega_{0}=2000\ \mathrm{rad/s}$, $\zeta=0.5$.
+
+\exercise[Calculation] Solve $s^{2}+2s+10=0$ and state the damping type.
+
+\exercise[Concept] Verify by substitution that $y=y_{\infty}+(y_{0}-y_{\infty})e^{-t/\tau}$ satisfies $\tau y'+y=y_{\infty}$.
+
+\exercise[Lab] Find the resonant frequency of a series circuit with $L=2\ \mu\mathrm{H}$ and $C=20\ \mathrm{pF}$.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{13.1:} $\tau=10^{4}\times10^{-7}=1\ \mathrm{ms}$.
+
+\textbf{13.2:} $5(1-e^{-2})=5\times0.8647=4.3233\ \mathrm{V}$.
+
+\textbf{13.3:} $e^{-t/\tau}=0.1$, so $t=\tau\ln10=2.3026\,\tau$.
+
+\textbf{13.4:} $\tau=200/10=20\ \mathrm{s}$; $1-e^{-40/20}=1-e^{-2}=0.8647$, i.e.\ $86.5\%$.
+
+\textbf{13.5:} $f_{c}=1/(2\pi\times1600\times10^{-7})=994.7\ \mathrm{Hz}$.
+
+\textbf{13.6:} $|H|=1/\sqrt{1+25}=0.1961$; $20\log_{10}0.1961=-14.15\ \mathrm{dB}$.
+
+\textbf{13.7:} $\sigma=\zeta\omega_{0}=1000$, $\omega_{d}=2000\sqrt{0.75}=1732.05$; roots $-1000\pm1732.05j$.
+
+\textbf{13.8:} $s=\dfrac{-2\pm\sqrt{4-40}}{2}=-1\pm3j$: complex roots, so underdamped (here $\omega_{0}=\sqrt{10}$, $\zeta=1/\sqrt{10}=0.316$).
+
+\textbf{13.9:} $y'=-\dfrac{y_{0}-y_{\infty}}{\tau}e^{-t/\tau}$, so $\tau y'+y=-(y_{0}-y_{\infty})e^{-t/\tau}+y_{\infty}+(y_{0}-y_{\infty})e^{-t/\tau}=y_{\infty}$.
+
+\textbf{13.10:} $f_{0}=1/(2\pi\sqrt{2\times10^{-6}\times2\times10^{-11}})=1/(2\pi\times6.3246\times10^{-9})=25.16\ \mathrm{MHz}$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+First- and second-order differential equations are treated in \citet{kreyszig2011}; circuit examples, filters and resonance are in \citet{haykin2001}. Volume~3 builds the general theory of linear systems on these two cases.

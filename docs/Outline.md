@@ -19,11 +19,11 @@ Writing batches: 1-5, 6-10, 11-15, 16-20, 21-26.
 | 8 | Complex Numbers | Draft |
 | 9 | Complex Exponentials and Euler's Formula | Draft |
 | 10 | Introduction to Calculus | Draft |
-| 11 | Differentiation and Its Applications | Planned |
-| 12 | Integration and Its Applications | Planned |
-| 13 | Differential Equations | Planned |
-| 14 | Matrices and Linear Algebra | Planned |
-| 15 | Eigenvalues, Eigenvectors and Matrix Decomposition | Planned |
+| 11 | Differentiation and Its Applications | Draft |
+| 12 | Integration and Its Applications | Draft |
+| 13 | Differential Equations | Draft |
+| 14 | Matrices and Linear Algebra | Draft |
+| 15 | Eigenvalues, Eigenvectors and Matrix Decomposition | Draft |
 | 16 | Introduction to Probability | Planned |
 | 17 | Random Variables and Probability Distributions | Planned |
 | 18 | Expectation, Variance and Covariance | Planned |

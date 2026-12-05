@@ -1,0 +1,351 @@
+\chapter{Differentiation and Its Applications}
+\label{ch:differentiation}
+
+\begin{prerequisites}
+Chapter~\ref{ch:intro-calculus} (rates and limits), and Chapters~\ref{ch:trigonometry-angles} and~\ref{ch:euler-phasors} (sine, cosine, $e^{j\theta}$).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Define the derivative as a limit and read it as the slope of a graph.
+    \item Differentiate powers, sums, products, quotients and compositions of functions.
+    \item Differentiate $e^{x}$, $\sin x$, $\cos x$ and $\ln x$, and explain where each rule comes from.
+    \item Prove Euler's formula using the derivative.
+    \item Find maxima and minima, and apply this to maximum power transfer.
+    \item Use derivatives for capacitor current, instantaneous frequency and small-change estimates.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: A Rate for Every Point}
+\label{sec:df-why}
+
+Chapter~\ref{ch:intro-calculus} found the slope of $x^{2}$ at single points. Now we want the slope at \emph{every} point, as a new function, and rules that give it quickly. This new function, the \emph{derivative}, tells us the rate of change of a voltage, the speed of a phase, the sensitivity of an output to its input. It also tells us where a quantity is largest: a graph is flat at its peak. And it finally lets us prove Euler's formula, which Chapter~\ref{ch:euler-phasors} could only check numerically.
+
+\section{The Derivative}
+\label{sec:df-def}
+
+\begin{definition}[Derivative]
+The \emph{derivative} of $f$ at $x$ is the limit of the difference quotient \cref{eq:ic-dq},
+\begin{equation}
+  f'(x)=\frac{df}{dx}=\lim_{h\to0}\frac{f(x+h)-f(x)}{h},
+  \label{eq:df-def}
+\end{equation}
+when the limit exists. It is the slope of the tangent to the graph at $x$, and the instantaneous rate of change of $f$ per unit of $x$. Both notations, $f'(x)$ and $df/dx$, are used; the second also reminds us that the derivative is a ratio of tiny changes.
+\end{definition}
+
+\paragraph{Constants and powers.} A constant has slope $0$: $f(x+h)-f(x)=0$. For $f(x)=x$ the quotient is $h/h=1$. For $x^{2}$ we found $2x$ (Chapter~\ref{ch:intro-calculus}). For $x^{3}$, expand $(x+h)^{3}=x^{3}+3x^{2}h+3xh^{2}+h^{3}$:
+\[
+  \frac{(x+h)^{3}-x^{3}}{h}=3x^{2}+3xh+h^{2}\ \longrightarrow\ 3x^{2}\quad(h\to0).
+\]
+The pattern is the \emph{power rule}, $\dfrac{d}{dx}x^{n}=n\,x^{n-1}$; the product rule below proves it for every whole number $n$, step by step. The lab confirms $3x^{2}=5.07$ at $x=1.3$ against a numerical slope $5.070000$.
+
+\paragraph{Constant multiples and sums.} From the limit definition, limits of sums are sums of limits and constants come out, so
+\begin{equation}
+  (c\,f)'=c\,f',\qquad (f+g)'=f'+g'.
+  \label{eq:df-lin}
+\end{equation}
+For example $\dfrac{d}{dx}\bigl(3x^{4}-2x^{2}+7x-5\bigr)=12x^{3}-4x+7$.
+
+\section{Product, Chain and Quotient Rules}
+\label{sec:df-rules}
+
+\paragraph{The problem they solve.} Signals are products and compositions of simple pieces, such as $t\sin t$ or $\sin(5t)$. We need the slope of a product or composition without going back to the limit each time.
+
+\paragraph{Product rule, derived.} Add and subtract $f(x+h)\,g(x)$ in the numerator:
+\begin{align*}
+  \frac{f(x+h)g(x+h)-f(x)g(x)}{h}
+  &=\frac{f(x+h)g(x+h)-f(x+h)g(x)+f(x+h)g(x)-f(x)g(x)}{h}\\
+  &=f(x+h)\,\frac{g(x+h)-g(x)}{h}+g(x)\,\frac{f(x+h)-f(x)}{h}.
+\end{align*}
+As $h\to0$, $f(x+h)\to f(x)$ (a function with a slope is unbroken), and the two quotients become $g'$ and $f'$:
+\begin{equation}
+  (f\,g)'=f\,g'+f'\,g.
+  \label{eq:df-product}
+\end{equation}
+Check of the power rule by induction: if $(x^{n})'=nx^{n-1}$, then $(x^{n+1})'=(x\cdot x^{n})'=x\cdot nx^{n-1}+1\cdot x^{n}=(n+1)x^{n}$, which is the rule for $n+1$. Starting from $(x)'=1$, it holds for all whole numbers.
+
+\paragraph{Chain rule, derived.} Let $y=f(u)$ with $u=g(x)$. A small change $\Delta x$ causes a small change $\Delta u$ in $u$, which causes $\Delta y$ in $y$. As ratios,
+\[
+  \frac{\Delta y}{\Delta x}=\frac{\Delta y}{\Delta u}\cdot\frac{\Delta u}{\Delta x}
+  \ \longrightarrow\
+  \frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx}\quad\text{i.e.}\quad \bigl(f(g(x))\bigr)'=f'(g(x))\,g'(x).
+\]
+\emph{Interpretation:} slopes multiply along a chain, like gears: if $u$ turns three times as fast as $x$, and $y$ twice as fast as $u$, then $y$ turns six times as fast as $x$.
+
+\paragraph{Quotient rule, derived.} First the slope of $1/u$ with $u=g(x)$: $1/u=u^{-1}$ has slope $-u^{-2}$, so the chain rule gives $(1/g)'=-g'/g^{2}$. Then, by the product rule applied to $f\cdot(1/g)$,
+\begin{equation}
+  \Bigl(\frac fg\Bigr)'=\frac{f'}{g}-\frac{f\,g'}{g^{2}}=\frac{f'g-fg'}{g^{2}}.
+  \label{eq:df-quotient}
+\end{equation}
+
+\begin{workedexample}[Using the rules]
+\begin{itemize}
+    \item $\dfrac{d}{dx}(x^{2}\sin x)=2x\sin x+x^{2}\cos x$ (product rule). At $x=\pi$: $0-\pi^{2}=-9.8696$.
+    \item $\dfrac{d}{dx}\sin(5x)=5\cos(5x)$ (chain rule, inner slope $5$).
+    \item $\dfrac{d}{dx}\dfrac{x}{1+x^{2}}=\dfrac{(1+x^{2})-x\cdot2x}{(1+x^{2})^{2}}=\dfrac{1-x^{2}}{(1+x^{2})^{2}}$, which is $0$ at $x=1$.
+\end{itemize}
+\end{workedexample}
+
+\begin{sanitycheck}
+A second method for the quotient example: write $x/(1+x^{2})=x(1+x^{2})^{-1}$ and use the product and chain rules: $(1+x^{2})^{-1}+x\cdot(-1)(1+x^{2})^{-2}\cdot2x=\dfrac{(1+x^{2})-2x^{2}}{(1+x^{2})^{2}}$. \emph{Agreed.} In the lab, $x\sin x$ at $x=1.3$ has slope $1.311307$ from both the rule and a numerical check.
+\end{sanitycheck}
+
+\begin{keyresult}
+\textbf{Rules.} $(cf)'=cf'$, $(f+g)'=f'+g'$, $(fg)'=fg'+f'g$, $\bigl(f(g)\bigr)'=f'(g)\,g'$, $(f/g)'=(f'g-fg')/g^{2}$, $(x^{n})'=nx^{n-1}$.
+\end{keyresult}
+
+\section{Derivatives of \texorpdfstring{$e^{x}$, $\sin x$, $\cos x$ and $\ln x$}{e to the x, sin x, cos x and ln x}}
+\label{sec:df-special}
+
+\paragraph{The exponential.} For $f(x)=a^{x}$ the quotient is $\dfrac{a^{x+h}-a^{x}}{h}=a^{x}\,\dfrac{a^{h}-1}{h}$ by the exponent law, so the slope is $a^{x}$ times a constant, namely the slope of $a^{x}$ at $x=0$. The base for which that constant is exactly $1$ is the number $e=2.71828\ldots$ of Chapter~\ref{ch:logarithms-decibels}. The lab shows $(e^{h}-1)/h=1.051709,\ 1.005017,\ 1.000500$ for $h=0.1,0.01,0.001$, approaching $1$. Hence
+\begin{equation}
+  \frac{d}{dx}e^{x}=e^{x},\qquad\frac{d}{dx}e^{kx}=k\,e^{kx}\ \ \text{(chain rule)}.
+  \label{eq:df-exp}
+\end{equation}
+The exponential is the one function whose slope equals its value at every point: this is why it describes growth and decay (Chapter~\ref{ch:differential-equations}).
+
+\begin{sanitycheck}
+Differentiate the power series $e^{x}=1+x+\frac{x^{2}}{2!}+\frac{x^{3}}{3!}+\cdots$ term by term using the power rule: $0+1+\frac{2x}{2!}+\frac{3x^{2}}{3!}+\cdots=1+x+\frac{x^{2}}{2!}+\cdots$, the series again. \emph{Agreed.}
+\end{sanitycheck}
+
+\paragraph{Sine and cosine, derived.} Use the angle-addition formula, with $x$ in radians:
+\[
+  \frac{\sin(x+h)-\sin x}{h}=\sin x\cdot\frac{\cos h-1}{h}+\cos x\cdot\frac{\sin h}{h}.
+\]
+We know $\sin h/h\to1$ (Chapter~\ref{ch:intro-calculus}). For the other limit use $\cos h-1=-2\sin^{2}(h/2)$ (from $\cos2a=1-2\sin^{2}a$):
+\[
+  \frac{\cos h-1}{h}=-\sin\frac h2\cdot\frac{\sin(h/2)}{h/2}\ \longrightarrow\ 0\cdot1=0.
+\]
+The lab shows $(\cos h-1)/h=-0.049958,\ -0.005000,\ -0.000500$ for $h=0.1,0.01,0.001$. Therefore
+\begin{equation}
+  \frac{d}{dx}\sin x=\cos x,\qquad \frac{d}{dx}\cos x=-\sin x.
+  \label{eq:df-trig}
+\end{equation}
+The second follows from the first: $\cos x=\sin(x+\pi/2)$ and the chain rule give $\cos(x+\pi/2)=-\sin x$. With $\omega$ in radians per second, $\dfrac{d}{dt}\sin\omega t=\omega\cos\omega t$: the faster the wave, the steeper its slope, in proportion to $\omega$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth,height=5.5cm,xlabel={$x$ (radians)},xmin=0,xmax=6.2832,ymin=-1.3,ymax=1.3,
+  xtick={0,1.5708,3.1416,4.7124,6.2832},xticklabels={$0$,$\pi/2$,$\pi$,$3\pi/2$,$2\pi$},ytick={-1,0,1},grid=both,
+  legend pos=south west,legend style={font=\small}]
+\addplot[blue!70!black,very thick,domain=0:6.2832,samples=100] {sin(deg(x))};
+\addlegendentry{$f=\sin x$}
+\addplot[red!70!black,thick,dashed,domain=0:6.2832,samples=100] {cos(deg(x))};
+\addlegendentry{$f'=\cos x$}
+\end{axis}
+\end{tikzpicture}
+\caption{$\sin x$ and its derivative $\cos x$. Where $\sin x$ climbs fastest (at $0$ and $2\pi$) the derivative is $1$; where $\sin x$ is at a peak or a trough ($\pi/2$, $3\pi/2$) the slope, and so $\cos x$, is zero.}
+\label{fig:df-sincos}
+\end{figure}
+
+\paragraph{The logarithm.} Let $y=\ln x$, so $e^{y}=x$. Differentiate both sides with respect to $x$, using the chain rule on the left: $e^{y}\dfrac{dy}{dx}=1$, hence $\dfrac{dy}{dx}=\dfrac1{e^{y}}=\dfrac1x$:
+\begin{equation}
+  \frac{d}{dx}\ln x=\frac1x,\qquad \frac{d}{dx}\log_{10}x=\frac{1}{x\ln10}.
+  \label{eq:df-ln}
+\end{equation}
+The second uses $\log_{10}x=\ln x/\ln10$ (Chapter~\ref{ch:logarithms-decibels}). The lab agrees: slope $0.769231=1/1.3$ at $x=1.3$.
+
+\begin{keyresult}
+\textbf{Standard derivatives.} $(e^{kx})'=ke^{kx}$; $(\sin\omega t)'=\omega\cos\omega t$; $(\cos\omega t)'=-\omega\sin\omega t$; $(\ln x)'=1/x$; $(1/x)'=-1/x^{2}$ (radians throughout).
+\end{keyresult}
+
+\section{Proof of Euler's Formula}
+\label{sec:df-euler}
+
+Chapter~\ref{ch:euler-phasors} showed that $\cos\theta+j\sin\theta$ obeys the exponent law and that it matches the power series of $e^{j\theta}$ numerically. Now we prove $e^{j\theta}=\cos\theta+j\sin\theta$.
+
+\paragraph{Ingredients.} (i) The rule $\dfrac{d}{d\theta}e^{k\theta}=ke^{k\theta}$ of \cref{eq:df-exp} holds also for a complex constant $k$ such as $\pm j$; differentiating the power series of $e^{k\theta}$ term by term, as in the check above, shows it, and we accept term-by-term differentiation of this series here. (ii) A function whose derivative is zero everywhere has a flat graph, so it is a constant. For a complex-valued function apply this to the real and imaginary parts.
+
+\paragraph{Proof.} Define
+\[
+  g(\theta)=\bigl(\cos\theta+j\sin\theta\bigr)\,e^{-j\theta}.
+\]
+By the product rule \cref{eq:df-product} and (i),
+\begin{align*}
+  g'(\theta)&=(-\sin\theta+j\cos\theta)\,e^{-j\theta}+(\cos\theta+j\sin\theta)(-j)\,e^{-j\theta}\\
+  &=e^{-j\theta}\bigl[-\sin\theta+j\cos\theta-j\cos\theta-j^{2}\sin\theta\bigr]\\
+  &=e^{-j\theta}\bigl[-\sin\theta+\sin\theta\bigr]=0,\qquad(j^{2}=-1).
+\end{align*}
+So $g$ is constant, equal to its value at $\theta=0$: $g(0)=(1+0)\,e^{0}=1$. Hence $(\cos\theta+j\sin\theta)\,e^{-j\theta}=1$, and multiplying by $e^{j\theta}$,
+\begin{equation}
+  e^{j\theta}=\cos\theta+j\sin\theta.
+  \label{eq:df-euler}
+\end{equation}
+\qed
+
+\begin{sanitycheck}
+The lab evaluates $g(\theta)$ at $\theta=0,0.5,1,2,3$ and gets exactly $1+0j$ each time. \emph{Agreed.} Also, differentiating $\cos\theta+j\sin\theta$ gives $-\sin\theta+j\cos\theta=j(\cos\theta+j\sin\theta)$, which is the rule $(e^{j\theta})'=je^{j\theta}$. \emph{Agreed.}
+\end{sanitycheck}
+
+\paragraph{A picture.} The derivative $je^{j\theta}$ is the point $e^{j\theta}$ rotated by $90^{\circ}$ (multiplication by $j$). It is the velocity of the point going round the unit circle at one radian per second: always perpendicular to the radius and of length $1$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,scale=2.2]
+\draw[->] (-1.3,0) -- (1.4,0) node[right,font=\small]{Re};
+\draw[->] (0,-1.3) -- (0,1.5) node[above,font=\small]{Im};
+\draw (0,0) circle (1);
+\draw[->,very thick,blue!70!black] (0,0) -- ({cos(40)},{sin(40)}) node[above right,font=\small]{$e^{j\theta}$};
+\draw[->,very thick,red!70!black] ({cos(40)},{sin(40)}) -- ({cos(40)-0.65*sin(40)},{sin(40)+0.65*cos(40)}) node[above left,font=\small]{$je^{j\theta}$};
+\draw (0.28,0) arc (0:40:0.28); \node[font=\scriptsize] at (0.42,0.1) {$\theta$};
+\end{tikzpicture}
+\caption{The derivative of $e^{j\theta}$ is $je^{j\theta}$: a vector of the same length turned through $90^{\circ}$, tangent to the circle. The point moves round the circle at constant speed.}
+\label{fig:df-velocity}
+\end{figure}
+
+\section{Maxima and Minima}
+\label{sec:df-maxmin}
+
+\paragraph{The problem it solves.} Engineers ask for the largest or smallest value of something: the power delivered, the error, the cost. At the top of a smooth hill the ground is flat, so the slope is zero.
+
+\paragraph{Rule.} If $f$ has a peak or a trough at $x_{0}$, then $f'(x_{0})=0$. If $f'$ changes from positive to negative there, it is a maximum; from negative to positive, a minimum.
+
+\paragraph{Maximum power transfer, derived.} A source of voltage $V$ with internal resistance $R_{s}$ drives a load $R$. The current is $V/(R+R_{s})$, so the power in the load is
+\begin{equation}
+  P(R)=\frac{V^{2}R}{(R+R_{s})^{2}}.
+  \label{eq:df-pload}
+\end{equation}
+By the quotient rule \cref{eq:df-quotient},
+\begin{align*}
+  \frac{dP}{dR}&=V^{2}\,\frac{(R+R_{s})^{2}-R\cdot2(R+R_{s})}{(R+R_{s})^{4}}
+  =V^{2}\,\frac{(R+R_{s})-2R}{(R+R_{s})^{3}}=V^{2}\,\frac{R_{s}-R}{(R+R_{s})^{3}}.
+\end{align*}
+This is positive for $R<R_{s}$, zero at $R=R_{s}$ and negative for $R>R_{s}$: a maximum at
+\begin{equation}
+  R=R_{s},\qquad P_{\max}=\frac{V^{2}R_{s}}{(2R_{s})^{2}}=\frac{V^{2}}{4R_{s}}.
+  \label{eq:df-match}
+\end{equation}
+This is the \emph{matching condition}. For $V=10\ \mathrm{V}$ and $R_{s}=50\ \Omega$: $P_{\max}=100/200=0.5\ \mathrm{W}$. The lab scans $R$ from $0.1$ to $500\ \Omega$ and finds the maximum $0.5000\ \mathrm{W}$ at $R=50.0\ \Omega$; also $P(25)=P(100)=0.4444\ \mathrm{W}$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.5cm,xlabel={load $R$ ($\Omega$)},ylabel={$P$ (W)},xmin=0,xmax=300,ymin=0,ymax=0.6,
+  xtick={0,50,100,200,300},ytick={0,0.25,0.5},grid=both]
+\addplot[blue!70!black,very thick,domain=0:300,samples=150] {100*x/(x+50)^2};
+\addplot[only marks,mark=*,red!70!black] coordinates {(50,0.5)};
+\node[font=\small,anchor=south west] at (axis cs:55,0.5) {matched: $0.5$ W};
+\end{axis}
+\end{tikzpicture}
+\caption{Power in the load against load resistance for $V=10\ \mathrm{V}$, $R_{s}=50\ \Omega$. The peak is at $R=R_{s}$.}
+\label{fig:df-match}
+\end{figure}
+
+\begin{commonmistake}
+Matching maximises the power in the load, not the efficiency. At $R=R_{s}$ the load receives half of the total power and the source's own resistance wastes the other half (an efficiency $\eta=50\%$, Chapter~\ref{ch:arithmetic-fractions}). A power station wants high efficiency, so it uses a load much larger than its internal resistance; a weak radio signal wants maximum power, so receivers are matched. Also, $f'(x_{0})=0$ can mark a minimum or a flat shoulder: check how $f'$ changes sign.
+\end{commonmistake}
+
+\section{Communication and Chemical Uses}
+\label{sec:df-uses}
+
+\subsection{Current in a capacitor}
+A capacitor of capacitance $C$ has current $i=C\,dv/dt$: the faster the voltage changes, the more current flows. For $v=5\sin\omega t$ with $\omega=2\pi\cdot50$ and $C=10\ \mu\mathrm{F}$, $i=C\cdot5\omega\cos\omega t=15.708\cos\omega t$ mA. At $t=2\ \mathrm{ms}$: $15.708\times\cos(0.6283)=15.708\times0.8090=12.708\ \mathrm{mA}$, and the lab's numerical slope gives $12.7080\ \mathrm{mA}$. \emph{Agreed.} At higher frequency the current grows in proportion to $\omega$: a capacitor passes fast signals more easily.
+
+\subsection{Instantaneous frequency}
+A wave $\cos\varphi(t)$ with a constant $\varphi'$ has a fixed angular frequency $\omega=\varphi'$. If the phase changes at a varying rate, we define the \emph{instantaneous frequency}
+\begin{equation}
+  f_{\text{inst}}(t)=\frac1{2\pi}\frac{d\varphi}{dt}.
+  \label{eq:df-finst}
+\end{equation}
+For a \emph{chirp}, $\varphi(t)=2\pi\bigl(f_{0}t+\tfrac12kt^{2}\bigr)$, so $f_{\text{inst}}=f_{0}+kt$: the frequency rises linearly at $k$ Hz per second. With $f_{0}=1000\ \mathrm{Hz}$ and $k=2000\ \mathrm{Hz/s}$ the lab finds $1000.0,\,2000.0,\,3000.0\ \mathrm{Hz}$ at $t=0,0.5,1\ \mathrm{s}$, matching $f_{0}+kt$. Frequency modulation (Volume~3 and later volumes) varies $\varphi'$ to carry information.
+
+\subsection{Small changes, decibels and linearisation}
+Near a point, the tangent is a good stand-in for the curve: $f(x+\Delta x)\approx f(x)+f'(x)\Delta x$. Using \cref{eq:df-ln}, a small change of a power $P$ by $\Delta P$ changes the decibel level by $\Delta G\approx\dfrac{10}{\ln10}\dfrac{\Delta P}{P}=4.343\,\dfrac{\Delta P}{P}$. For $\Delta P/P=1\%$ the change is $0.0434\ \mathrm{dB}$; exactly $10\log_{10}(1.01)=0.0432\ \mathrm{dB}$ (lab). \emph{Agreed to the accuracy expected.} So a $1\%$ power error is about $0.04\ \mathrm{dB}$.
+
+\subsection{Rates in a reactor}
+In a well-mixed batch reactor the concentration $C$ of a reactant that decays at a rate proportional to itself obeys $dC/dt=-kC$. By \cref{eq:df-exp}, $C=C_{0}e^{-kt}$ satisfies it: $C'=-kC_{0}e^{-kt}=-kC$. Chapter~\ref{ch:differential-equations} shows how to find such solutions from the equation, and why the same equation describes a discharging capacitor.
+
+\section{A Short Computer Lab}
+\label{sec:df-lab}
+
+\lstinputlisting[caption={Numerical derivatives, maximum power transfer and Euler's formula.},label={lst:df-derivatives}]{code/ch11_derivatives.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+at x = 1.3: numerical slope vs rule
+  x^3        5.070000   5.070000
+  e^x        3.669297   3.669297
+  sin x      0.267499   0.267499
+  cos x     -0.963558  -0.963558
+  ln x       0.769231   0.769231
+  sin(3x)   -2.177797  -2.177797
+  x sin x    1.311307   1.311307
+  1/x       -0.591716  -0.591716
+h = 0.1    (cos h - 1)/h = -0.049958   (e^h - 1)/h = 1.051709
+h = 0.01   (cos h - 1)/h = -0.005000   (e^h - 1)/h = 1.005017
+h = 0.001  (cos h - 1)/h = -0.000500   (e^h - 1)/h = 1.000500
+load power scan: maximum 0.5000 W at R = 50.0 ohm
+  P(25) = 0.4444 W, P(50) = 0.5000 W, P(100) = 0.4444 W, V^2/(4 Rs) = 0.5000 W
+theta = 0.0: g = (1+0j)
+theta = 0.5: g = (1+0j)
+theta = 1.0: g = (1+0j)
+theta = 2.0: g = (1+0j)
+theta = 3.0: g = (1+0j)
+t = 0.0 s: instantaneous frequency 1000.0 Hz, formula 1000.0 Hz
+t = 0.5 s: instantaneous frequency 2000.0 Hz, formula 2000.0 Hz
+t = 1.0 s: instantaneous frequency 3000.0 Hz, formula 3000.0 Hz
+C = 10 uF, v = 5 sin(wt): i(2 ms) = 12.7080 mA, formula 12.7080 mA
+10 log10(101) - 10 log10(100) = 0.0432 dB; linear estimate (10/ln10) dx/x = 0.0434 dB
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item $f'(x)=\lim_{h\to0}[f(x+h)-f(x)]/h$ is the slope; $(x^{n})'=nx^{n-1}$, $(fg)'=fg'+f'g$, $(f(g))'=f'(g)g'$, $(f/g)'=(f'g-fg')/g^{2}$.
+    \item $(e^{kx})'=ke^{kx}$; $(\sin\omega t)'=\omega\cos\omega t$; $(\cos\omega t)'=-\omega\sin\omega t$; $(\ln x)'=1/x$.
+    \item Euler's formula is proved by showing $(\cos\theta+j\sin\theta)e^{-j\theta}$ has zero derivative and equals $1$ at $\theta=0$.
+    \item At a maximum or minimum the slope is zero; maximum load power occurs at $R=R_{s}$, giving $V^{2}/(4R_{s})$ at $50\%$ efficiency.
+    \item Capacitor current is $C\,dv/dt$; instantaneous frequency is $\varphi'/2\pi$; $1\%$ power change is about $0.043$ dB.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Differentiate $3x^{4}-2x^{2}+7x-5$ and evaluate the derivative at $x=1$.
+
+\exercise[Warm-up] Differentiate $x^{2}\sin x$ and evaluate at $x=\pi$.
+
+\exercise[Calculation] Differentiate $\sin(5x)$ and $e^{-3x^{2}}$.
+
+\exercise[Calculation] Differentiate $x/(1+x^{2})$ and find where its derivative is zero.
+
+\exercise[Calculation] Find the maximum of $x\,e^{-x}$ for $x\ge0$ and the value there.
+
+\exercise[Calculation] An RC step response is $v=V(1-e^{-t/\tau})$. Find $dv/dt$ at $t=0$ for $V=5\ \mathrm{V}$ and $\tau=1\ \mathrm{ms}$.
+
+\exercise[Calculation] A chirp has $f_{0}=500\ \mathrm{Hz}$ and sweep rate $k=1000\ \mathrm{Hz/s}$. What is its instantaneous frequency at $t=2\ \mathrm{s}$?
+
+\exercise[Calculation] A source has $V=12\ \mathrm{V}$ and $R_{s}=75\ \Omega$. Find the load for maximum power and that power.
+
+\exercise[Concept] Differentiate $\cos^{2}\theta+\sin^{2}\theta$ and explain why the result is consistent with the identity $\cos^{2}\theta+\sin^{2}\theta=1$.
+
+\exercise[Lab] Use the numerical slope in the lab to estimate the derivative of $x\,e^{-x}$ at $x=2$ and compare it with the exact rule.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{11.1:} $12x^{3}-4x+7$; at $x=1$: $12-4+7=15$.
+
+\textbf{11.2:} $2x\sin x+x^{2}\cos x$; at $x=\pi$: $0+\pi^{2}(-1)=-9.8696$.
+
+\textbf{11.3:} $5\cos5x$; and $e^{-3x^{2}}\cdot(-6x)=-6xe^{-3x^{2}}$ (chain rule with inner function $-3x^{2}$).
+
+\textbf{11.4:} $\dfrac{1-x^{2}}{(1+x^{2})^{2}}$, zero at $x=\pm1$; at $x=1$ the function has its maximum $\tfrac12$.
+
+\textbf{11.5:} $(xe^{-x})'=e^{-x}-xe^{-x}=(1-x)e^{-x}$, zero at $x=1$; slope positive before and negative after, so a maximum with value $e^{-1}=0.3679$.
+
+\textbf{11.6:} $dv/dt=(V/\tau)e^{-t/\tau}$, which at $t=0$ is $5/10^{-3}=5000\ \mathrm{V/s}$.
+
+\textbf{11.7:} $f_{\text{inst}}=500+1000\times2=2500\ \mathrm{Hz}$.
+
+\textbf{11.8:} $R=R_{s}=75\ \Omega$; $P_{\max}=144/(4\times75)=0.48\ \mathrm{W}$.
+
+\textbf{11.9:} By the chain rule, $2\cos\theta(-\sin\theta)+2\sin\theta\cos\theta=0$. A constant (here $1$) has zero slope, as it must.
+
+\textbf{11.10:} Rule: $(1-x)e^{-x}$ at $x=2$ is $-e^{-2}=-0.135335$; a central-difference estimate with $h=10^{-6}$ agrees to six decimals.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Differentiation rules and applications are developed in \citet{stroud2013} and \citet{kreyszig2011}. Maximum power transfer and capacitor behaviour are standard topics in circuit texts, and frequency modulation is treated in \citet{haykin2001} and \citet{proakis2007}. Chapter~12 undoes differentiation.

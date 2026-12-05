@@ -1,0 +1,306 @@
+\chapter{Matrices and Linear Algebra}
+\label{ch:matrices-linear-algebra}
+
+\begin{prerequisites}
+Chapters~\ref{ch:algebra-equations} (simultaneous equations), \ref{ch:trigonometry-angles} (rotation, identities C1--C2), \ref{ch:vectors-coordinates} (vectors, dot and cross product) and~\ref{ch:complex-numbers} (complex numbers).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Describe a matrix by its size and entries, and add, scale and transpose matrices.
+    \item Multiply a matrix by a vector and by another matrix, and explain why the order matters.
+    \item Compute the determinant and inverse of a $2\times2$ matrix, and state when the inverse does not exist.
+    \item Solve linear systems by the inverse and by elimination.
+    \item Use a matrix as a transformation, in particular a rotation.
+    \item Model a $2\times2$ MIMO link as $\mathbf{y}=\mathbf{H}\mathbf{x}+\mathbf{n}$, and explain noise amplification.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Many Signals at Once}
+\label{sec:mx-why}
+
+A single radio link has one transmitted number and one received number. Modern systems use several antennas at each end, so that several numbers are sent together and several are received, each receiver hearing a mix of all the senders. That mixing is a set of simultaneous linear equations, and a \emph{matrix} is the compact way to write it. The same tool appears in a chemical plant (a network of mixers and reactors), in the filters of Volume~3 and in the coding of Volume~6. This chapter gives the arithmetic of matrices and the idea of an inverse; Chapter~15 explains their inner structure.
+
+\section{Matrices}
+\label{sec:mx-def}
+
+\begin{definition}[Matrix]
+A \emph{matrix} is a rectangular table of numbers arranged in \emph{rows} and \emph{columns}. An $m\times n$ matrix $\mathbf{A}$ has $m$ rows and $n$ columns; the entry in row $i$ and column $j$ is $a_{ij}$:
+\[
+  \mathbf{A}=\begin{pmatrix}a_{11}&a_{12}\\a_{21}&a_{22}\end{pmatrix}\quad(2\times2).
+\]
+A matrix with one column is a \emph{column vector}. A \emph{square} matrix has $m=n$. The \emph{identity} matrix $\mathbf{I}$ is square with $1$ on the diagonal and $0$ elsewhere. The \emph{transpose} $\mathbf{A}^{T}$ swaps rows and columns: $(\mathbf{A}^{T})_{ij}=a_{ji}$. The entries may be real or complex numbers.
+\end{definition}
+
+Matrices of the same size are added entry by entry, and multiplying by a number multiplies every entry, just as for vectors in Chapter~\ref{ch:vectors-coordinates}. With $\mathbf{A}=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ we have $\mathbf{A}^{T}=\begin{pmatrix}1&3\\2&4\end{pmatrix}$ (lab).
+
+\section{Matrix--Vector and Matrix--Matrix Products}
+\label{sec:mx-product}
+
+\paragraph{The problem it solves.} Suppose two outputs depend linearly on two inputs:
+\begin{align*}
+  y_{1}&=a_{11}x_{1}+a_{12}x_{2},\\
+  y_{2}&=a_{21}x_{1}+a_{22}x_{2}.
+\end{align*}
+Writing this as one statement saves effort and shows structure.
+
+\paragraph{Definition of the product.} Collect the inputs into a column vector $\mathbf{x}$. Each output is the dot product (Chapter~\ref{ch:vectors-coordinates}) of a \emph{row} of $\mathbf{A}$ with $\mathbf{x}$:
+\begin{equation}
+  \mathbf{y}=\mathbf{A}\mathbf{x},\qquad y_{i}=\sum_{k}a_{ik}x_{k}.
+  \label{eq:mx-matvec}
+\end{equation}
+Example: $\mathbf{A}=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ and $\mathbf{x}=\begin{pmatrix}5\\6\end{pmatrix}$ give $y_{1}=1\cdot5+2\cdot6=17$ and $y_{2}=3\cdot5+4\cdot6=39$ (lab: $[17,39]$).
+
+\paragraph{Matrix times matrix.} If $\mathbf{y}=\mathbf{A}\mathbf{z}$ and $\mathbf{z}=\mathbf{B}\mathbf{x}$, substituting gives $\mathbf{y}=\mathbf{A}(\mathbf{B}\mathbf{x})=(\mathbf{AB})\mathbf{x}$, where the entry of $\mathbf{AB}$ in row $i$, column $j$ is the dot product of row $i$ of $\mathbf{A}$ with column $j$ of $\mathbf{B}$:
+\begin{equation}
+  (\mathbf{AB})_{ij}=\sum_{k}a_{ik}b_{kj}.
+  \label{eq:mx-matmat}
+\end{equation}
+The product exists only if the number of columns of $\mathbf{A}$ equals the number of rows of $\mathbf{B}$: an $(m\times n)$ times an $(n\times p)$ gives an $(m\times p)$ matrix. The product $\mathbf{AB}$ means ``do $\mathbf{B}$ first, then $\mathbf{A}$''.
+
+\begin{workedexample}[Order matters]
+Take $\mathbf{A}=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ and $\mathbf{B}=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ (swap two entries). Then
+\[
+  \mathbf{AB}=\begin{pmatrix}2&1\\4&3\end{pmatrix}\ \text{(columns of $\mathbf{A}$ swapped)},\qquad
+  \mathbf{BA}=\begin{pmatrix}3&4\\1&2\end{pmatrix}\ \text{(rows of $\mathbf{A}$ swapped)}.
+\]
+So $\mathbf{AB}\ne\mathbf{BA}$ in general. The lab prints both. Also $\mathbf{AI}=\mathbf{A}$.
+\end{workedexample}
+
+\begin{sanitycheck}
+The transpose of a product reverses the order: $(\mathbf{AB})^{T}=\mathbf{B}^{T}\mathbf{A}^{T}$. For the example above, $(\mathbf{AB})^{T}=\begin{pmatrix}2&4\\1&3\end{pmatrix}$, and $\mathbf{B}^{T}\mathbf{A}^{T}=\mathbf{B}\begin{pmatrix}1&3\\2&4\end{pmatrix}=\begin{pmatrix}2&4\\1&3\end{pmatrix}$. \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{commonmistake}
+Multiplying matrices entry by entry. The correct rule is row-times-column, \cref{eq:mx-matmat}. Also assuming $\mathbf{AB}=\mathbf{BA}$ (false) and that $\mathbf{AB}=\mathbf{0}$ forces $\mathbf{A}=\mathbf{0}$ or $\mathbf{B}=\mathbf{0}$ (false).
+\end{commonmistake}
+
+\section{Determinant and Inverse}
+\label{sec:mx-inverse}
+
+\paragraph{The problem it solves.} Given $\mathbf{y}=\mathbf{A}\mathbf{x}$ and the measured outputs $\mathbf{y}$, can we recover the inputs $\mathbf{x}$? This is exactly the task of a receiver.
+
+\paragraph{Derivation for $2\times2$.} Solve $ax+by=e$, $cx+dy=f$. Multiply the first equation by $d$ and the second by $b$, and subtract to remove $y$:
+\[
+  (ad-bc)\,x=de-bf\ \Rightarrow\ x=\frac{de-bf}{ad-bc}.
+\]
+Similarly, multiply the first by $c$ and the second by $a$ and subtract: $(ad-bc)\,y=af-ce$. Provided the number $ad-bc$ is not zero,
+\begin{equation}
+  \mathbf{A}=\begin{pmatrix}a&b\\c&d\end{pmatrix}\ \Rightarrow\ \det\mathbf{A}=ad-bc,\qquad
+  \mathbf{A}^{-1}=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}.
+  \label{eq:mx-inv}
+\end{equation}
+The \emph{inverse} $\mathbf{A}^{-1}$ undoes $\mathbf{A}$: $\mathbf{A}^{-1}\mathbf{A}=\mathbf{A}\mathbf{A}^{-1}=\mathbf{I}$, and then $\mathbf{x}=\mathbf{A}^{-1}\mathbf{y}$. (Reading off the solution above shows that $\mathbf{A}^{-1}\mathbf{y}$ gives $x$ and $y$.)
+
+\paragraph{Check.} For $\mathbf{A}=\begin{pmatrix}1&2\\3&4\end{pmatrix}$: $\det\mathbf{A}=4-6=-2$ and $\mathbf{A}^{-1}=\tfrac1{-2}\begin{pmatrix}4&-2\\-3&1\end{pmatrix}=\begin{pmatrix}-2&1\\1.5&-0.5\end{pmatrix}$. Multiplying back, $\mathbf{A}\mathbf{A}^{-1}=\begin{pmatrix}-2+3&1-1\\-6+6&3-2\end{pmatrix}=\mathbf{I}$, which the lab also gives.
+
+\paragraph{When there is no inverse.} If $ad-bc=0$ the formulas divide by zero. Then the columns $\begin{pmatrix}a\\c\end{pmatrix}$ and $\begin{pmatrix}b\\d\end{pmatrix}$ are parallel, so $\mathbf{A}$ squashes the whole plane onto a line and information is lost: many inputs give the same output. Example: $\begin{pmatrix}1&2\\2&4\end{pmatrix}$ has determinant $4-4=0$ and no inverse (lab).
+
+\paragraph{Geometric meaning.} The number $ad-bc$ is the $z$-component of the cross product of the two column vectors $(a,c)$ and $(b,d)$ (Chapter~\ref{ch:vectors-coordinates}): the area of the parallelogram they span. So $|\det\mathbf{A}|$ is the factor by which $\mathbf{A}$ scales areas, as the figure below shows.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,scale=3.2]
+\draw[->] (-0.1,0) -- (1.35,0) node[right,font=\small]{$x$};
+\draw[->] (0,-0.1) -- (0,1.3) node[above,font=\small]{$y$};
+\draw[fill=gray!15,thick] (0,0) -- (1,0) -- (1,1) -- (0,1) -- cycle;
+\node[font=\scriptsize] at (0.19,0.9) {area $1$};
+\draw[fill=blue!20,fill opacity=0.6,thick,draw=blue!70!black] (0,0) -- (1,0.4) -- (1.5,1.4) -- (0.5,1) -- cycle;
+\node[font=\scriptsize] at (0.7,0.5) {area $0.8$};
+\draw[->,very thick,blue!70!black] (0,0) -- (1,0.4) node[below right,font=\scriptsize]{$\mathbf{H}\hat{\mathbf{x}}$};
+\draw[->,very thick,blue!70!black] (0,0) -- (0.5,1) node[above left,font=\scriptsize]{$\mathbf{H}\hat{\mathbf{y}}$};
+\end{tikzpicture}
+\caption{The matrix $\mathbf{H}=\begin{pmatrix}1&0.5\\0.4&1\end{pmatrix}$ sends the unit square (grey, area $1$) to a parallelogram (blue). Its sides are the columns of $\mathbf{H}$, and its area is $\det\mathbf{H}=1\cdot1-0.5\cdot0.4=0.8$.}
+\label{fig:mx-area}
+\end{figure}
+
+\begin{keyresult}
+\textbf{$2\times2$ inverse.} $\det\begin{pmatrix}a&b\\c&d\end{pmatrix}=ad-bc$, and the inverse is $\tfrac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$; it exists only if $\det\ne0$. $|\det|$ is the area scale factor.
+\end{keyresult}
+
+\section{Solving Linear Systems}
+\label{sec:mx-solve}
+
+\paragraph{By the inverse.} For $2x+y=5$ and $x-y=1$: $\mathbf{A}=\begin{pmatrix}2&1\\1&-1\end{pmatrix}$, $\det\mathbf{A}=-2-1=-3$ and $\mathbf{A}^{-1}=\tfrac{1}{-3}\begin{pmatrix}-1&-1\\-1&2\end{pmatrix}$. So
+\[
+  \begin{pmatrix}x\\y\end{pmatrix}=\frac1{-3}\begin{pmatrix}-5-1\\-5+2\end{pmatrix}=\frac1{-3}\begin{pmatrix}-6\\-3\end{pmatrix}=\begin{pmatrix}2\\1\end{pmatrix}.
+\]
+The lab finds $[2.0,1.0]$.
+
+\paragraph{By elimination (any size).} The inverse formula is for $2\times2$. For larger systems, \emph{Gaussian elimination} subtracts multiples of one equation from the others to remove unknowns one at a time, as in Chapter~\ref{ch:algebra-equations}. Consider
+\begin{align*}
+  2x+y-z&=8,\\
+  -3x-y+2z&=-11,\\
+  -2x+y+2z&=-3.
+\end{align*}
+Add $\tfrac32\times$ the first equation to the second, and add the first to the third:
+\[
+  0.5y+0.5z=1,\qquad 2y+z=5.
+\]
+The first of these says $y+z=2$. Subtracting it from $2y+z=5$ gives $y=3$, hence $z=-1$, and the first original equation gives $2x+3+1=8$, so $x=2$. The lab's general routine gives $[2.0,\,3.0,\,-1.0]$ and checks that $\mathbf{A}\mathbf{x}$ reproduces $[8,-11,-3]$. \emph{Agreed.} Computers solve large systems by this method.
+
+\begin{chemlens}
+At steady state, the flows between a network of mixers and reactors give one balance equation per vessel, linear in the unknown concentrations: $\mathbf{A}\mathbf{c}=\mathbf{b}$. A plant simulator solves this by elimination. \emph{Where the analogy fails:} reaction rates are usually nonlinear in concentration, so the network equations are only linear after simplification.
+\end{chemlens}
+
+\section{Matrices as Transformations: Rotation}
+\label{sec:mx-rotation}
+
+A $2\times2$ matrix turns each input vector into an output vector, so it \emph{transforms the plane}. The columns of $\mathbf{A}$ are the images of the unit vectors $(1,0)$ and $(0,1)$, because $\mathbf{A}(1,0)^{T}$ picks out column $1$ and $\mathbf{A}(0,1)^{T}$ picks out column $2$.
+
+\paragraph{Rotation matrix, derived.} Rotating $(1,0)$ anticlockwise by $\theta$ gives $(\cos\theta,\sin\theta)$ (unit circle), and rotating $(0,1)$ gives $(-\sin\theta,\cos\theta)$. These are the columns:
+\begin{equation}
+  \mathbf{R}(\theta)=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}.
+  \label{eq:mx-rot}
+\end{equation}
+The lab rotates $(1,0)$ by $30^{\circ}$ and finds $(0.8660,\,0.5000)$.
+
+\paragraph{Connection with complex numbers.} Multiplying $x+jy$ by $e^{j\theta}=\cos\theta+j\sin\theta$ gives $(x\cos\theta-y\sin\theta)+j(x\sin\theta+y\cos\theta)$, which is exactly $\mathbf{R}(\theta)\binom{x}{y}$. The matrix and the complex number do the same job (Chapter~\ref{ch:euler-phasors}).
+
+\paragraph{Rotations compose by adding angles.} Multiply two rotations:
+\begin{align*}
+  \mathbf{R}(a)\mathbf{R}(b)&=\begin{pmatrix}\cos a\cos b-\sin a\sin b&-(\cos a\sin b+\sin a\cos b)\\\sin a\cos b+\cos a\sin b&-\sin a\sin b+\cos a\cos b\end{pmatrix}\\
+  &=\begin{pmatrix}\cos(a+b)&-\sin(a+b)\\\sin(a+b)&\cos(a+b)\end{pmatrix}=\mathbf{R}(a+b),
+\end{align*}
+by the identities C1--C2 of Chapter~\ref{ch:trigonometry-angles}. The lab compares $\mathbf{R}(30^{\circ})\mathbf{R}(45^{\circ})$ with $\mathbf{R}(75^{\circ})$ and finds a largest difference $1.7\times10^{-16}$ (rounding only). \emph{Agreed.} Also $\det\mathbf{R}=\cos^{2}\theta+\sin^{2}\theta=1$ (a rotation preserves area), and $\mathbf{R}^{T}\mathbf{R}=\mathbf{I}$ (lab), so the inverse of a rotation is its transpose, $\mathbf{R}(-\theta)$.
+
+\section{Communication Use: MIMO and Zero Forcing}
+\label{sec:mx-mimo}
+
+\paragraph{The model.} A transmitter with two antennas sends the numbers $x_{1}$ and $x_{2}$ at the same time and in the same frequency band. Each receive antenna hears both, scaled by the channel gains $h_{ij}$ (from transmit antenna $j$ to receive antenna $i$), plus noise $n_{i}$:
+\begin{equation}
+  \mathbf{y}=\mathbf{H}\mathbf{x}+\mathbf{n},\qquad
+  \begin{pmatrix}y_{1}\\y_{2}\end{pmatrix}=\begin{pmatrix}h_{11}&h_{12}\\h_{21}&h_{22}\end{pmatrix}\begin{pmatrix}x_{1}\\x_{2}\end{pmatrix}+\begin{pmatrix}n_{1}\\n_{2}\end{pmatrix}.
+  \label{eq:mx-mimo}
+\end{equation}
+In a real radio the $h_{ij}$ are complex numbers (gain and phase, Chapter~\ref{ch:euler-phasors}); the rules are the same.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,node distance=3cm]
+\node[circle,draw,minimum size=8mm] (x1) at (0,1.2) {$x_{1}$};
+\node[circle,draw,minimum size=8mm] (x2) at (0,-1.2) {$x_{2}$};
+\node[circle,draw,minimum size=8mm] (y1) at (5,1.2) {$y_{1}$};
+\node[circle,draw,minimum size=8mm] (y2) at (5,-1.2) {$y_{2}$};
+\draw[->,thick] (x1) -- (y1) node[midway,above,font=\small]{$h_{11}$};
+\draw[->,thick] (x2) -- (y2) node[midway,below,font=\small]{$h_{22}$};
+\draw[->,thick,blue!70!black] (x1) -- (y2) node[pos=0.22,left,font=\small]{$h_{21}$};
+\draw[->,thick,red!70!black] (x2) -- (y1) node[pos=0.22,left,font=\small]{$h_{12}$};
+\node[font=\small] at (0,-2.2) {transmit};
+\node[font=\small] at (5,-2.2) {receive};
+\end{tikzpicture}
+\caption{A $2\times2$ MIMO channel. Each receive antenna hears both transmit antennas; the four gains form the matrix $\mathbf{H}$ of \cref{eq:mx-mimo}.}
+\label{fig:mx-mimo}
+\end{figure}
+
+\paragraph{Zero forcing.} The receiver knows $\mathbf{H}$ (it measures it) and applies the inverse: $\hat{\mathbf{x}}=\mathbf{H}^{-1}\mathbf{y}=\mathbf{x}+\mathbf{H}^{-1}\mathbf{n}$. The mixing is undone exactly (``forced to zero''), leaving the noise transformed by $\mathbf{H}^{-1}$.
+
+\paragraph{Numerical example.} Let $\mathbf{H}=\begin{pmatrix}1&0.5\\0.4&1\end{pmatrix}$, so $\det\mathbf{H}=0.8$, and send $\mathbf{x}=(1,-1)^{T}$. Then $\mathbf{y}=(1-0.5,\ 0.4-1)^{T}=(0.5,-0.6)^{T}$, and $\mathbf{H}^{-1}=\tfrac1{0.8}\begin{pmatrix}1&-0.5\\-0.4&1\end{pmatrix}$ gives back $\hat{\mathbf{x}}=(1,-1)^{T}$ (lab: $[1.0,-1.0]$). Now add noise $\mathbf{n}=(0.05,-0.05)^{T}$, of size $0.0707$:
+\[
+  \mathbf{H}^{-1}\mathbf{n}=\frac1{0.8}\begin{pmatrix}0.05+0.025\\-0.02-0.05\end{pmatrix}=\begin{pmatrix}0.09375\\-0.0875\end{pmatrix},
+\]
+so $\hat{\mathbf{x}}=(1.0938,-1.0875)^{T}$, as the lab prints. The error is $0.128$ in size: a little larger than the noise (factor $1.8$) but acceptable.
+
+\paragraph{When the paths are too alike.} Take $\mathbf{H}=\begin{pmatrix}1&0.95\\0.95&1\end{pmatrix}$: both receive antennas hear almost the same mix. Now $\det=1-0.9025=0.0975$ is small, and the same noise gives
+$\mathbf{H}^{-1}\mathbf{n}=\tfrac1{0.0975}(0.05+0.0475,\,-0.0475-0.05)^{T}=(1,-1)^{T}$, of size $1.414$, so $\hat{\mathbf{x}}=(2.0,-2.0)^{T}$: the noise grew by a factor $20$ and the symbols are wrong (the lab prints $[2.0,-2.0]$ and the noise sizes $0.1282$ and $1.4142$). The parallelogram of \cref{fig:mx-area} has collapsed towards a line, so the inverse has to stretch enormously to undo it, and it stretches the noise equally. \emph{Agreed with the limiting case:} as $\det\to0$ the inverse has no limit and the link fails.
+
+\begin{sanitycheck}
+Second method for the noise: for \emph{any} matrix, a small noise vector of fixed size is stretched by $\mathbf{H}^{-1}$ by an amount depending on its direction. The lab gives $0.1282$ for the good channel and $1.4142$ for the bad one, consistent with $1/\det$ being $1.25$ and $10.3$ respectively. \emph{Agreed in trend.} For a case with a clear formula: $\mathbf{H}=\begin{pmatrix}1&0.9\\0.9&1\end{pmatrix}$ ($\det=0.19$) gives $\mathbf{H}^{-1}\mathbf{n}=\tfrac1{0.19}(0.095,-0.095)^{T}=(0.5,-0.5)^{T}$, size $0.7071$.
+\end{sanitycheck}
+
+This is why MIMO systems work well only when the antennas see sufficiently \emph{different} paths, and why the next chapter looks inside $\mathbf{H}$ to measure how ``different'' its paths are. Volume~5 derives how much information such a channel can carry and Volume~8 shows how 4G and 5G use it; here we only need the matrix idea.
+
+\begin{keyresult}
+\textbf{MIMO model.} $\mathbf{y}=\mathbf{H}\mathbf{x}+\mathbf{n}$. Zero forcing gives $\hat{\mathbf{x}}=\mathbf{x}+\mathbf{H}^{-1}\mathbf{n}$. A small $\det\mathbf{H}$ (nearly parallel columns) makes $\mathbf{H}^{-1}$ large and amplifies the noise.
+\end{keyresult}
+
+\section{A Short Computer Lab}
+\label{sec:mx-lab}
+
+\lstinputlisting[caption={Matrix products, inverse, elimination, rotation and a MIMO link.},label={lst:mx-matrices}]{code/ch14_matrices.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+A x      = [17, 39]
+A B      = [[2, 1], [4, 3]]
+B A      = [[3, 4], [1, 2]] (different: order matters)
+A^T      = [[1, 3], [2, 4]]
+A I      = [[1, 2], [3, 4]]
+det A    = -2
+A^-1     = [[-2, 1], [1.5, -0.5]]
+A A^-1   = [[1, 0], [0, 1]]
+det of [[1,2],[2,4]] = 0 (no inverse)
+2x + y = 5, x - y = 1 -> [2.0, 1.0]
+3x3 system -> [2.0, 3.0, -1.0]
+check A x  = [8.0, -11.0, -3.0] vs b = [8, -11, -3]
+rotate (1,0) by 30 deg: (0.8660, 0.5000)
+R(30) R(45) vs R(75): max difference = 1.7e-16
+det R = 1.0000; R^T R = [[1, 0], [0, 1]]
+H x = [0.5, -0.6]  det H = 0.8
+H^-1 y = [1.0, -1.0]
+with noise (0.05, -0.05): estimate = [1.0938, -1.0875]
+nearly equal paths: det = 0.0975
+same noise:        estimate = [2.0, -2.0]
+noise size |n| = 0.0707; after inverse: good H 0.1282, bad H 1.4142
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item A matrix is a table of numbers; $\mathbf{y}=\mathbf{A}\mathbf{x}$ takes dot products of rows with $\mathbf{x}$; $(\mathbf{AB})_{ij}=\sum_{k}a_{ik}b_{kj}$ and $\mathbf{AB}\ne\mathbf{BA}$ in general.
+    \item $\det\begin{pmatrix}a&b\\c&d\end{pmatrix}=ad-bc$; the inverse is $\tfrac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$ and exists only if $\det\ne0$; $|\det|$ is the area scale factor.
+    \item Larger linear systems are solved by Gaussian elimination.
+    \item The columns of a matrix are the images of $(1,0)$ and $(0,1)$; the rotation matrix is $\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$ with $\mathbf{R}(a)\mathbf{R}(b)=\mathbf{R}(a+b)$ and $\mathbf{R}^{-1}=\mathbf{R}^{T}$.
+    \item MIMO: $\mathbf{y}=\mathbf{H}\mathbf{x}+\mathbf{n}$; zero forcing applies $\mathbf{H}^{-1}$, and a small $\det\mathbf{H}$ amplifies noise.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Compute $\begin{pmatrix}2&0\\1&3\end{pmatrix}\begin{pmatrix}1\\2\end{pmatrix}$.
+
+\exercise[Warm-up] For $\mathbf{A}=\begin{pmatrix}1&2\\0&1\end{pmatrix}$ and $\mathbf{B}=\begin{pmatrix}3&0\\1&1\end{pmatrix}$ compute $\mathbf{AB}$ and $\mathbf{BA}$.
+
+\exercise[Calculation] Find the determinant and inverse of $\begin{pmatrix}3&1\\5&2\end{pmatrix}$.
+
+\exercise[Calculation] Solve $3x+2y=7$, $x-y=1$.
+
+\exercise[Calculation] Does $\begin{pmatrix}2&4\\1&2\end{pmatrix}$ have an inverse? Explain.
+
+\exercise[Calculation] Rotate the vector $(1,2)$ by $90^{\circ}$ anticlockwise using $\mathbf{R}(90^{\circ})$.
+
+\exercise[Calculation] Solve $x+y+z=6$, $2y+5z=-4$, $2x+5y-z=27$.
+
+\exercise[Calculation] A MIMO channel has $\mathbf{H}=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ and the received vector is $\mathbf{y}=(3,0)^{T}$ (no noise). Find $\mathbf{x}$.
+
+\exercise[Concept] Verify $(\mathbf{AB})^{T}=\mathbf{B}^{T}\mathbf{A}^{T}$ for the matrices of Exercise~14.2.
+
+\exercise[Lab] For $\mathbf{H}=\begin{pmatrix}1&0.9\\0.9&1\end{pmatrix}$ and noise $(0.05,-0.05)^{T}$, find the noise after zero forcing. Compare its size with the original.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{14.1:} $(2\cdot1+0\cdot2,\ 1\cdot1+3\cdot2)=(2,7)$.
+
+\textbf{14.2:} $\mathbf{AB}=\begin{pmatrix}3+2&0+2\\0+1&1\end{pmatrix}=\begin{pmatrix}5&2\\1&1\end{pmatrix}$; $\mathbf{BA}=\begin{pmatrix}3&6\\1&3\end{pmatrix}$.
+
+\textbf{14.3:} $\det=6-5=1$; inverse $\begin{pmatrix}2&-1\\-5&3\end{pmatrix}$ (check: $\begin{pmatrix}3&1\\5&2\end{pmatrix}\begin{pmatrix}2&-1\\-5&3\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}$).
+
+\textbf{14.4:} From the second, $x=1+y$; then $3+3y+2y=7$, $y=0.8$, $x=1.8$. Check: $3(1.8)+2(0.8)=7$.
+
+\textbf{14.5:} $\det=2\cdot2-4\cdot1=0$, so no inverse: the second column is twice the first, so the matrix maps the plane onto a line.
+
+\textbf{14.6:} $\mathbf{R}(90^{\circ})=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, so $(1,2)\mapsto(-2,1)$.
+
+\textbf{14.7:} $(x,y,z)=(5,3,-2)$. Check: $5+3-2=6$; $6-10=-4$; $10+15+2=27$.
+
+\textbf{14.8:} $\det=3$, $\mathbf{H}^{-1}=\tfrac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}$, $\mathbf{x}=\tfrac13(6,-3)^{T}=(2,-1)^{T}$. Check: $\mathbf{H}\mathbf{x}=(4-1,\,2-2)=(3,0)$.
+
+\textbf{14.9:} $(\mathbf{AB})^{T}=\begin{pmatrix}5&1\\2&1\end{pmatrix}$ and $\mathbf{B}^{T}\mathbf{A}^{T}=\begin{pmatrix}3&1\\0&1\end{pmatrix}\begin{pmatrix}1&0\\2&1\end{pmatrix}=\begin{pmatrix}5&1\\2&1\end{pmatrix}$.
+
+\textbf{14.10:} $\det=0.19$, $\mathbf{H}^{-1}\mathbf{n}=(0.5,-0.5)^{T}$, size $0.7071$, which is $10$ times the original size $0.0707$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Matrices, inverses and elimination are developed in \citet{kreyszig2011} and \citet{stroud2013}. The channel model $\mathbf{y}=\mathbf{H}\mathbf{x}+\mathbf{n}$ is treated in \citet{proakis2007}. Chapter~15 explains how to see inside a matrix.

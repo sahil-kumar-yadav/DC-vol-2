@@ -1,0 +1,300 @@
+\chapter{Eigenvalues, Eigenvectors and Matrix Decomposition}
+\label{ch:eigenvalues-decomposition}
+
+\begin{prerequisites}
+Chapter~\ref{ch:matrices-linear-algebra} (matrices, determinant, inverse, rotation, MIMO), Chapter~\ref{ch:vectors-coordinates} (dot product, orthogonality), Chapter~\ref{ch:algebra-equations} (the quadratic formula, sum and product of roots) and Chapter~\ref{ch:complex-numbers} (complex numbers).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item Define eigenvalues and eigenvectors and explain them as ``directions that are only stretched''.
+    \item Find the eigenvalues of a $2\times2$ matrix from $\lambda^{2}-\operatorname{tr}\lambda+\det=0$, and the eigenvectors from $(\mathbf{A}-\lambda\mathbf{I})\mathbf{v}=\mathbf{0}$.
+    \item Diagonalise a matrix as $\mathbf{A}=\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}$ and use it to compute powers.
+    \item Explain why a symmetric matrix has orthogonal eigenvectors.
+    \item Derive the singular value decomposition $\mathbf{H}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{T}$ for a $2\times2$ channel and read it as two parallel channels.
+    \item Explain why the smallest singular value governs noise amplification in zero forcing.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Looking Inside a Matrix}
+\label{sec:ev-why}
+
+A matrix sends most vectors in a new direction, so its action looks complicated. But some special directions are simply stretched or shrunk. If we describe everything in terms of those directions, a complicated mixing becomes a set of independent one-number operations. For the MIMO channel of Chapter~\ref{ch:matrices-linear-algebra}, this turns one tangled $2\times2$ link into two separate, parallel links with known strengths. It also explains exactly how noise is amplified. The same idea describes the natural ``modes'' of coupled tanks, coupled circuits and, in later volumes, the structure of signals and codes.
+
+\section{Eigenvalues and Eigenvectors}
+\label{sec:ev-def}
+
+\begin{definition}[Eigenvector and eigenvalue]
+A nonzero vector $\mathbf{v}$ is an \emph{eigenvector} of the square matrix $\mathbf{A}$, with \emph{eigenvalue} $\lambda$ (a number), if
+\begin{equation}
+  \mathbf{A}\mathbf{v}=\lambda\mathbf{v}.
+  \label{eq:ev-def}
+\end{equation}
+\end{definition}
+
+In words: $\mathbf{A}$ does not turn $\mathbf{v}$; it only stretches it by the factor $\lambda$ (and flips it if $\lambda<0$). Any nonzero multiple $c\mathbf{v}$ is also an eigenvector, since $\mathbf{A}(c\mathbf{v})=c\mathbf{A}\mathbf{v}=\lambda(c\mathbf{v})$; so we are interested in the direction, and normally scale $\mathbf{v}$ to length $1$.
+
+\paragraph{How to find them, derived.} Rewrite \cref{eq:ev-def} as $(\mathbf{A}-\lambda\mathbf{I})\mathbf{v}=\mathbf{0}$. If $\mathbf{A}-\lambda\mathbf{I}$ had an inverse (Chapter~\ref{ch:matrices-linear-algebra}), multiplying by it would give $\mathbf{v}=\mathbf{0}$, which is excluded. So a nonzero solution exists only when $\mathbf{A}-\lambda\mathbf{I}$ has \emph{no} inverse, that is, when its determinant is zero. For $\mathbf{A}=\begin{pmatrix}a&b\\c&d\end{pmatrix}$:
+\begin{align}
+  0=\det(\mathbf{A}-\lambda\mathbf{I})&=(a-\lambda)(d-\lambda)-bc &&\text{(formula $ad-bc$)}\nonumber\\
+  &=\lambda^{2}-(a+d)\lambda+(ad-bc). &&\text{(expand)}
+  \label{eq:ev-char}
+\end{align}
+This is the \emph{characteristic equation}. The numbers $a+d$ and $ad-bc$ are the \emph{trace} $\operatorname{tr}\mathbf{A}$ and the determinant $\det\mathbf{A}$. By the sum and product of roots of a quadratic (Chapter~\ref{ch:algebra-equations}),
+\begin{equation}
+  \lambda_{1}+\lambda_{2}=\operatorname{tr}\mathbf{A},\qquad\lambda_{1}\lambda_{2}=\det\mathbf{A}.
+  \label{eq:ev-traceDet}
+\end{equation}
+These give a quick check of any eigenvalue calculation.
+
+\subsection{A symmetric example}
+Take $\mathbf{A}=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, with trace $4$ and determinant $3$. The characteristic equation is $\lambda^{2}-4\lambda+3=0$, so $(\lambda-3)(\lambda-1)=0$ and $\lambda_{1}=3$, $\lambda_{2}=1$. \emph{Check:} $3+1=4$ and $3\times1=3$ (the lab agrees).
+
+For $\lambda=3$: $(\mathbf{A}-3\mathbf{I})\mathbf{v}=\begin{pmatrix}-1&1\\1&-1\end{pmatrix}\mathbf{v}=\mathbf{0}$ gives $v_{1}=v_{2}$, so $\mathbf{v}_{1}=\tfrac1{\sqrt2}(1,1)^{T}=(0.7071,0.7071)^{T}$ after scaling to length $1$.
+For $\lambda=1$: $\begin{pmatrix}1&1\\1&1\end{pmatrix}\mathbf{v}=\mathbf{0}$ gives $v_{1}=-v_{2}$, so $\mathbf{v}_{2}=(0.7071,-0.7071)^{T}$. The lab verifies $\mathbf{A}\mathbf{v}_{1}=(2.1213,2.1213)=3\mathbf{v}_{1}$ and $\mathbf{A}\mathbf{v}_{2}=(0.7071,-0.7071)=1\cdot\mathbf{v}_{2}$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,scale=0.9]
+\draw[->] (-3.6,0) -- (3.8,0) node[right,font=\small]{$x$};
+\draw[->] (0,-3.6) -- (0,3.8) node[above,font=\small]{$y$};
+\draw[gray,dashed] (0,0) circle (1);
+\draw[blue!70!black,very thick,rotate=45] (0,0) ellipse (3 and 1);
+\draw[->,thick] (0,0) -- (0.7071,0.7071);
+\draw[->,very thick,blue!70!black] (0,0) -- (2.1213,2.1213) node[above right,font=\small]{$\mathbf{A}\mathbf{v}_{1}=3\mathbf{v}_{1}$};
+\draw[->,thick] (0,0) -- (0.7071,-0.7071);
+\draw[->,very thick,blue!70!black] (0,0) -- (0.7071,-0.7071) node[below right,font=\small]{$\mathbf{A}\mathbf{v}_{2}=\mathbf{v}_{2}$};
+\node[font=\small,gray] at (-2.3,1.2) {unit circle};
+\draw[->,gray] (-1.7,1.05) -- (-0.74,0.72);
+\end{tikzpicture}
+\caption{The matrix $\begin{pmatrix}2&1\\1&2\end{pmatrix}$ maps the unit circle (dashed) to an ellipse. Its long axis, along $(1,1)$, is stretched by $3$; its short axis, along $(1,-1)$, is unchanged. These axes are the eigenvector directions.}
+\label{fig:ev-ellipse}
+\end{figure}
+
+\paragraph{Symmetric matrices have perpendicular eigenvectors.} A matrix with $\mathbf{A}^{T}=\mathbf{A}$ is \emph{symmetric}. Let $\mathbf{A}\mathbf{v}_{1}=\lambda_{1}\mathbf{v}_{1}$ and $\mathbf{A}\mathbf{v}_{2}=\lambda_{2}\mathbf{v}_{2}$ with $\lambda_{1}\ne\lambda_{2}$. Using $(\mathbf{A}\mathbf{u})\cdot\mathbf{w}=\mathbf{u}\cdot(\mathbf{A}^{T}\mathbf{w})$ (the dot product written with rows and columns, and the transpose rule of Chapter~\ref{ch:matrices-linear-algebra}),
+\[
+  \lambda_{1}\,\mathbf{v}_{1}\cdot\mathbf{v}_{2}=(\mathbf{A}\mathbf{v}_{1})\cdot\mathbf{v}_{2}=\mathbf{v}_{1}\cdot(\mathbf{A}^{T}\mathbf{v}_{2})=\mathbf{v}_{1}\cdot(\mathbf{A}\mathbf{v}_{2})=\lambda_{2}\,\mathbf{v}_{1}\cdot\mathbf{v}_{2}.
+\]
+So $(\lambda_{1}-\lambda_{2})\,\mathbf{v}_{1}\cdot\mathbf{v}_{2}=0$, and since $\lambda_{1}\ne\lambda_{2}$, $\mathbf{v}_{1}\cdot\mathbf{v}_{2}=0$: the eigenvectors are orthogonal. The lab finds $\mathbf{v}_{1}\cdot\mathbf{v}_{2}=0$ for the example.
+
+\subsection{A non-symmetric example}
+For $\mathbf{B}=\begin{pmatrix}4&1\\2&3\end{pmatrix}$: trace $7$, determinant $10$, so $\lambda^{2}-7\lambda+10=0$ and $\lambda=5,\ 2$. Eigenvectors $(1,1)^{T}$ for $5$ and $(1,-2)^{T}$ for $2$: $\mathbf{B}(1,1)^{T}=(5,5)^{T}$ and $\mathbf{B}(1,-2)^{T}=(2,-4)^{T}=2(1,-2)^{T}$ (lab). Here the eigenvectors are \emph{not} perpendicular: their dot product is $1-2=-1\ne0$. Symmetry is what guarantees perpendicularity.
+
+\subsection{Complex eigenvalues: rotation}
+A rotation by $\theta$ turns every vector, so no real direction is merely stretched. The characteristic equation of $\mathbf{R}(\theta)$ (trace $2\cos\theta$, determinant $1$) is $\lambda^{2}-2\cos\theta\,\lambda+1=0$, with roots (quadratic formula, $\sin^{2}+\cos^{2}=1$)
+\[
+  \lambda=\cos\theta\pm\sqrt{\cos^{2}\theta-1}=\cos\theta\pm j\sin\theta=e^{\pm j\theta}.
+\]
+For $\theta=30^{\circ}$ the lab gives $0.8660\pm0.5000j$, with magnitude $1.0000$ and angle $30.0^{\circ}$. The eigenvalues sit on the unit circle: they have magnitude $1$ because rotation preserves length, and their angle is the rotation angle (Chapter~\ref{ch:euler-phasors}).
+
+\begin{keyresult}
+\textbf{Eigenvalues of a $2\times2$ matrix.} Solve $\lambda^{2}-(\operatorname{tr}\mathbf{A})\lambda+\det\mathbf{A}=0$; check $\lambda_{1}+\lambda_{2}=\operatorname{tr}\mathbf{A}$ and $\lambda_{1}\lambda_{2}=\det\mathbf{A}$. Eigenvectors solve $(\mathbf{A}-\lambda\mathbf{I})\mathbf{v}=\mathbf{0}$. A symmetric matrix has real eigenvalues and orthogonal eigenvectors.
+\end{keyresult}
+
+\section{Diagonalisation and Matrix Powers}
+\label{sec:ev-diag}
+
+\paragraph{The problem it solves.} A system that repeats the same step, $\mathbf{x}_{k+1}=\mathbf{A}\mathbf{x}_{k}$, needs $\mathbf{A}^{k}$ after $k$ steps. Multiplying ten times is tedious; the eigenvectors offer a shortcut.
+
+\paragraph{Derivation.} Put the eigenvectors as the columns of $\mathbf{V}=(\mathbf{v}_{1}\ \mathbf{v}_{2})$ and the eigenvalues on the diagonal of $\boldsymbol{\Lambda}=\begin{pmatrix}\lambda_{1}&0\\0&\lambda_{2}\end{pmatrix}$. Then $\mathbf{A}\mathbf{V}=(\mathbf{A}\mathbf{v}_{1}\ \ \mathbf{A}\mathbf{v}_{2})=(\lambda_{1}\mathbf{v}_{1}\ \ \lambda_{2}\mathbf{v}_{2})=\mathbf{V}\boldsymbol{\Lambda}$. If the eigenvectors are independent, $\mathbf{V}$ has an inverse, and
+\begin{equation}
+  \mathbf{A}=\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}.
+  \label{eq:ev-diag}
+\end{equation}
+For a symmetric matrix with eigenvectors of length $1$, $\mathbf{V}$ is like a rotation: $\mathbf{V}^{T}\mathbf{V}=\mathbf{I}$, so $\mathbf{V}^{-1}=\mathbf{V}^{T}$ and $\mathbf{A}=\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{T}$. For $\begin{pmatrix}2&1\\1&2\end{pmatrix}$ the lab rebuilds $\begin{pmatrix}2&1\\1&2\end{pmatrix}$ from $\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{T}$. \emph{Agreed.}
+
+\paragraph{Powers.} Multiplying, the inner $\mathbf{V}^{-1}\mathbf{V}$ cancels:
+\[
+  \mathbf{A}^{2}=\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}=\mathbf{V}\boldsymbol{\Lambda}^{2}\mathbf{V}^{-1},\qquad
+  \mathbf{A}^{k}=\mathbf{V}\boldsymbol{\Lambda}^{k}\mathbf{V}^{-1},\qquad\boldsymbol{\Lambda}^{k}=\begin{pmatrix}\lambda_{1}^{k}&0\\0&\lambda_{2}^{k}\end{pmatrix}.
+\]
+For $\begin{pmatrix}2&1\\1&2\end{pmatrix}$ and $k=10$, $\lambda^{k}=3^{10}=59\,049$ and $1$. Then
+\[
+  \mathbf{A}^{10}=\frac12\begin{pmatrix}3^{10}+1&3^{10}-1\\3^{10}-1&3^{10}+1\end{pmatrix}=\begin{pmatrix}29525&29524\\29524&29525\end{pmatrix}.
+\]
+The lab multiplies ten times and, separately, uses $\mathbf{V}\boldsymbol{\Lambda}^{10}\mathbf{V}^{T}$; both give the matrix above, and $(3^{10}\pm1)/2=29525,\ 29524$. \emph{Agreed.}
+
+\paragraph{Meaning.} After many steps the largest $|\lambda|$ dominates. If every $|\lambda|<1$ the repeated process dies away; if some $|\lambda|>1$ it grows without limit. This is the stability test for repeated processing such as the feedback loops and digital filters of Volume~3.
+
+\begin{sanitycheck}
+Trace and determinant must follow the eigenvalues. $\operatorname{tr}\mathbf{A}^{10}=29525+29525=59050=3^{10}+1^{10}$. And $\det\mathbf{A}^{10}=29525^{2}-29524^{2}=(29525-29524)(29525+29524)=59049$, which equals $(\det\mathbf{A})^{10}=3^{10}=59049$. \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{chemlens}
+Two equal tanks connected by a pipe exchange material, so the deviations $x_{1},x_{2}$ of their concentrations from the final value obey $\dot{\mathbf{x}}=\mathbf{A}\mathbf{x}$ with, say, $\mathbf{A}=\begin{pmatrix}-2&1\\1&-2\end{pmatrix}$. Trying $\mathbf{x}=e^{\lambda t}\mathbf{v}$ gives $\lambda\mathbf{v}=\mathbf{A}\mathbf{v}$: the eigenvalue problem again. The eigenvalues are $-1$ (eigenvector $(1,1)$: both tanks move together, slowly) and $-3$ (eigenvector $(1,-1)$: the difference between the tanks, which equalises faster). The lab confirms $\mathbf{A}(1,1)^{T}=-(1,1)^{T}$ and $\mathbf{A}(1,-1)^{T}=-3(1,-1)^{T}$. Starting from $\mathbf{x}(0)=(1,0)=\tfrac12(1,1)+\tfrac12(1,-1)$, the solution is $\mathbf{x}(t)=\tfrac12e^{-t}(1,1)+\tfrac12e^{-3t}(1,-1)$; at $t=1$ it is $(0.2088,\,0.1590)$, and a direct small-step simulation gives the same. \emph{Where the analogy fails:} with many tanks and nonlinear kinetics, the clean separation into independent modes holds only for small deviations.
+\end{chemlens}
+
+\section{The Singular Value Decomposition of a Channel}
+\label{sec:ev-svd}
+
+\paragraph{The problem it solves.} The MIMO matrix $\mathbf{H}$ is generally \emph{not} symmetric, so it has no orthogonal eigenvectors to use. But the symmetric matrix $\mathbf{G}=\mathbf{H}^{T}\mathbf{H}$ always exists and does. Its eigenvectors give $\mathbf{H}$ a clean description.
+
+\paragraph{Step 1: $\mathbf{G}$ has non-negative eigenvalues.} $\mathbf{G}^{T}=\mathbf{H}^{T}(\mathbf{H}^{T})^{T}=\mathbf{G}$, so $\mathbf{G}$ is symmetric: real eigenvalues and orthonormal eigenvectors $\mathbf{v}_{1},\mathbf{v}_{2}$ (length $1$). For an eigenvector, $\mathbf{G}\mathbf{v}=\lambda\mathbf{v}$, so
+\[
+  \lambda=\lambda\,\mathbf{v}\cdot\mathbf{v}=\mathbf{v}\cdot\mathbf{G}\mathbf{v}=\mathbf{v}^{T}\mathbf{H}^{T}\mathbf{H}\mathbf{v}=(\mathbf{H}\mathbf{v})\cdot(\mathbf{H}\mathbf{v})=|\mathbf{H}\mathbf{v}|^{2}\ge0.
+\]
+Define the \emph{singular values} $\sigma_{i}=\sqrt{\lambda_{i}}=|\mathbf{H}\mathbf{v}_{i}|$: the factor by which $\mathbf{H}$ stretches the direction $\mathbf{v}_{i}$.
+
+\paragraph{Step 2: the outputs are perpendicular.} Define $\mathbf{u}_{i}=\mathbf{H}\mathbf{v}_{i}/\sigma_{i}$ (a vector of length $1$, assuming $\sigma_{i}\ne0$). Then
+\[
+  \mathbf{u}_{i}\cdot\mathbf{u}_{j}=\frac{(\mathbf{H}\mathbf{v}_{i})\cdot(\mathbf{H}\mathbf{v}_{j})}{\sigma_{i}\sigma_{j}}=\frac{\mathbf{v}_{i}^{T}\mathbf{G}\mathbf{v}_{j}}{\sigma_{i}\sigma_{j}}=\frac{\lambda_{j}\,\mathbf{v}_{i}\cdot\mathbf{v}_{j}}{\sigma_{i}\sigma_{j}}=0\quad(i\ne j),
+\]
+since the $\mathbf{v}$'s are perpendicular. So $\mathbf{u}_{1},\mathbf{u}_{2}$ are also perpendicular unit vectors.
+
+\paragraph{Step 3: the decomposition.} By definition $\mathbf{H}\mathbf{v}_{i}=\sigma_{i}\mathbf{u}_{i}$. Collect these into matrices: $\mathbf{V}=(\mathbf{v}_{1}\ \mathbf{v}_{2})$, $\mathbf{U}=(\mathbf{u}_{1}\ \mathbf{u}_{2})$ and $\boldsymbol{\Sigma}=\operatorname{diag}(\sigma_{1},\sigma_{2})$. Then $\mathbf{H}\mathbf{V}=\mathbf{U}\boldsymbol{\Sigma}$, and since $\mathbf{V}^{-1}=\mathbf{V}^{T}$,
+\begin{equation}
+  \mathbf{H}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{T}.
+  \label{eq:ev-svd}
+\end{equation}
+This is the \emph{singular value decomposition} (SVD). Read it right to left: rotate (or reflect) the input with $\mathbf{V}^{T}$, stretch the two axes by $\sigma_{1}$ and $\sigma_{2}$, then rotate with $\mathbf{U}$. A circle of inputs becomes an ellipse whose semi-axes are $\sigma_{1}\mathbf{u}_{1}$ and $\sigma_{2}\mathbf{u}_{2}$ (\cref{fig:ev-svd}). (Here the derivation is for an invertible $2\times2$ matrix; larger and non-square matrices are treated in later volumes.)
+
+\paragraph{Numerical example.} For $\mathbf{H}=\begin{pmatrix}1&0.5\\0.4&1\end{pmatrix}$:
+\[
+  \mathbf{G}=\mathbf{H}^{T}\mathbf{H}=\begin{pmatrix}1+0.16&0.5+0.4\\0.5+0.4&0.25+1\end{pmatrix}=\begin{pmatrix}1.16&0.9\\0.9&1.25\end{pmatrix},
+\]
+with trace $2.41$ and determinant $1.16\times1.25-0.81=0.64$. The characteristic equation $\lambda^{2}-2.41\lambda+0.64=0$ gives $\lambda=\tfrac12\bigl(2.41\pm\sqrt{5.8081-2.56}\bigr)=2.1061,\ 0.3039$, so
+\[
+  \sigma_{1}=1.4512,\qquad\sigma_{2}=0.5512.
+\]
+\emph{Check:} $\sigma_{1}\sigma_{2}=0.8000=|\det\mathbf{H}|$ (indeed $\det\mathbf{G}=(\det\mathbf{H})^{2}=0.64$). The lab verifies $\mathbf{H}\mathbf{v}_{i}=\sigma_{i}\mathbf{u}_{i}$ for both, $|\mathbf{u}_{i}|=1.0000$, and $\mathbf{u}_{1}\cdot\mathbf{u}_{2}\approx10^{-17}$ (zero). The directions: $\mathbf{v}_{1}$ at $46.4^{\circ}$, $\mathbf{u}_{1}$ at $43.6^{\circ}$, $\mathbf{v}_{2}$ at $-43.6^{\circ}$, $\mathbf{u}_{2}$ at $-46.4^{\circ}$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,scale=1.9]
+\draw[->] (-1.8,0) -- (1.9,0) node[right,font=\small]{$x$};
+\draw[->] (0,-1.5) -- (0,1.6) node[above,font=\small]{$y$};
+\draw[gray,dashed] (0,0) circle (1);
+\draw[blue!70!black,very thick,rotate=43.6] (0,0) ellipse (1.4512 and 0.5512);
+\draw[->,thick,gray] (0,0) -- ({cos(46.4)},{sin(46.4)}) node[above right,font=\scriptsize]{$\mathbf{v}_{1}$};
+\draw[->,thick,gray] (0,0) -- ({cos(-43.6)},{sin(-43.6)}) node[below right,font=\scriptsize]{$\mathbf{v}_{2}$};
+\draw[->,very thick,blue!70!black] (0,0) -- ({1.4512*cos(43.6)},{1.4512*sin(43.6)}) node[above right,font=\scriptsize]{$\sigma_{1}\mathbf{u}_{1}$};
+\draw[->,very thick,blue!70!black] (0,0) -- ({0.5512*cos(-46.4)},{0.5512*sin(-46.4)}) node[below left,font=\scriptsize]{$\sigma_{2}\mathbf{u}_{2}$};
+\end{tikzpicture}
+\caption{The channel $\mathbf{H}=\begin{pmatrix}1&0.5\\0.4&1\end{pmatrix}$ maps the unit circle (dashed) onto an ellipse. The perpendicular input directions $\mathbf{v}_{1},\mathbf{v}_{2}$ (grey) map to the perpendicular ellipse axes $\sigma_{1}\mathbf{u}_{1}$ and $\sigma_{2}\mathbf{u}_{2}$ (blue), with $\sigma_{1}=1.4512$ and $\sigma_{2}=0.5512$.}
+\label{fig:ev-svd}
+\end{figure}
+
+\paragraph{Two parallel channels.} Suppose the transmitter sends $\mathbf{x}=\tilde{x}_{1}\mathbf{v}_{1}+\tilde{x}_{2}\mathbf{v}_{2}$ (preparing the signals along $\mathbf{V}$) and the receiver computes $\tilde{y}_{i}=\mathbf{u}_{i}\cdot\mathbf{y}$ (projecting on $\mathbf{U}$). Since $\mathbf{H}\mathbf{x}=\sigma_{1}\tilde{x}_{1}\mathbf{u}_{1}+\sigma_{2}\tilde{x}_{2}\mathbf{u}_{2}$ and the $\mathbf{u}_{i}$ are perpendicular unit vectors, $\tilde{y}_{i}=\sigma_{i}\tilde{x}_{i}+\tilde{n}_{i}$: two \emph{independent} channels with gains $\sigma_{1}$ and $\sigma_{2}$. The mixing between the antennas has disappeared. Because $\mathbf{U}$ is just a rotation, it does not change the size of the noise.
+
+\paragraph{Noise amplification explained.} Zero forcing multiplies by $\mathbf{H}^{-1}=\mathbf{V}\boldsymbol{\Sigma}^{-1}\mathbf{U}^{T}$ (Chapter~\ref{ch:matrices-linear-algebra}); it divides the component along $\mathbf{u}_{i}$ by $\sigma_{i}$. The worst case is noise along $\mathbf{u}_{2}$, multiplied by $1/\sigma_{\min}$. For the example channel $1/\sigma_{2}=1.81$, which is close to the factor $0.1282/0.0707=1.81$ found in Chapter~\ref{ch:matrices-linear-algebra}. For the ``nearly equal paths'' channel $\begin{pmatrix}1&0.95\\0.95&1\end{pmatrix}$ (symmetric, so its singular values are the absolute values of its eigenvalues, $1+0.95$ and $1-0.95$) the lab finds $\sigma=1.9500$ and $0.0500$, a ratio of $39.0$, and the weak direction multiplies noise by $1/0.05=20$: exactly the factor found before, because the chosen noise $(0.05,-0.05)$ lay along that weak direction. \emph{Agreed.} The ratio $\sigma_{\max}/\sigma_{\min}$ (the \emph{condition number}) measures how hard the channel is to invert.
+
+\begin{sanitycheck}
+Limiting case: if $\mathbf{H}$ is a rotation, both singular values are $1$ (no stretch), the condition number is $1$ and zero forcing does not amplify noise at all. If $\mathbf{H}$ has two identical rows, $\det=0$ and $\sigma_{2}=0$: the weak channel disappears, consistent with the loss of invertibility of Chapter~\ref{ch:matrices-linear-algebra}. \emph{Agreed.}
+\end{sanitycheck}
+
+\subsection{A preview of what the channels are worth}
+How many bits can the two channels carry? The proper answer is given in Volume~5 (and the use in 4G and 5G in Volume~8). As a \emph{preview only}, suppose the transmit power is split equally and the signal-to-noise ratio at each transmit antenna (before the channel) is $\rho/2$. Then a channel with gain $\sigma$ carries about $\log_{2}(1+\tfrac\rho2\sigma^{2})$ bits per use; two parallel channels add. With $\rho=10$ ($10$ dB), the lab gives
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Channel & mode 1 & mode 2 & total (bit per use)\\
+\midrule
+$\mathbf{H}$ above & $3.527$ & $1.333$ & $4.860$\\
+nearly equal paths & $4.323$ & $0.018$ & $4.341$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The nearly-equal-paths channel has the \emph{stronger} first mode, but its second mode is almost useless, so it carries less in total. Both antennas are only worth using when the paths differ. (Equal power in both modes is not the best split when one mode is weak; the optimal split is a topic for Volume~5.)
+
+\begin{keyresult}
+\textbf{SVD of a channel.} $\mathbf{H}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{T}$, with $\sigma_{i}=\sqrt{\lambda_{i}(\mathbf{H}^{T}\mathbf{H})}$ and $\sigma_{1}\sigma_{2}=|\det\mathbf{H}|$. The channel acts as two independent parallel channels with gains $\sigma_{1},\sigma_{2}$. Zero forcing amplifies noise by up to $1/\sigma_{\min}$.
+\end{keyresult}
+
+\begin{commonmistake}
+Assuming eigenvectors are always perpendicular (true only for symmetric matrices), or that the singular values of $\mathbf{H}$ are its eigenvalues (true only in special cases, such as a symmetric matrix with non-negative eigenvalues). For the example $\mathbf{H}$, the eigenvalues are not $1.4512$ and $0.5512$: those come from $\mathbf{H}^{T}\mathbf{H}$. Also, for \emph{complex} channel matrices, the transpose $\mathbf{H}^{T}$ must be replaced by the conjugate transpose $\mathbf{H}^{H}$, as Volume~8 explains.
+\end{commonmistake}
+
+\section{A Short Computer Lab}
+\label{sec:ev-lab}
+
+\lstinputlisting[caption={Eigenvalues, diagonalisation, rotation, singular values and coupled tanks.},label={lst:ev-eigen}]{code/ch15_eigen.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+A = [[2,1],[1,2]]: trace 4, det 3; eigenvalues 3, 1
+  lambda = 3: v = (0.7071, 0.7071); A v = (2.1213, 2.1213); lambda v = (2.1213, 2.1213)
+  lambda = 1: v = (0.7071, -0.7071); A v = (0.7071, -0.7071); lambda v = (0.7071, -0.7071)
+  v1 . v2 = 0.0e+00 (orthogonal)
+  sum of eigenvalues = trace: 4; product = det: 3
+V Lambda V^T = [[2.0, 1.0], [1.0, 2.0]]
+A^10 by multiplying: [[29525.0, 29524.0], [29524.0, 29525.0]]
+A^10 by V Lambda^10 V^T: [[29525.0, 29524.0], [29524.0, 29525.0]]
+(3^10 + 1)/2 = 29525  (3^10 - 1)/2 = 29524
+B = [[4,1],[2,3]]: eigenvalues 5, 2 (trace 7, det 10)
+  B (1,1) = [5.0, 5.0]  = 5 x (1,1)
+  B (1,-2) = [2.0, -4.0]  = 2 x (1,-2)
+rotation by 30 deg: eigenvalues 0.8660+0.5000j and 0.8660-0.5000j; |lambda| = 1.0000; angle 30.0 deg
+H^T H = [[1.16, 0.9], [0.9, 1.25]]; eigenvalues 2.1061, 0.3039
+singular values 1.4512, 0.5512; product 0.8000 = |det H| = 0.8000
+  H v = (1.0515, 1.0002); sigma u = (1.0515, 1.0002); |u| = 1.0000
+  H v = (0.3799, -0.3994); sigma u = (0.3799, -0.3994); |u| = 1.0000
+  u1 . u2 = 5.6e-17
+nearly equal paths: singular values 1.9500, 0.0500; ratio 39.0
+  H     : sum log2(1 + (rho/2) sigma^2) = 3.527 + 1.333 = 4.860 bit per use (rho = 10)
+  H bad : sum log2(1 + (rho/2) sigma^2) = 4.323 + 0.018 = 4.341 bit per use (rho = 10)
+coupled tanks: eigenvalues -1, -3; A(1,1) = [-1.0, -1.0], A(1,-1) = [-3.0, 3.0]
+x(1) from modes: (0.2088, 0.1590); from small steps: (0.2088, 0.1590)
+sigma = 1.4512: v at 46.4 deg, u at 43.6 deg
+sigma = 0.5512: v at -43.6 deg, u at -46.4 deg
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item $\mathbf{A}\mathbf{v}=\lambda\mathbf{v}$: eigenvectors are the directions that are only stretched, by the eigenvalue $\lambda$.
+    \item For $2\times2$: $\lambda^{2}-(\operatorname{tr}\mathbf{A})\lambda+\det\mathbf{A}=0$, so $\lambda_{1}+\lambda_{2}=\operatorname{tr}\mathbf{A}$ and $\lambda_{1}\lambda_{2}=\det\mathbf{A}$.
+    \item Symmetric matrices have real eigenvalues and orthogonal eigenvectors; rotations have eigenvalues $e^{\pm j\theta}$.
+    \item $\mathbf{A}=\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1}$ and $\mathbf{A}^{k}=\mathbf{V}\boldsymbol{\Lambda}^{k}\mathbf{V}^{-1}$; the process $\mathbf{x}_{k+1}=\mathbf{A}\mathbf{x}_{k}$ dies away if all $|\lambda|<1$.
+    \item $\mathbf{H}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^{T}$ with $\sigma_{i}=\sqrt{\lambda_{i}(\mathbf{H}^{T}\mathbf{H})}$ turns a MIMO channel into parallel channels; the smallest $\sigma$ governs noise amplification.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Write down the eigenvalues of $\begin{pmatrix}3&0\\0&5\end{pmatrix}$ and of $\begin{pmatrix}2&1\\0&3\end{pmatrix}$.
+
+\exercise[Warm-up] Find the eigenvalues and eigenvectors of $\begin{pmatrix}1&2\\2&1\end{pmatrix}$.
+
+\exercise[Calculation] A $2\times2$ matrix has trace $5$ and determinant $4$. Find its eigenvalues.
+
+\exercise[Calculation] Use $\mathbf{A}^{k}=\mathbf{V}\boldsymbol{\Lambda}^{k}\mathbf{V}^{T}$ to find $\begin{pmatrix}2&1\\1&2\end{pmatrix}^{5}$.
+
+\exercise[Calculation] Find the eigenvalues of $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ and interpret them.
+
+\exercise[Calculation] Find the singular values of $\mathbf{H}=\begin{pmatrix}0&2\\1&0\end{pmatrix}$.
+
+\exercise[Calculation] With the singular values of Exercise~15.6 and $\rho=6$, compute $\sum_{i}\log_{2}(1+\tfrac\rho2\sigma_{i}^{2})$.
+
+\exercise[Calculation] For the eigenvector $(1,1)^{T}$ of $\begin{pmatrix}2&1\\1&2\end{pmatrix}$, check that $(3,3)^{T}$ is also an eigenvector, and give its eigenvalue.
+
+\exercise[Concept] Show that if $\mathbf{v}$ is an eigenvector of $\mathbf{A}$ with eigenvalue $\lambda$, then $\mathbf{v}$ is an eigenvector of $\mathbf{A}^{2}$ with eigenvalue $\lambda^{2}$.
+
+\exercise[Lab] In the coupled-tank example, find $\mathbf{x}(1)$ for $\mathbf{x}(0)=(1,0)$ and say which mode has died away more by then.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{15.1:} $3$ and $5$ for the diagonal matrix; $2$ and $3$ for the triangular one (eigenvalues of a triangular matrix are its diagonal entries). Check: $(1,1)^{T}$ is an eigenvector of the second with eigenvalue $3$, since $\begin{pmatrix}2&1\\0&3\end{pmatrix}\binom11=\binom33$.
+
+\textbf{15.2:} $\lambda^{2}-2\lambda-3=0$, so $\lambda=3,-1$; eigenvectors $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$. Check: trace $2=3+(-1)$, determinant $-3=3\times(-1)$.
+
+\textbf{15.3:} $\lambda^{2}-5\lambda+4=0$, so $\lambda=4,\,1$.
+
+\textbf{15.4:} $\tfrac12\begin{pmatrix}3^{5}+1&3^{5}-1\\3^{5}-1&3^{5}+1\end{pmatrix}=\begin{pmatrix}122&121\\121&122\end{pmatrix}$.
+
+\textbf{15.5:} $\lambda^{2}+1=0$, so $\lambda=\pm j=e^{\pm j90^{\circ}}$: a rotation by $90^{\circ}$ (it is $\mathbf{R}(90^{\circ})$) has no real eigenvector and eigenvalues of magnitude $1$ at angle $90^{\circ}$.
+
+\textbf{15.6:} $\mathbf{H}^{T}\mathbf{H}=\begin{pmatrix}1&0\\0&4\end{pmatrix}$ with eigenvalues $4,1$, so $\sigma=2,\,1$. Check: $\sigma_{1}\sigma_{2}=2=|\det\mathbf{H}|=|0-2|$.
+
+\textbf{15.7:} $\tfrac\rho2=3$: $\log_{2}(1+3\cdot4)+\log_{2}(1+3\cdot1)=\log_{2}13+\log_{2}4=3.700+2=5.700$ bit per use.
+
+\textbf{15.8:} $\begin{pmatrix}2&1\\1&2\end{pmatrix}\binom33=\binom99=3\binom33$: eigenvalue $3$, the same as for $(1,1)^{T}$ (scaling does not change it).
+
+\textbf{15.9:} $\mathbf{A}^{2}\mathbf{v}=\mathbf{A}(\mathbf{A}\mathbf{v})=\mathbf{A}(\lambda\mathbf{v})=\lambda\mathbf{A}\mathbf{v}=\lambda^{2}\mathbf{v}$.
+
+\textbf{15.10:} $\mathbf{x}(1)=\bigl(\tfrac12(e^{-1}+e^{-3}),\ \tfrac12(e^{-1}-e^{-3})\bigr)=(0.2088,\,0.1590)$. The $e^{-3t}$ mode (the difference between the tanks) has decayed to $e^{-3}=0.050$ of its start, against $e^{-1}=0.368$ for the common mode.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Eigenvalues, diagonalisation and their uses are developed in \citet{kreyszig2011}. The MIMO channel and its decomposition into parallel channels are treated in \citet{proakis2007}; Volume~5 derives the capacity and Volume~8 shows how mobile networks exploit it.

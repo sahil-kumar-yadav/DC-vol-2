@@ -1,0 +1,318 @@
+\chapter{Integration and Its Applications}
+\label{ch:integration}
+
+\begin{prerequisites}
+Chapters~\ref{ch:intro-calculus} (accumulation as a limit of sums) and~\ref{ch:differentiation} (derivative rules, $e^{x}$, $\sin$, $\cos$, $\ln$), and Chapter~\ref{ch:trigonometry-angles} (identity C3).
+\end{prerequisites}
+
+\begin{learningobjectives}
+After studying this chapter you should be able to:
+\begin{enumerate}
+    \item State and explain the fundamental theorem of calculus.
+    \item Evaluate definite integrals using antiderivatives.
+    \item Use substitution and integration by parts.
+    \item Compute the average value, the mean-square value and the RMS value of a signal.
+    \item Compute the energy and power of simple signals.
+    \item Show that sinusoids of different whole-number frequencies are orthogonal over a period.
+\end{enumerate}
+\end{learningobjectives}
+
+\section{Motivation: Totals Without Counting Strips}
+\label{sec:in-why}
+
+In Chapter~\ref{ch:intro-calculus} we found the area under $x^{2}$ by adding thousands of strips and then letting the strips shrink. That worked, but it needed a clever formula for the sum, and every new curve would need a new trick. Now that we can differentiate, a much faster route is available: \emph{integration is the reverse of differentiation}. This chapter proves that, builds the methods, and applies them to the quantities a communication engineer cares about: charge, energy, average power and the RMS value.
+
+\section{The Fundamental Theorem of Calculus}
+\label{sec:in-ftc}
+
+\paragraph{Statement.} Let $f$ be a smooth function and let $A(x)=\int_{a}^{x}f(t)\,dt$ be the area under $f$ from a fixed starting point $a$ up to a moving end point $x$. Then
+\begin{equation}
+  A'(x)=f(x).
+  \label{eq:in-ftc1}
+\end{equation}
+
+\paragraph{Derivation.} The change $A(x+h)-A(x)$ is the area of the thin strip between $x$ and $x+h$ (\cref{fig:in-ftc}). The strip is no taller than the highest value of $f$ on that interval and no shorter than the lowest, and its width is $h$. So its area lies between $h\cdot f_{\min}$ and $h\cdot f_{\max}$, and
+\[
+  f_{\min}\le\frac{A(x+h)-A(x)}{h}\le f_{\max}.
+\]
+As $h\to0$ both $f_{\min}$ and $f_{\max}$ tend to $f(x)$, and the quotient is squeezed to the same value, exactly as in Chapter~\ref{ch:intro-calculus}. Hence \cref{eq:in-ftc1}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.8cm,xmin=0,xmax=4.4,ymin=0,ymax=3.4,axis lines=left,
+  xtick={0.5,2.6,3.0},xticklabels={$a$,$x$,$x+h$},ytick=\empty,xlabel={},ylabel={$f$}]
+\addplot[draw=none,fill=blue!12,domain=0.5:2.6,samples=60] {1+0.3*x+0.6*sin(deg(1.4*x))} \closedcycle;
+\addplot[draw=none,fill=red!30,domain=2.6:3.0,samples=10] {1+0.3*x+0.6*sin(deg(1.4*x))} \closedcycle;
+\addplot[very thick,black,domain=0.5:4.2,samples=80] {1+0.3*x+0.6*sin(deg(1.4*x))};
+\node[font=\small] at (axis cs:1.5,0.8) {$A(x)$};
+\node[font=\small,red!70!black,anchor=west] at (axis cs:3.1,0.7) {strip of width $h$};
+\draw[->,red!70!black] (axis cs:3.1,0.7) -- (axis cs:2.85,1.0);
+\end{axis}
+\end{tikzpicture}
+\caption{The area $A(x)$ up to $x$ (blue) and the thin strip added when $x$ grows by $h$ (red). The strip is almost a rectangle of width $h$ and height $f(x)$, so the area grows at the rate $f(x)$.}
+\label{fig:in-ftc}
+\end{figure}
+
+\paragraph{The working rule.} Call any function $F$ with $F'=f$ an \emph{antiderivative} of $f$. $A$ is one. Two antiderivatives differ by a constant, because their difference has zero derivative and so is constant (Chapter~\ref{ch:differentiation}). So $A(x)=F(x)+c$. Since $A(a)=0$ (no area has built up yet), $c=-F(a)$, and at $x=b$:
+\begin{equation}
+  \int_{a}^{b}f(x)\,dx=F(b)-F(a)\equiv\Bigl[F(x)\Bigr]_{a}^{b}.
+  \label{eq:in-ftc2}
+\end{equation}
+\emph{To find an area, find an antiderivative and subtract its values at the two ends.} Without limits, $\int f\,dx=F(x)+c$ is the \emph{indefinite integral}; the constant $c$ is always present, and disappears in a definite integral.
+
+\begin{workedexample}[The area from Chapter 10]
+An antiderivative of $x^{2}$ is $x^{3}/3$ (its derivative is $x^{2}$). So $\int_{0}^{3}x^{2}\,dx=\tfrac{27}{3}-0=9$, matching the limit of strips in Chapter~\ref{ch:intro-calculus}, with no summing at all.
+\end{workedexample}
+
+\paragraph{Table of antiderivatives.} Each line is checked by differentiating the right-hand side, using Chapter~\ref{ch:differentiation}:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+$f(x)$ & Antiderivative $F(x)$\\
+\midrule
+$x^{n}$ ($n\ne-1$) & $x^{n+1}/(n+1)$\\
+$1/x$ & $\ln|x|$\\
+$e^{kx}$ & $e^{kx}/k$\\
+$\cos\omega t$ & $\sin(\omega t)/\omega$\\
+$\sin\omega t$ & $-\cos(\omega t)/\omega$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Also $\int(f+g)=\int f+\int g$ and $\int cf=c\int f$. Reversing the limits changes the sign. Areas below the axis count as negative.
+
+\paragraph{A numerical cross-check.} The \emph{trapezoid rule} approximates the area by thin trapezoids instead of rectangles, with an error that shrinks quickly as the strips narrow. The lab compares it with \cref{eq:in-ftc2} for five integrals, using $20\,000$ strips:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Integral & Trapezoid & Antiderivative\\
+\midrule
+$\int_{0}^{3}x^{2}dx$ & $9.000000$ & $9.000000$\\
+$\int_{1}^{2}x^{3}dx$ & $3.750000$ & $3.750000$\\
+$\int_{0}^{1}e^{x}dx$ & $1.718282$ & $1.718282$\\
+$\int_{0}^{\pi/2}\cos x\,dx$ & $1.000000$ & $1.000000$\\
+$\int_{1}^{e}\frac1x\,dx$ & $1.000000$ & $1.000000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{All agree.} The last two antiderivatives are $\sin x$ (so $\sin\frac\pi2-\sin0=1$) and $\ln x$ (so $\ln e-\ln1=1$).
+
+\begin{keyresult}
+\textbf{Fundamental theorem.} $\dfrac{d}{dx}\displaystyle\int_{a}^{x}f=f(x)$, and $\displaystyle\int_{a}^{b}f(x)\,dx=F(b)-F(a)$ for any antiderivative $F$ of $f$.
+\end{keyresult}
+
+\section{Two Techniques}
+\label{sec:in-tech}
+
+\subsection{Substitution: the chain rule backwards}
+If an integrand has the form $f(u(x))\,u'(x)$, then with $u=u(x)$ and $du=u'(x)\,dx$ it becomes $\int f(u)\,du$. This is the chain rule read backwards: if $F'=f$, then $\bigl(F(u(x))\bigr)'=f(u(x))u'(x)$.
+
+\begin{workedexample}[Substitution]
+$\displaystyle\int_{0}^{1}2x\,e^{x^{2}}dx$. Let $u=x^{2}$, so $du=2x\,dx$; the limits become $u=0$ and $u=1$:
+$\displaystyle\int_{0}^{1}e^{u}du=e^{1}-e^{0}=e-1=1.718282$. The lab's trapezoid sum on the original integral gives $1.718282$. \emph{Agreed.}
+\end{workedexample}
+
+\subsection{Integration by parts: the product rule backwards}
+Integrate the product rule $(uv)'=uv'+u'v$ over $x$:
+\begin{equation}
+  uv=\int u\,v'\,dx+\int u'\,v\,dx\quad\Longrightarrow\quad\int u\,v'\,dx=uv-\int u'\,v\,dx.
+  \label{eq:in-parts}
+\end{equation}
+It helps when differentiating $u$ makes it simpler.
+
+\begin{workedexample}[Parts]
+$\int x\,e^{-x}dx$: take $u=x$ and $v'=e^{-x}$, so $u'=1$ and $v=-e^{-x}$. Then
+$\int xe^{-x}dx=-xe^{-x}+\int e^{-x}dx=-xe^{-x}-e^{-x}=-(x+1)e^{-x}$.
+Over $0$ to $\infty$: at $\infty$ the value is $0$ (the exponential beats $x$), at $0$ it is $-1$, so the integral is $0-(-1)=1$. The lab, integrating to $50$, gives $1.000000$. \emph{Agreed.}
+\end{workedexample}
+
+\begin{commonmistake}
+Forgetting to change the limits (or to change back) after a substitution; and forgetting that an \emph{indefinite} integral needs $+c$. Also, not every function has an antiderivative that can be written in simple terms. For example $e^{-x^{2}}$ does not, which is why the bell curve of Chapter~19 is handled differently.
+\end{commonmistake}
+
+\section{Decay and Improper Integrals}
+\label{sec:in-decay}
+
+An integral extending to infinity is \emph{improper}; it is defined as a limit and is finite if the function dies away fast enough. For a decaying exponential with time constant $\tau$,
+\begin{equation}
+  \int_{0}^{\infty}e^{-t/\tau}\,dt=\Bigl[-\tau e^{-t/\tau}\Bigr]_{0}^{\infty}=0-(-\tau)=\tau.
+  \label{eq:in-tau}
+\end{equation}
+The area under the decay equals the area of a rectangle of height $1$ and width $\tau$ (\cref{fig:in-decay}). The lab, with $\tau=2\ \mathrm{ms}$ integrated to $0.1\ \mathrm{s}$, finds $2.0000\ \mathrm{ms}$. \emph{Agreed.} This is why $\tau$ measures ``how long the effect lasts''; Chapter~\ref{ch:differential-equations} uses it.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.2cm,xlabel={$t/\tau$},ylabel={$e^{-t/\tau}$},xmin=0,xmax=5,ymin=0,ymax=1.2,
+  xtick={0,1,2,3,4,5},ytick={0,0.5,1},grid=both]
+\addplot[draw=none,fill=blue!15,domain=0:5,samples=80] {exp(-x)} \closedcycle;
+\addplot[very thick,blue!70!black,domain=0:5,samples=80] {exp(-x)};
+\draw[red!70!black,very thick,dashed] (axis cs:0,1) -- (axis cs:1,1) -- (axis cs:1,0);
+\node[font=\small,red!70!black,anchor=south west] at (axis cs:1.1,0.55) {equal areas};
+\end{axis}
+\end{tikzpicture}
+\caption{The area under $e^{-t/\tau}$ from $0$ to $\infty$ equals the area of the $1\times\tau$ rectangle, \cref{eq:in-tau}.}
+\label{fig:in-decay}
+\end{figure}
+
+\section{Average Value, Mean Square and RMS}
+\label{sec:in-rms}
+
+\paragraph{Average value.} The \emph{average} (mean) of $f$ over $[a,b]$ is the total area divided by the width, $\dfrac{1}{b-a}\int_{a}^{b}f\,dx$: the height of the rectangle with the same area. For $x^{2}$ on $[0,3]$ it is $9/3=3$. For the link rate of Chapter~\ref{ch:intro-calculus} it is $2500/30=83.33\ \mathrm{Mbit/s}$ (the lab gets $83.33$ from the trapezoid rule).
+
+\paragraph{Why the average of a sinusoid is zero.} Over one period $T=2\pi/\omega$,
+\[
+  \int_{0}^{T}A\sin\omega t\,dt=\Bigl[-\frac{A}{\omega}\cos\omega t\Bigr]_{0}^{T}=-\frac{A}{\omega}\bigl(\cos2\pi-\cos0\bigr)=0,
+\]
+because the positive and negative halves cancel. The lab confirms $0.000000$ for $A=3$, $50\ \mathrm{Hz}$. So the average says nothing about how strong an AC signal is. Squaring first removes the sign.
+
+\paragraph{Mean square and RMS, derived.} The \emph{mean square} is the average of $x^{2}$ and the \emph{root-mean-square (RMS)} value is its square root. For $x(t)=A\sin\omega t$, use $\sin^{2}\theta=\dfrac{1-\cos2\theta}{2}$ (Chapter~\ref{ch:euler-phasors}):
+\begin{align*}
+  \frac1T\int_{0}^{T}A^{2}\sin^{2}\omega t\,dt&=\frac{A^{2}}{T}\int_{0}^{T}\frac{1-\cos2\omega t}{2}\,dt\\
+  &=\frac{A^{2}}{2T}\Bigl[t-\frac{\sin2\omega t}{2\omega}\Bigr]_{0}^{T}=\frac{A^{2}}{2T}\bigl(T-0\bigr)=\frac{A^{2}}{2},
+\end{align*}
+since $\sin(2\omega T)=\sin4\pi=0$. Therefore
+\begin{equation}
+  \overline{x^{2}}=\frac{A^{2}}{2},\qquad x_{\mathrm{RMS}}=\frac{A}{\sqrt2}=0.7071\,A.
+  \label{eq:in-rms}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth,height=5.2cm,xlabel={$t$ (ms)},ylabel={$x^{2}$ (V$^{2}$)},xmin=0,xmax=20,ymin=0,ymax=10,
+  xtick={0,5,10,15,20},ytick={0,4.5,9},grid=both]
+\addplot[blue!70!black,very thick,domain=0:20,samples=200] {9*sin(deg(2*pi*50*x/1000))^2};
+\addplot[red!70!black,thick,dashed,domain=0:20] {4.5};
+\node[font=\small,red!70!black,anchor=south west] at (axis cs:0.5,4.7) {mean $=A^{2}/2=4.5$};
+\end{axis}
+\end{tikzpicture}
+\caption{The square of $3\sin(2\pi\cdot50t)$. It swings between $0$ and $9$ and its average is $4.5=A^{2}/2$.}
+\label{fig:in-rms}
+\end{figure}
+
+\paragraph{Meaning.} A sinusoid of amplitude $A$ heats a resistor exactly as much as a steady voltage of $A/\sqrt2$. The household mains ``$230\ \mathrm{V}$'' is an RMS value, so its peak is $230\sqrt2\approx325\ \mathrm{V}$. For $A=3\ \mathrm{V}$ the lab finds mean square $4.5000$ and RMS $2.1213\ \mathrm{V}=3/\sqrt2$. \emph{Agreed.} The power in a $50\ \Omega$ resistor is $4.5/50=90.00\ \mathrm{mW}$.
+
+\begin{sanitycheck}
+Limiting case: a constant signal $x=A$ has $\overline{x^{2}}=A^{2}$ and RMS $A$; the sinusoid is smaller by $\sqrt2$ because it spends time below its peak. The mean square must lie between $0$ and the peak square $A^{2}$; $A^{2}/2$ does. \emph{Agreed.}
+\end{sanitycheck}
+
+\begin{keyresult}
+\textbf{RMS of a sinusoid.} $\overline{A^{2}\sin^{2}\omega t}=A^{2}/2$ and $x_{\mathrm{RMS}}=A/\sqrt2$. Average power in a resistor $R$ is $x_{\mathrm{RMS}}^{2}/R$.
+\end{keyresult}
+
+\section{Energy and Power of Signals}
+\label{sec:in-energy}
+
+If a signal $x(t)$ is a voltage across a $1\ \Omega$ resistor, the instantaneous power is $x^{2}(t)$, and the energy over a time span is the accumulated power. In communication theory we use this \emph{normalised} convention, and define
+\begin{equation}
+  E=\int_{-\infty}^{\infty}x^{2}(t)\,dt,\qquad P=\lim_{T\to\infty}\frac1T\int_{0}^{T}x^{2}(t)\,dt.
+  \label{eq:in-energy}
+\end{equation}
+A short pulse has finite energy $E$; a continuing wave has finite average power $P$ but infinite energy.
+
+\begin{workedexample}[Energy of a pulse and of a decay]
+A rectangular pulse of $2\ \mathrm{V}$ lasting $1\ \mathrm{ms}$: $E=\int_{0}^{10^{-3}}4\,dt=4\times10^{-3}\ \mathrm{V^{2}s}$ (the lab prints $4.00\times10^{-3}$).
+A decaying signal $x=e^{-t/\tau}$ with $t\ge0$: $x^{2}=e^{-2t/\tau}$, so $E=\int_{0}^{\infty}e^{-2t/\tau}dt=\tau/2$ by \cref{eq:in-tau} with $\tau$ replaced by $\tau/2$. For $\tau=2\ \mathrm{ms}$ this is $1\ \mathrm{ms}$ (lab: $1.0000\ \mathrm{ms}$). \emph{Agreed.}
+\end{workedexample}
+
+The energy per bit, which decides error rates in later volumes, is exactly such an integral over the duration of one bit's pulse.
+
+\section{Orthogonality of Sinusoids}
+\label{sec:in-orth}
+
+Chapter~\ref{ch:vectors-coordinates} used the dot product $\sum a_{n}b_{n}$ to measure how alike two lists are, with zero meaning ``perpendicular''. For signals, the integral of the product plays the same part: it is a dot product with infinitely many tiny components. Over one second, take $\cos2\pi t$ and $\cos4\pi t$. By identity (C3) of Chapter~\ref{ch:trigonometry-angles},
+\[
+  \int_{0}^{1}\cos(2\pi t)\cos(4\pi t)\,dt=\tfrac12\int_{0}^{1}\bigl[\cos(2\pi t)+\cos(6\pi t)\bigr]dt=\tfrac12\Bigl[\frac{\sin2\pi t}{2\pi}+\frac{\sin6\pi t}{6\pi}\Bigr]_{0}^{1}=0,
+\]
+because $\sin2\pi=\sin6\pi=0$. In the same way $\int_{0}^{1}\cos(2\pi t)\sin(2\pi t)\,dt=\tfrac12\int_{0}^{1}\sin(4\pi t)\,dt=0$ (using $\sin2a=2\sin a\cos a$), while $\int_{0}^{1}\cos^{2}(2\pi t)\,dt=\tfrac12$ (mean square $\tfrac12$ over one second). The lab gives $0.000000$, $0.000000$ and $0.500000$. \emph{Agreed.}
+
+Signals of different whole-number frequencies (and $\cos$ against $\sin$ at the same frequency) are \emph{orthogonal} over a period: they do not disturb each other when integrated. This single fact is the basis of the Fourier methods of Volume~3 and of the multi-carrier systems of Volume~8; this volume only gives the integral, not the theory.
+
+\section{A Short Computer Lab}
+\label{sec:in-lab}
+
+\lstinputlisting[caption={Integrals by the trapezoid rule against antiderivatives, RMS and orthogonality.},label={lst:in-integrals}]{code/ch12_integrals.py}
+
+Expected output:
+\begin{lstlisting}[language={},numbers=none,frame=single,basicstyle=\ttfamily\scriptsize]
+x^2 on [0,3]       trapezoid 9.000000   antiderivative 9.000000
+x^3 on [1,2]       trapezoid 3.750000   antiderivative 3.750000
+e^x on [0,1]       trapezoid 1.718282   antiderivative 1.718282
+cos x on [0,pi/2]  trapezoid 1.000000   antiderivative 1.000000
+1/x on [1,e]       trapezoid 1.000000   antiderivative 1.000000
+integral of 2x e^(x^2), 0..1 = 1.718282; e - 1 = 1.718282
+integral of x e^(-x), 0..50 = 1.000000; antiderivative result 1
+integral of e^(-t/tau), tau = 2 ms: 2.0000 ms (tau = 2.0000 ms)
+A = 3: mean over a period = 0.000000; mean square = 4.5000 (A^2/2 = 4.5000); RMS = 2.1213 (A/sqrt2 = 2.1213)
+power of 3 V sinusoid in 50 ohm: 90.00 mW
+rectangular pulse, 2 V for 1 ms: integral of x^2 = 4.00e-03 V^2 s
+x(t) = e^(-t/tau): energy = 1.0000 ms; tau/2 = 1.0000 ms
+integral over 0..1:
+  cos(w1 t) cos(w2 t): 0.000000
+  cos(w1 t) cos(w1 t): 0.500000
+  cos(w1 t) sin(w1 t): 0.000000
+average link rate over 30 s = 83.33 Mbit/s
+\end{lstlisting}
+
+\begin{chaptertakeaway}
+\begin{itemize}
+    \item The area function has derivative $f$; so $\int_{a}^{b}f\,dx=F(b)-F(a)$ with $F'=f$.
+    \item Standard antiderivatives: $x^{n+1}/(n+1)$, $\ln|x|$, $e^{kx}/k$, $\sin(\omega t)/\omega$, $-\cos(\omega t)/\omega$.
+    \item Substitution reverses the chain rule; integration by parts reverses the product rule.
+    \item $\int_{0}^{\infty}e^{-t/\tau}dt=\tau$.
+    \item A sinusoid averages to zero; its mean square is $A^{2}/2$ and its RMS is $A/\sqrt2$.
+    \item Energy $E=\int x^{2}dt$; power is the average of $x^{2}$.
+    \item Sinusoids of different whole-number frequencies are orthogonal over a period.
+\end{itemize}
+\end{chaptertakeaway}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\exercise[Warm-up] Evaluate $\int_{0}^{2}(3x^{2}+1)\,dx$.
+
+\exercise[Warm-up] Evaluate $\int_{1}^{4}x^{-2}\,dx$.
+
+\exercise[Calculation] Evaluate $\int_{0}^{\pi}\sin x\,dx$.
+
+\exercise[Calculation] A current is $i(t)=5\cos(2\pi\cdot100\,t)$ (in mA). Find the charge delivered between $t=0$ and $t=2.5\ \mathrm{ms}$.
+
+\exercise[Calculation] Use substitution to evaluate $\int_{0}^{1}3x^{2}e^{x^{3}}\,dx$.
+
+\exercise[Calculation] Use integration by parts to find $\int_{0}^{\infty}x\,e^{-2x}\,dx$.
+
+\exercise[Calculation] A sinusoidal signal has amplitude $5\ \mathrm{V}$. Find its RMS value and the average power in a $50\ \Omega$ resistor.
+
+\exercise[Calculation] Find the energy of $x(t)=e^{-t/\tau}$ ($t\ge0$) when $\tau=5\ \mathrm{ms}$.
+
+\exercise[Concept] Show that $\int_{0}^{T}\cos(2\pi t/T)\sin(2\pi t/T)\,dt=0$.
+
+\exercise[Lab] What is the average value of $x^{2}$ on $[0,3]$? Check it with the trapezoid function of the lab.
+
+\section*{Answers to Selected Exercises}
+\addcontentsline{toc}{section}{Answers to Selected Exercises}
+
+\textbf{12.1:} $[x^{3}+x]_{0}^{2}=8+2=10$.
+
+\textbf{12.2:} $[-1/x]_{1}^{4}=-\tfrac14+1=0.75$.
+
+\textbf{12.3:} $[-\cos x]_{0}^{\pi}=1-(-1)=2$.
+
+\textbf{12.4:} $\int_{0}^{0.0025}5\cos(200\pi t)\,dt=\dfrac{5}{200\pi}\sin(200\pi\cdot0.0025)=\dfrac{5}{628.32}\sin\tfrac\pi2=7.958\times10^{-3}$ (in $\mathrm{mA\cdot s}$, i.e.\ $7.958\ \mu\mathrm{C}$).
+
+\textbf{12.5:} $u=x^{3}$, $du=3x^{2}dx$: $\int_{0}^{1}e^{u}du=e-1=1.7183$.
+
+\textbf{12.6:} Parts with $u=x$, $v'=e^{-2x}$: $\int xe^{-2x}dx=-\tfrac12xe^{-2x}-\tfrac14e^{-2x}$. At $\infty$ it is $0$ and at $0$ it is $-\tfrac14$; the integral is $\tfrac14$.
+
+\textbf{12.7:} $x_{\mathrm{RMS}}=5/\sqrt2=3.5355\ \mathrm{V}$; $P=3.5355^{2}/50=12.5/50=0.25\ \mathrm{W}$.
+
+\textbf{12.8:} $E=\tau/2=2.5\ \mathrm{ms}$ (in $\mathrm{V^{2}s}$ per unit amplitude: $2.5\times10^{-3}\ \mathrm{V^{2}s}$).
+
+\textbf{12.9:} $\sin a\cos a=\tfrac12\sin2a$, so the integral is $\tfrac12\int_{0}^{T}\sin(4\pi t/T)\,dt=\tfrac12\bigl[-\tfrac{T}{4\pi}\cos(4\pi t/T)\bigr]_{0}^{T}=0$, since $\cos4\pi=\cos0$.
+
+\textbf{12.10:} $\dfrac13\int_{0}^{3}x^{2}dx=\dfrac93=3$.
+
+\section*{Further Reading}
+\addcontentsline{toc}{section}{Further Reading}
+Integration techniques are developed in \citet{stroud2013} and \citet{kreyszig2011}. Energy, power and orthogonal signals are treated in \citet{proakis2007} and \citet{haykin2001}. Chapter~13 uses integration to solve the equations of simple circuits.
